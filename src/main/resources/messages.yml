@@ -1,0 +1,63 @@
+# OrthodoxCraft messages (MiniMessage format: https://docs.advntr.dev/minimessage/format.html).
+# <placeholders> are filled in by the plugin. Apply changes with /oc reload.
+
+general:
+  players-only: "Only players can do that."
+  player-not-online: "<red>Player not online."
+  no-permission: "<red>Only the bishop may do that."
+  feature-disabled: "<gray>That is disabled on this server."
+
+admin:
+  reloaded: "<gold>☦ OrthodoxCraft reloaded."
+  version: "<gold>☦ OrthodoxCraft <version>"
+  usage: "<red>Usage: /oc reload | /oc version"
+
+virtue:
+  gain: "<green>+<points> virtue</green> <gray>(<reason>)"
+  loss: "<red>-<points> virtue</red> <gray>(<reason>)"
+  new-title: "<gold>You are now counted among the <yellow><title></yellow>."
+  show: "<gold>☦ <player></gold> <gray>—</gray> <yellow><title></yellow> <gray>(<score> virtue)"
+  usage: "Usage: /virtue <player> | /virtue set <player> <score>"
+  usage-set: "<red>Usage: /virtue set <player> <score>"
+  not-a-number: "<red>Not a number: <value>"
+
+# Shown in brackets after a virtue change.
+reasons:
+  pray: "prayer"
+  alms: "gave alms to <player>"
+  paschal-reply: "Truly He is Risen!"
+  kill-villager: "slew a villager"
+  kill-pet: "slew a tamed animal"
+  kill-player: "murder"
+  break-fast: "broke the fast: <reason>"
+  profanity: "foul language"
+
+pray:
+  prayer: "<gold><i>Lord Jesus Christ, Son of God, have mercy on me, a sinner."
+  cooldown: "<gray>Pray without ceasing, but you may earn virtue again in <seconds>s."
+
+confess:
+  no-lectern: "<gray>You must stand before an analogion (a lectern) to confess."
+  nothing: "<gray>You examine your conscience and find little to confess. Glory to God."
+  cooldown: "<gray>You confessed recently. Return in <minutes> minutes."
+  done: "<gold>May God forgive you. <gray>Your score (<score>) is reset to 0. Go in peace and sin no more."
+
+# Fasting rules, by level.
+fast:
+  none: "No fast today"
+  fast-free: "Fast-free"
+  meat: "Meat is forbidden; dairy permitted"
+  strict: "Strict fast: no meat or dairy"
+
+fast-command:
+  date: "<gold>☦ <date>"
+  date-reason: "<gold>☦ <date></gold> <gray>—</gray> <yellow><reason>"
+  rule: "<white><rule>."
+  feast: "<gold>Feast: <yellow><feast>"
+  pascha: "<gray>Pascha this year: <date>"
+
+join:
+  paschal-title: "<gold>Christ is Risen!"
+  paschal-subtitle: "<yellow>Χριστὸς ἀνέστη! Христос воскресе!"
+  feast: "<gold>☦ Today is the feast of <yellow><feast></yellow>."
+  fast: "<aqua>☦ <reason>: <white><rule>."

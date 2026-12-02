@@ -1,0 +1,8 @@
+#!/bin/sh
+# Blocks the commit if formatting or tests fail. Fix formatting with: ./gradlew spotlessApply
+cd "$(git rev-parse --show-toplevel)" || exit 1
+echo "pre-commit: spotlessCheck + test"
+if ! ./gradlew spotlessCheck test -q; then
+    echo "pre-commit: failed. Run ./gradlew spotlessApply, fix tests, then commit again." >&2
+    exit 1
+fi

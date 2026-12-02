@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Current &amp; Future · OrthodoxCraft Wiki</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono&amp;family=Marcellus&amp;display=swap">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="site-header"><div class="inner">
+  <a class="wordmark" href="index.html"><span class="cross">☦</span>OrthodoxCraft Wiki</a>
+  <span class="tag">Server guide</span>
+</div></header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <nav aria-label="Wiki">
+      <h2>Guide</h2>
+      <ul>
+        <li><a href="index.html">Main page</a></li>
+        <li><a href="virtue.html">Virtue system</a></li>
+        <li><a href="commands.html">Commands</a></li>
+        <li><a href="calendar.html">Fasting &amp; feasts</a></li>
+      </ul>
+      <h2>Server</h2>
+      <ul>
+        <li><a href="admin.html">Admin &amp; config</a></li>
+        <li><a href="roadmap.html" aria-current="page">Current &amp; future</a></li>
+      </ul>
+    </nav>
+    <p class="version">Plugin v0.2.0 · Paper 26.3</p>
+  </aside>
+
+  <main class="article">
+    <p class="breadcrumb"><a href="index.html">Main page</a> › Current &amp; future</p>
+
+    <table class="infobox">
+      <caption>Development</caption>
+      <tbody>
+        <tr><th scope="row">Current version</th><td>0.2.0</td></tr>
+        <tr><th scope="row">Released</th><td>1 Dec 2026</td></tr>
+        <tr><th scope="row">Shipped features</th><td>15</td></tr>
+        <tr><th scope="row">Next focus</th><td>Resource pack, priest NPC</td></tr>
+      </tbody>
+    </table>
+
+    <h1>Current &amp; future</h1>
+    <div class="note">
+      <p><strong>Updated every release.</strong></p>
+    </div>
+
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#current">Current features</a></li>
+        <li><a href="#planned">Planned</a></li>
+        <li><a href="#ideas">Ideas</a></li>
+        <li><a href="#limitations">Known limitations</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="current">Current features</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Feature</th><th>Status</th><th>Page</th></tr></thead>
+        <tbody>
+          <tr><td>Virtue score saved per player</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html">Virtue system</a></td></tr>
+          <tr><td>Seven titles, Prodigal to Venerable</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#titles">Titles</a></td></tr>
+          <tr><td>Sins: killing villagers, pets and players</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#sins">Sins</a></td></tr>
+          <tr><td>Chat profanity penalty</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#sins">Sins</a></td></tr>
+          <tr><td>Almsgiving by dropping items</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#alms">Almsgiving</a></td></tr>
+          <tr><td><code>/pray</code> with healing and bell</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#pray">Commands</a></td></tr>
+          <tr><td><code>/confess</code> at a lectern</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#confess">Commands</a></td></tr>
+          <tr><td><code>/virtue</code> lookup and admin set</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#virtue">Commands</a></td></tr>
+          <tr><td><code>/fast</code> and join-time fast and feast notices</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#fast">Commands</a></td></tr>
+          <tr><td>Orthodox calendar: Pascha, fasts, fast-free weeks, feasts; Old or New Calendar</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="calendar.html">Fasting &amp; feasts</a></td></tr>
+          <tr><td>Fasting penalties for meat and dairy</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="calendar.html#foods">Forbidden foods</a></td></tr>
+          <tr><td>Paschal greeting in English, Greek and Slavonic</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#paschal">Paschal greeting</a></td></tr>
+          <tr><td><code>/oc reload</code> without a restart</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="commands.html#oc">Commands</a></td></tr>
+          <tr><td>Editable messages (<code>messages.yml</code>)</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="admin.html#messages">Admin</a></td></tr>
+          <tr><td>Per-feature on/off switches</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="admin.html#config">Admin</a></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="planned">Planned</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Feature</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Server resource pack</td><td><span class="badge planned">Planned</span></td><td>Downloads automatically on join. Custom textures for icons, prayer ropes, censers and holy water using vanilla base items.</td></tr>
+          <tr><td>Church bell and chant sounds</td><td><span class="badge planned">Planned</span></td><td>Part of the resource pack; used by <code>/pray</code>, <code>/confess</code> and feasts.</td></tr>
+          <tr><td>Priest NPC for confession</td><td><span class="badge planned">Planned</span></td><td>Uses the Citizens plugin, as an alternative to the lectern.</td></tr>
+          <tr><td>Score display</td><td><span class="badge planned">Planned</span></td><td>Sidebar or tab-list title, and PlaceholderAPI placeholders for other plugins.</td></tr>
+          <tr><td>Feast-day server events</td><td><span class="badge planned">Planned</span></td><td>Broadcasts, bells and small bonuses on great feasts.</td></tr>
+          <tr><td>Offline player lookup</td><td><span class="badge planned">Planned</span></td><td><code>/virtue</code> for players who aren't online, and a leaderboard.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="ideas">Ideas</h2>
+    <p>Not committed. Community suggestions land here.</p>
+    <ul>
+      <li>Prayer rope item that counts prayers as you use it <span class="badge idea">Idea</span></li>
+      <li>Icons in item frames that grant a small blessing when venerated <span class="badge idea">Idea</span></li>
+      <li>Recognising a consecrated church build (dome, altar, iconostasis) <span class="badge idea">Idea</span></li>
+      <li>Finer fasting rules: fish, wine and oil days <span class="badge idea">Idea</span></li>
+    </ul>
+
+    <h2 id="limitations">Known limitations</h2>
+    <ul>
+      <li>Cake eaten from a placed cake block isn't detected as breaking the fast.</li>
+      <li>Forbidden food isn't blocked; each item eaten costs virtue, with no cap.</li>
+      <li><code>/virtue &lt;player&gt;</code> only works for online players.</li>
+      <li>Alms and prayer can still be farmed slowly; daily caps are under discussion.</li>
+      <li>Pascha is only calculated correctly for 1900–2099.</li>
+    </ul>
+
+    <h2 id="changelog">Changelog</h2>
+    <h3>0.2.0 · 1 December 2026</h3>
+    <ul>
+      <li><code>/oc reload</code> applies config and message changes without a restart; <code>/oc version</code>.</li>
+      <li>All player-facing text moved to <code>messages.yml</code>.</li>
+      <li>Each feature can be switched off under <code>features:</code>.</li>
+      <li>Cooldowns survive restarts.</li>
+      <li><code>/confess</code> no longer says your sins are absolved; it resets your score.</li>
+      <li>Source on <a href="https://github.com/mikek9942/OrthodoxCraft">GitHub</a> with automated builds, tests and releases.</li>
+    </ul>
+    <h3>0.1.1 · 1 December 2026</h3>
+    <ul>
+      <li>Feasts inside fasts are now announced (e.g. Entry of the Theotokos, Annunciation).</li>
+      <li>Palm Sunday shows as its own day, fish allowed.</li>
+      <li>Paschal reply reward limited to once per 10 minutes per player.</li>
+      <li>Actions cancelled by other plugins (protection, mutes) no longer change virtue.</li>
+      <li><code>/pray</code> and <code>/confess</code> work from command blocks and NPCs via <code>/execute as</code>.</li>
+      <li>Bad config values fall back to defaults instead of disabling the plugin; lectern radius capped at 8.</li>
+      <li><code>/virtue set</code> shows usage on wrong arguments.</li>
+    </ul>
+    <h3>0.1.0 · 30 November 2026</h3>
+    <ul>
+      <li>First release for Paper 26.3.</li>
+      <li>Virtue score, titles, sins and good deeds.</li>
+      <li>Commands <code>/pray</code>, <code>/confess</code>, <code>/virtue</code>, <code>/fast</code>.</li>
+      <li>Orthodox calendar with Old and New Calendar support.</li>
+      <li>Fasting penalties, feast notices and the Paschal greeting.</li>
+    </ul>
+
+    <section class="see-also">
+      <h2>See also</h2>
+      <ul>
+        <li><a href="index.html">Main page</a></li>
+        <li><a href="admin.html">Admin &amp; config</a></li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.2.0 · updated with every release</footer>
+</body>
+</html>

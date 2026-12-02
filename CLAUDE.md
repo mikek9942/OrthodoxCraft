@@ -1,0 +1,60 @@
+# OrthodoxCraft
+
+Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's server: virtue score, fasting calendar, prayer, confession, Paschal greeting. **Server-side only**: players use vanilla clients. Anything that would need a client mod gets flagged, not built. Custom visuals go through a server resource pack (planned).
+
+## Commands
+
+- `./gradlew build`: compile (warnings are errors), format check, tests, jar in `build/libs/`
+- `./gradlew spotlessApply`: format everything
+- `./gradlew runServer`: local Paper 26.3 test server in `run/`
+- `./gradlew installGitHooks`: once per clone
+
+## Layout
+
+`src/main/java/com/orthodoxcraft/`, one package per feature:
+
+| Package | Holds |
+|---|---|
+| `core` | `Settings` (parsed config), `Messages` (messages.yml), `Feature` toggles, `/oc` |
+| `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, join announcements |
+| `virtue` | `Deed`, `Cooldown`, `VirtueService`, `VirtueStore` (PDC now), `/virtue`, kill sins |
+| `devotion` | `/pray`, `/confess`, alms |
+| `fasting` | breaking-the-fast penalty |
+| `chat` | profanity, Paschal greeting |
+
+## Code rules
+
+- New config keys go in `Settings` (validated, with a default and a warning on bad input) and in `config.yml` with a comment. Never call `getConfig()` from features.
+- **All player-facing text goes in `messages.yml`**, never inline in Java. Use `Messages.arg` for values; it doesn't parse tags.
+- New deeds and cooldowns are enum constants in `Deed` / `Cooldown`, not strings.
+- Read `plugin.settings()` / `plugin.calendar()` per event; don't cache them (they're replaced by `/oc reload`).
+- Every feature checks its `Feature` toggle.
+- Observers use `@EventHandler(priority = MONITOR, ignoreCancelled = true)`. Listeners that change an event use a lower priority.
+- Async events (chat) never touch player state directly; hop to the main thread with `runTask` and re-check `isOnline()`.
+- Pin every dependency in `gradle/libs.versions.toml`. Tests use the Paper build MockBukkit targets (`paper-test`).
+
+## Tests
+
+- JUnit table tests for pure logic (calendar, greeting matcher); MockBukkit for anything touching Bukkit.
+- Every bug fix comes with a test that fails without the fix.
+- Calendar changes: add rows to `OrthodoxCalendarTest` for both calendars and verify dates against a published Orthodox calendar.
+
+## Content and tone
+
+- Reverent, lightly humorous; it's a game, not a catechism. Joke about players, never about the faith.
+- Greek Orthodox usage: Pascha, Theotokos, analogion, Christ is Risen / Truly He is Risen. Don't call the prayer "the Jesus Prayer"; show its words or say "pray".
+- The plugin never claims to perform a sacrament or grant absolution. Confession in-game is a reminder, not the real thing.
+- **Accuracy check required** for any change to liturgical, calendar or theological content: verify fasts, feasts and terms against a published source before merging, and note the source in the PR.
+- Player-facing text and wiki copy are terse. State facts; don't explain the obvious.
+
+## Definition of done
+
+1. `./gradlew build` passes (format, `-Werror`, tests).
+2. Wiki updated in `docs/wiki/`: affected pages, version strings, and **Current & future** (`roadmap.html`: shipped/planned/known issues + changelog entry).
+3. Conventional Commit message: `feat|fix|docs|chore|refactor|test|build|ci(scope): subject`.
+
+## Releases
+
+SemVer from git tags: `git tag v0.3.0 && git push --tags` builds and publishes a GitHub Release. Untagged builds are `X.Y.Z-dev`. `feat` bumps minor, `fix` bumps patch. `main` must always build; work on `feat/<name>` or `fix/<name>` branches.
+
+The wiki deploys to GitHub Pages on every push to `main` that touches `docs/wiki/`.

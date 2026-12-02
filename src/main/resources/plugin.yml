@@ -1,0 +1,11 @@
+name: OrthodoxCraft
+version: '${version}'
+main: com.orthodoxcraft.OrthodoxCraft
+api-version: '26.3'
+description: Orthodox Christianity and a virtue system for your server.
+authors: [mikek9942]
+
+permissions:
+  orthodoxcraft.admin:
+    description: Set or reset players' virtue scores.
+    default: op

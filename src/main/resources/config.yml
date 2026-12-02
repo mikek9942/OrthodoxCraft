@@ -1,0 +1,77 @@
+# OrthodoxCraft configuration. Apply changes with /oc reload.
+# Player-facing text lives in messages.yml.
+
+# Turn parts of the plugin on or off.
+features:
+  prayer: true            # /pray
+  confession: true        # /confess
+  alms: true
+  sins: true              # killing villagers, pets, players
+  fasting: true           # penalties for breaking the fast, fast notice on join
+  profanity: true
+  paschal-greeting: true
+
+# Which calendar fixed feasts and fasts follow.
+#   julian  = Old Calendar (Russia, Serbia, Jerusalem, Athos...). Nativity falls on Jan 7.
+#   revised = New Calendar (Greece, Antioch, OCA...). Nativity falls on Dec 25.
+# Pascha is always computed on the Julian computus either way.
+calendar: julian
+
+# Timezone used to decide what "today" is for fasting and feasts.
+timezone: America/New_York
+
+# Virtue points awarded (+) or taken (-) for each deed.
+points:
+  pray: 2
+  alms: 1                 # giving an item to another player (drop it, they pick it up)
+  paschal-reply: 3        # answering "Christ is Risen!" with "Truly He is Risen!"
+  kill-villager: -10
+  kill-pet: -15           # any tamed animal
+  kill-player: -20
+  break-fast: -5
+  profanity: -2
+
+cooldowns:                # in seconds
+  pray: 300
+  confess: 3600
+  alms: 60
+  paschal-reply: 600     # per player, so two players can't trade greetings for endless points
+
+# Confession requires standing near a lectern (an analogion).
+confession:
+  lectern-radius: 5       # blocks, clamped to 1-8
+
+# Food forbidden while fasting. Meat is forbidden on every fast day (including
+# Cheesefare Week); dairy/eggs only on strict fast days. Fish is permitted by
+# default; add COD/SALMON etc. to "meat" to be more rigorous than most of us.
+fasting-foods:
+  meat:
+    - BEEF
+    - COOKED_BEEF
+    - PORKCHOP
+    - COOKED_PORKCHOP
+    - CHICKEN
+    - COOKED_CHICKEN
+    - MUTTON
+    - COOKED_MUTTON
+    - RABBIT
+    - COOKED_RABBIT
+    - RABBIT_STEW
+  dairy:
+    - MILK_BUCKET
+    - PUMPKIN_PIE
+
+# Words that cost virtue when said in chat (case-insensitive, whole word).
+profanity:
+  - damn
+  - hell
+
+# Score thresholds for titles, checked top to bottom. First match wins.
+titles:
+  - { min: 500,  name: "Venerable" }
+  - { min: 200,  name: "Righteous" }
+  - { min: 50,   name: "Pious" }
+  - { min: 0,    name: "Faithful" }
+  - { min: -50,  name: "Lukewarm" }
+  - { min: -200, name: "Sinner" }
+  - { min: -999999, name: "Prodigal" }

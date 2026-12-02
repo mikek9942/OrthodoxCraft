@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Virtue System · OrthodoxCraft Wiki</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,700;1,400&amp;family=JetBrains+Mono&amp;family=Marcellus&amp;display=swap">
+<link rel="stylesheet" href="wiki.css">
+</head>
+<body>
+<header class="site-header"><div class="inner">
+  <a class="wordmark" href="index.html"><span class="cross">☦</span>OrthodoxCraft Wiki</a>
+  <span class="tag">Server guide</span>
+</div></header>
+
+<div class="shell">
+  <aside class="sidebar">
+    <nav aria-label="Wiki">
+      <h2>Guide</h2>
+      <ul>
+        <li><a href="index.html">Main page</a></li>
+        <li><a href="virtue.html" aria-current="page">Virtue system</a></li>
+        <li><a href="commands.html">Commands</a></li>
+        <li><a href="calendar.html">Fasting &amp; feasts</a></li>
+      </ul>
+      <h2>Server</h2>
+      <ul>
+        <li><a href="admin.html">Admin &amp; config</a></li>
+        <li><a href="roadmap.html">Current &amp; future</a></li>
+      </ul>
+    </nav>
+    <p class="version">Plugin v0.2.0 · Paper 26.3</p>
+  </aside>
+
+  <main class="article">
+    <p class="breadcrumb"><a href="index.html">Main page</a> › Virtue system</p>
+
+    <table class="infobox">
+      <caption>Virtue</caption>
+      <tbody>
+        <tr><th scope="row">Starting score</th><td>0 (<em>Faithful</em>)</td></tr>
+        <tr><th scope="row">Range</th><td>Unlimited, positive or negative</td></tr>
+        <tr><th scope="row">Saved</th><td>In player data; survives restarts</td></tr>
+        <tr><th scope="row">Check with</th><td><code>/virtue</code></td></tr>
+        <tr><th scope="row">Reset sins</th><td><code>/confess</code> at a lectern</td></tr>
+        <tr><th scope="row">Shown as</th><td>Action-bar message on each change</td></tr>
+      </tbody>
+    </table>
+
+    <h1>Virtue system</h1>
+    <p class="lead">Good deeds raise your <strong>virtue score</strong>, sins lower it, and your score sets your title.</p>
+    <p>Changes show above the hotbar, e.g. <span class="pos">+2 virtue</span> (prayer).</p>
+
+    <nav class="toc" aria-label="Contents">
+      <strong>Contents</strong>
+      <ol>
+        <li><a href="#titles">Titles</a></li>
+        <li><a href="#deeds">Deeds and point values</a></li>
+        <li><a href="#alms">Almsgiving</a></li>
+        <li><a href="#paschal">The Paschal greeting</a></li>
+        <li><a href="#sins">How sins are detected</a></li>
+        <li><a href="#confession">Confession</a></li>
+      </ol>
+    </nav>
+
+    <h2 id="titles">Titles</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Title</th><th class="num">Minimum score</th></tr></thead>
+        <tbody>
+          <tr><td>Venerable</td><td class="num">500</td></tr>
+          <tr><td>Righteous</td><td class="num">200</td></tr>
+          <tr><td>Pious</td><td class="num">50</td></tr>
+          <tr><td>Faithful</td><td class="num">0</td></tr>
+          <tr><td>Lukewarm</td><td class="num">−50</td></tr>
+          <tr><td>Sinner</td><td class="num">−200</td></tr>
+          <tr><td>Prodigal</td><td class="num">below −200</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="deeds">Deeds and point values</h2>
+    <p>Defaults; admins can change them in <a href="admin.html#config">config.yml</a>.</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Deed</th><th class="num">Points</th><th>Limit</th><th>Trigger</th></tr></thead>
+        <tbody>
+          <tr><td>Prayer</td><td class="num pos">+2</td><td>Once per 5 min</td><td><a href="commands.html#pray"><code>/pray</code></a></td></tr>
+          <tr><td>Paschal reply</td><td class="num pos">+3</td><td>Once per greeting</td><td>Answering “Christ is Risen!” in chat during the <a href="calendar.html#paschal">Paschal season</a></td></tr>
+          <tr><td>Almsgiving</td><td class="num pos">+1</td><td>Once per 60 s</td><td>Another player picks up an item you dropped</td></tr>
+          <tr><td>Foul language</td><td class="num neg">−2</td><td>Once per message</td><td>A listed word in chat</td></tr>
+          <tr><td>Breaking the fast</td><td class="num neg">−5</td><td>Every item eaten</td><td>Eating forbidden food on a <a href="calendar.html">fast day</a></td></tr>
+          <tr><td>Slaying a villager</td><td class="num neg">−10</td><td>Every kill</td><td>Killing a villager</td></tr>
+          <tr><td>Slaying a tamed animal</td><td class="num neg">−15</td><td>Every kill</td><td>Killing any tamed animal</td></tr>
+          <tr><td>Murder</td><td class="num neg">−20</td><td>Every kill</td><td>Killing another player</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 id="alms">Almsgiving</h2>
+    <p>Drop an item (<kbd>Q</kbd>) for another player to pick up.</p>
+    <details>
+      <summary>Mechanics</summary>
+      <ul>
+        <li>The giver must still be online at pickup.</li>
+        <li>At most one reward per 60 seconds.</li>
+        <li>Pickups by mobs or hoppers don't count.</li>
+      </ul>
+    </details>
+
+    <h2 id="paschal">The Paschal greeting</h2>
+    <p>From Pascha to the eve of Ascension, answer <strong>“Christ is Risen!”</strong> with <strong>“Truly He is Risen!”</strong> within a minute to gain virtue.</p>
+    <details>
+      <summary>Accepted phrases</summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>Language</th><th>Greeting</th><th>Reply</th></tr></thead>
+          <tbody>
+            <tr><td>English</td><td>Christ is risen</td><td>Truly he is risen / Indeed he is risen</td></tr>
+            <tr><td>Greek</td><td>Χριστὸς ἀνέστη</td><td>Ἀληθῶς ἀνέστη</td></tr>
+            <tr><td>Church Slavonic</td><td>Христос воскресе</td><td>Воистину воскресе</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Case and surrounding words don't matter.</p>
+    </details>
+    <details>
+      <summary>Rules</summary>
+      <ul>
+        <li>Only the latest greeting counts; you can't answer your own.</li>
+        <li>One reward per greeting, and at most one every 10 minutes.</li>
+        <li>The greeter earns nothing; repliers do.</li>
+      </ul>
+    </details>
+
+    <h2 id="sins">How sins are detected</h2>
+    <details>
+      <summary>Killing</summary>
+      <ul>
+        <li>Only direct player kills count.</li>
+        <li>Wandering traders and zombie villagers aren't villagers.</li>
+        <li>Any tamed animal counts, including your own.</li>
+      </ul>
+    </details>
+    <details>
+      <summary>Breaking the fast</summary>
+      <p>Applied per forbidden item eaten; the food isn't blocked. See <a href="calendar.html#foods">forbidden foods</a>.</p>
+    </details>
+    <details>
+      <summary>Foul language</summary>
+      <p>Whole words from the server's list (default <code>damn</code>, <code>hell</code>), once per message.</p>
+    </details>
+
+    <h2 id="confession">Confession</h2>
+    <p><code>/confess</code> within 5 blocks of a lectern resets a negative score to 0. <a href="commands.html#confess">Details</a></p>
+
+    <section class="see-also">
+      <h2>See also</h2>
+      <ul>
+        <li><a href="commands.html">Commands</a></li>
+        <li><a href="calendar.html">Fasting &amp; feasts</a></li>
+        <li><a href="admin.html#config">Changing point values</a></li>
+      </ul>
+    </section>
+  </main>
+</div>
+<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.2.0 · updated with every release</footer>
+</body>
+</html>

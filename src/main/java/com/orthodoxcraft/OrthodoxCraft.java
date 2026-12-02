@@ -1,0 +1,94 @@
+package com.orthodoxcraft;
+
+import com.orthodoxcraft.calendar.CalendarJoinListener;
+import com.orthodoxcraft.calendar.FastCommand;
+import com.orthodoxcraft.calendar.OrthodoxCalendar;
+import com.orthodoxcraft.chat.PaschalGreetingListener;
+import com.orthodoxcraft.chat.ProfanityListener;
+import com.orthodoxcraft.core.AdminCommand;
+import com.orthodoxcraft.core.Messages;
+import com.orthodoxcraft.core.Settings;
+import com.orthodoxcraft.devotion.AlmsListener;
+import com.orthodoxcraft.devotion.ConfessCommand;
+import com.orthodoxcraft.devotion.PrayCommand;
+import com.orthodoxcraft.fasting.FastingListener;
+import com.orthodoxcraft.virtue.PdcVirtueStore;
+import com.orthodoxcraft.virtue.SinListener;
+import com.orthodoxcraft.virtue.VirtueCommand;
+import com.orthodoxcraft.virtue.VirtueService;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.time.Clock;
+import java.util.List;
+import org.bukkit.plugin.java.JavaPlugin;
+
+/**
+ * Plugin entry point. Holds the current {@link Settings}, {@link Messages} and calendar, all of which are replaced
+ * atomically on {@code /oc reload}; features read them per event rather than caching them.
+ */
+// Not final: MockBukkit subclasses the plugin in tests.
+public class OrthodoxCraft extends JavaPlugin {
+
+    private volatile Settings settings;
+    private volatile OrthodoxCalendar calendar;
+    private Messages messages;
+    private VirtueService virtue;
+
+    @Override
+    public void onEnable() {
+        saveDefaultConfig();
+        messages = new Messages(this);
+        loadSettings();
+        virtue = new VirtueService(this::settings, new PdcVirtueStore(this), messages, Clock.systemUTC());
+
+        var pm = getServer().getPluginManager();
+        pm.registerEvents(new SinListener(this), this);
+        pm.registerEvents(new FastingListener(this), this);
+        pm.registerEvents(new CalendarJoinListener(this), this);
+        pm.registerEvents(new ProfanityListener(this), this);
+        pm.registerEvents(new PaschalGreetingListener(this), this);
+        pm.registerEvents(new AlmsListener(this), this);
+
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
+            var reg = event.registrar();
+            reg.register("pray", "Pray", new PrayCommand(this));
+            reg.register("confess", "Confess (near a lectern)", new ConfessCommand(this));
+            reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
+            reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
+            reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), new AdminCommand(this));
+        });
+
+        var today = calendar.todayInfo();
+        getLogger()
+                .info("Today: " + today.fast() + (today.reason().isEmpty() ? "" : " (" + today.reason() + ")")
+                        + (today.feast() == null ? "" : ", feast: " + today.feast()));
+    }
+
+    /** Re-reads config.yml and messages.yml. Main thread only. */
+    public void reload() {
+        reloadConfig();
+        messages.reload();
+        loadSettings();
+    }
+
+    private void loadSettings() {
+        Settings s = Settings.load(getConfig(), getLogger());
+        settings = s;
+        calendar = new OrthodoxCalendar(s.zone(), s.oldCalendar());
+    }
+
+    public Settings settings() {
+        return settings;
+    }
+
+    public OrthodoxCalendar calendar() {
+        return calendar;
+    }
+
+    public Messages messages() {
+        return messages;
+    }
+
+    public VirtueService virtue() {
+        return virtue;
+    }
+}

@@ -1,0 +1,95 @@
+package com.orthodoxcraft.virtue;
+
+import static com.orthodoxcraft.core.Messages.arg;
+
+import com.orthodoxcraft.OrthodoxCraft;
+import io.papermc.paper.command.brigadier.BasicCommand;
+import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.List;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/** {@code /virtue [player]} and {@code /virtue set <player> <score>}. */
+public final class VirtueCommand implements BasicCommand {
+
+    private static final String ADMIN = "orthodoxcraft.admin";
+
+    private final OrthodoxCraft plugin;
+
+    public VirtueCommand(OrthodoxCraft plugin) {
+        this.plugin = plugin;
+    }
+
+    @Override
+    public void execute(CommandSourceStack source, String[] args) {
+        CommandSender sender = source.getSender();
+        var msg = plugin.messages();
+
+        if (args.length >= 1 && args[0].equalsIgnoreCase("set")) {
+            if (args.length != 3) {
+                msg.send(sender, "virtue.usage-set");
+                return;
+            }
+            if (!sender.hasPermission(ADMIN)) {
+                msg.send(sender, "general.no-permission");
+                return;
+            }
+            Player target = plugin.getServer().getPlayerExact(args[1]);
+            if (target == null) {
+                msg.send(sender, "general.player-not-online");
+                return;
+            }
+            try {
+                plugin.virtue().setScore(target, Integer.parseInt(args[2]));
+            } catch (NumberFormatException e) {
+                msg.send(sender, "virtue.not-a-number", arg("value", args[2]));
+                return;
+            }
+            show(sender, target);
+            return;
+        }
+
+        Player target;
+        if (args.length >= 1) {
+            target = plugin.getServer().getPlayerExact(args[0]);
+            if (target == null) {
+                msg.send(sender, "general.player-not-online");
+                return;
+            }
+        } else if (sender instanceof Player p) {
+            target = p;
+        } else {
+            msg.send(sender, "virtue.usage");
+            return;
+        }
+        show(sender, target);
+    }
+
+    private void show(CommandSender to, Player target) {
+        int score = plugin.virtue().score(target);
+        plugin.messages()
+                .send(
+                        to,
+                        "virtue.show",
+                        arg("player", target.getName()),
+                        arg("title", plugin.virtue().title(score)),
+                        arg("score", score));
+    }
+
+    @Override
+    public Collection<String> suggest(CommandSourceStack source, String[] args) {
+        List<String> out = new ArrayList<>();
+        boolean admin = source.getSender().hasPermission(ADMIN);
+        if (args.length <= 1) {
+            if (admin) out.add("set");
+            plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
+        } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("set")) {
+            plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
+        }
+        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase();
+        out.removeIf(s -> !s.toLowerCase().startsWith(prefix));
+        return out;
+    }
+}
