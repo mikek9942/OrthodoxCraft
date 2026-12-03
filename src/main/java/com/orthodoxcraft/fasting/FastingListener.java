@@ -26,8 +26,10 @@ public final class FastingListener implements Listener {
         Settings s = plugin.settings();
         if (!s.enabled(Feature.FASTING)) return;
         Day today = plugin.calendar().todayInfo();
-        if (FastRules.breaks(today.fast(), s.foodKind(event.getItem().getType()))) {
-            plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", today.reason()));
+        if (today.period() != null
+                && FastRules.breaks(today.fast(), s.foodKind(event.getItem().getType()))) {
+            var reason = plugin.messages().get("period." + today.period().key());
+            plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", reason));
         }
     }
 }

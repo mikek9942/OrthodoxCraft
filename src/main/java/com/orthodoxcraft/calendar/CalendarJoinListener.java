@@ -36,12 +36,16 @@ public final class CalendarJoinListener implements Listener {
         if (cal.isPaschalSeason(cal.today())) {
             p.showTitle(Title.title(msg.get("join.paschal-title"), msg.get("join.paschal-subtitle")));
         }
-        if (today.feast() != null) msg.send(p, "join.feast", arg("feast", today.feast()));
-        if (plugin.settings().enabled(Feature.FASTING) && today.fast().isFast()) {
+        if (today.feast() != null)
+            msg.send(
+                    p,
+                    "join.feast",
+                    arg("feast", msg.get("feast." + today.feast().key())));
+        if (plugin.settings().enabled(Feature.FASTING) && today.fast().isFast() && today.period() != null) {
             msg.send(
                     p,
                     "join.fast",
-                    arg("reason", today.reason()),
+                    arg("reason", msg.get("period." + today.period().key())),
                     arg("rule", msg.get("fast." + today.fast().key())));
         }
     }

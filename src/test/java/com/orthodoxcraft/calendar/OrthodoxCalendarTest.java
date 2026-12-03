@@ -1,10 +1,16 @@
 package com.orthodoxcraft.calendar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Fast;
+import com.orthodoxcraft.calendar.OrthodoxCalendar.Feast;
+import com.orthodoxcraft.calendar.OrthodoxCalendar.Period;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -23,70 +29,80 @@ class OrthodoxCalendarTest {
         assertEquals(expected, OrthodoxCalendar.pascha(expected.getYear()));
     }
 
-    /** date, fast, reason, feast ("" = none). */
+    /** date, fast, period, feast (blank = none). */
     @ParameterizedTest
     @CsvSource(
             delimiter = '|',
             value = {
                 // Plain days
-                "2026-10-05 | NONE      |                                     |",
-                "2026-10-07 | STRICT    | Wednesday                           |",
-                "2026-10-09 | STRICT    | Friday                              |",
-                "2027-02-02 | NONE      |                                     | Presentation of Christ in the Temple",
+                "2026-10-05 | NONE      |                       | ",
+                "2026-10-07 | STRICT    | WEDNESDAY             | ",
+                "2026-10-09 | STRICT    | FRIDAY                | ",
+                "2027-02-02 | NONE      |                       | PRESENTATION",
                 // Wed/Fri: major saint -> wine and oil; great feast -> fish
-                "2026-11-13 | WINE_OIL  | Friday                              |",
-                "2025-08-15 | FISH      | Friday                              | Dormition of the Theotokos",
-                "2027-09-08 | FISH      | Wednesday                           | Nativity of the Theotokos",
+                "2026-11-13 | WINE_OIL  | FRIDAY                | ",
+                "2025-08-15 | FISH      | FRIDAY                | DORMITION",
+                "2027-09-08 | FISH      | WEDNESDAY             | NATIVITY_OF_THEOTOKOS",
                 // Paschal cycle
-                "2026-04-12 | FAST_FREE | Bright Week                         | Holy Pascha. Christ is Risen!",
-                "2026-04-15 | FAST_FREE | Bright Week                         |",
-                "2027-03-10 | DAIRY     | Cheesefare Week                     |",
-                "2027-03-15 | STRICT    | Great Lent                          | Clean Monday",
-                "2027-03-20 | WINE_OIL  | Great Lent                          |",
-                "2027-03-25 | FISH      | Great Lent                          | Annunciation",
-                "2027-04-24 | WINE_OIL  | Lazarus Saturday                    |",
-                "2027-04-25 | FISH      | Palm Sunday                         | Palm Sunday",
-                "2027-04-27 | STRICT    | Holy Week                           |",
-                "2027-04-29 | WINE_OIL  | Holy Week                           |",
-                "2027-04-30 | STRICT    | Holy Week                           | Great and Holy Friday",
-                "2026-05-21 | NONE      |                                     | Ascension",
-                "2026-06-01 | FAST_FREE | Week after Pentecost                |",
+                "2026-04-12 | FAST_FREE | BRIGHT_WEEK           | PASCHA",
+                "2026-04-15 | FAST_FREE | BRIGHT_WEEK           | ",
+                "2027-03-10 | DAIRY     | CHEESEFARE_WEEK       | ",
+                "2027-03-15 | STRICT    | GREAT_LENT            | CLEAN_MONDAY",
+                "2027-03-20 | WINE_OIL  | GREAT_LENT            | ",
+                "2027-03-25 | FISH      | GREAT_LENT            | ANNUNCIATION",
+                "2027-04-24 | WINE_OIL  | LAZARUS_SATURDAY      | ",
+                "2027-04-25 | FISH      | PALM_SUNDAY           | PALM_SUNDAY",
+                "2027-04-27 | STRICT    | HOLY_WEEK             | ",
+                "2027-04-29 | WINE_OIL  | HOLY_WEEK             | ",
+                "2027-04-30 | STRICT    | HOLY_WEEK             | HOLY_FRIDAY",
+                "2026-05-21 | NONE      |                       | ASCENSION",
+                "2026-06-01 | FAST_FREE | AFTER_PENTECOST       | ",
                 // Apostles' Fast: Mon/Wed/Fri strict, Tue/Thu wine and oil, Sat/Sun fish; one day in 2027, none in 2024
-                "2026-06-08 | STRICT    | Apostles' Fast                      |",
-                "2026-06-09 | WINE_OIL  | Apostles' Fast                      |",
-                "2026-06-13 | FISH      | Apostles' Fast                      |",
-                "2026-06-28 | FISH      | Apostles' Fast                      |",
-                "2026-06-29 | NONE      |                                     |",
-                "2027-06-28 | STRICT    | Apostles' Fast                      |",
-                "2024-06-28 | FAST_FREE | Week after Pentecost                |",
+                "2026-06-08 | STRICT    | APOSTLES_FAST         | ",
+                "2026-06-09 | WINE_OIL  | APOSTLES_FAST         | ",
+                "2026-06-13 | FISH      | APOSTLES_FAST         | ",
+                "2026-06-28 | FISH      | APOSTLES_FAST         | ",
+                "2026-06-29 | NONE      |                       | ",
+                "2027-06-28 | STRICT    | APOSTLES_FAST         | ",
+                "2024-06-28 | FAST_FREE | AFTER_PENTECOST       | ",
                 // Dormition Fast
-                "2026-08-06 | FISH      | Dormition Fast                      | Transfiguration",
-                "2026-08-08 | WINE_OIL  | Dormition Fast                      |",
-                "2026-08-10 | STRICT    | Dormition Fast                      |",
+                "2026-08-06 | FISH      | DORMITION_FAST        | TRANSFIGURATION",
+                "2026-08-08 | WINE_OIL  | DORMITION_FAST        | ",
+                "2026-08-10 | STRICT    | DORMITION_FAST        | ",
                 // Nativity Fast: fish except Wed/Fri through Dec 12; then strict, wine and oil at weekends
-                "2026-11-21 | FISH      | Nativity Fast                       | Entrance of the Theotokos into the Temple",
-                "2026-11-25 | WINE_OIL  | Nativity Fast                       |",
-                "2026-12-02 | STRICT    | Nativity Fast                       |",
-                "2026-12-03 | FISH      | Nativity Fast                       |",
-                "2026-12-04 | WINE_OIL  | Nativity Fast                       |",
-                "2026-12-12 | FISH      | Nativity Fast                       |",
-                "2026-12-14 | STRICT    | Nativity Fast                       |",
-                "2026-12-19 | WINE_OIL  | Nativity Fast                       |",
-                "2026-12-24 | STRICT    | Nativity Fast                       |",
+                "2026-11-21 | FISH      | NATIVITY_FAST         | ENTRANCE",
+                "2026-11-25 | WINE_OIL  | NATIVITY_FAST         | ",
+                "2026-12-02 | STRICT    | NATIVITY_FAST         | ",
+                "2026-12-03 | FISH      | NATIVITY_FAST         | ",
+                "2026-12-04 | WINE_OIL  | NATIVITY_FAST         | ",
+                "2026-12-12 | FISH      | NATIVITY_FAST         | ",
+                "2026-12-14 | STRICT    | NATIVITY_FAST         | ",
+                "2026-12-19 | WINE_OIL  | NATIVITY_FAST         | ",
+                "2026-12-24 | STRICT    | NATIVITY_FAST         | ",
                 // Nativity to Theophany, across New Year
-                "2026-12-25 | FAST_FREE | After the Nativity                  | Nativity of Christ",
-                "2027-01-04 | FAST_FREE | After the Nativity                  |",
-                "2027-01-05 | STRICT    | Eve of Theophany                    |",
-                "2027-01-06 | FAST_FREE | Feast                               | Theophany",
+                "2026-12-25 | FAST_FREE | AFTER_NATIVITY        | NATIVITY",
+                "2027-01-04 | FAST_FREE | AFTER_NATIVITY        | ",
+                "2027-01-05 | STRICT    | THEOPHANY_EVE         | ",
+                "2027-01-06 | FAST_FREE | THEOPHANY             | THEOPHANY",
                 // One-day fasts
-                "2026-09-14 | STRICT    | Elevation of the Holy Cross         | Elevation of the Holy Cross",
-                "2026-08-29 | STRICT    | Beheading of St John the Forerunner |",
+                "2026-09-14 | STRICT    | ELEVATION             | ELEVATION",
+                "2026-08-29 | STRICT    | BEHEADING             | ",
             })
-    void day(LocalDate date, Fast fast, String reason, String feast) {
+    void day(LocalDate date, Fast fast, Period period, Feast feast) {
         var day = cal.of(date);
         assertEquals(fast, day.fast(), "fast");
-        assertEquals(reason == null ? "" : reason, day.reason(), "reason");
+        assertEquals(period, day.period(), "period");
         assertEquals(feast, day.feast(), "feast");
+    }
+
+    /** Every period and feast has its text in the bundled messages.yml. */
+    @Test
+    void everyPeriodAndFeastHasText() throws Exception {
+        try (var in = getClass().getResourceAsStream("/messages.yml")) {
+            var yaml = YamlConfiguration.loadConfiguration(new InputStreamReader(in, StandardCharsets.UTF_8));
+            for (Period p : Period.values()) assertNotNull(yaml.getString("period." + p.key()), p.name());
+            for (Feast f : Feast.values()) assertNotNull(yaml.getString("feast." + f.key()), f.name());
+        }
     }
 
     @Test
