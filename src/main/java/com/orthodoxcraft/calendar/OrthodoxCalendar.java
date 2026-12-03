@@ -1,5 +1,6 @@
 package com.orthodoxcraft.calendar;
 
+import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
@@ -49,14 +50,19 @@ public final class OrthodoxCalendar {
     /** Days the Julian calendar runs behind the civil one, 1900-2099; used only to place Pascha. */
     private static final int JULIAN_OFFSET_DAYS = 13;
 
-    private final ZoneId zone;
+    private final Clock clock;
 
     public OrthodoxCalendar(ZoneId zone) {
-        this.zone = zone;
+        this(zone, Clock.systemUTC());
+    }
+
+    /** {@code clock} supplies the instant; {@code zone} decides which date that is. */
+    public OrthodoxCalendar(ZoneId zone, Clock clock) {
+        this.clock = clock.withZone(zone);
     }
 
     public LocalDate today() {
-        return LocalDate.now(zone);
+        return LocalDate.now(clock);
     }
 
     public Day todayInfo() {

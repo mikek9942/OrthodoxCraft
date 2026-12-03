@@ -5,7 +5,15 @@ import java.util.List;
 /** Virtue math. Plain Java, no Bukkit: platform code calls these and decides how to show the result. */
 public final class VirtueRules {
 
+    /** The score confession resets to. */
+    public static final int CONFESSED_SCORE = 0;
+
     private VirtueRules() {}
+
+    /** Only a negative score has anything to confess. */
+    public static boolean canConfess(int score) {
+        return score < CONFESSED_SCORE;
+    }
 
     /** The first (highest) title whose minimum the score meets. {@code titles} is sorted highest first. */
     public static String title(List<Title> titles, int score) {

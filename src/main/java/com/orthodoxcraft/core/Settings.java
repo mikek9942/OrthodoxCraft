@@ -1,5 +1,6 @@
 package com.orthodoxcraft.core;
 
+import com.orthodoxcraft.fasting.FoodKind;
 import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import com.orthodoxcraft.virtue.Title;
@@ -52,6 +53,14 @@ public record Settings(
 
     public int points(Deed d) {
         return points.get(d);
+    }
+
+    /** Most restrictive kind first, so an item listed twice counts as the stricter one. */
+    public FoodKind foodKind(Material m) {
+        if (meat.contains(m)) return FoodKind.MEAT;
+        if (dairy.contains(m)) return FoodKind.DAIRY;
+        if (fish.contains(m)) return FoodKind.FISH;
+        return FoodKind.OTHER;
     }
 
     public Duration cooldown(Cooldown c) {

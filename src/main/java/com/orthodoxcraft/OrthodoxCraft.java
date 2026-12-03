@@ -10,6 +10,7 @@ import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Settings;
 import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
+import com.orthodoxcraft.devotion.DevotionService;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.fasting.FastingListener;
 import com.orthodoxcraft.virtue.ChatVirtueView;
@@ -33,6 +34,8 @@ public class OrthodoxCraft extends JavaPlugin {
     private volatile OrthodoxCalendar calendar;
     private Messages messages;
     private VirtueService virtue;
+    private DevotionService devotion;
+    private final Clock clock = Clock.systemUTC();
 
     @Override
     public void onEnable() {
@@ -40,7 +43,8 @@ public class OrthodoxCraft extends JavaPlugin {
         messages = new Messages(this);
         loadSettings();
         virtue = new VirtueService(
-                this::settings, new PdcVirtueStore(this), messages, new ChatVirtueView(messages), Clock.systemUTC());
+                this::settings, new PdcVirtueStore(this), messages, new ChatVirtueView(messages), clock);
+        devotion = new DevotionService(this::settings, virtue);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new SinListener(this), this);
@@ -75,7 +79,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private void loadSettings() {
         Settings s = Settings.load(getConfig(), getLogger());
         settings = s;
-        calendar = new OrthodoxCalendar(s.zone());
+        calendar = new OrthodoxCalendar(s.zone(), clock);
     }
 
     public Settings settings() {
@@ -92,5 +96,14 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public VirtueService virtue() {
         return virtue;
+    }
+
+    public DevotionService devotion() {
+        return devotion;
+    }
+
+    /** The one clock every feature reads, so tests and a future date override control time in one place. */
+    public Clock clock() {
+        return clock;
     }
 }

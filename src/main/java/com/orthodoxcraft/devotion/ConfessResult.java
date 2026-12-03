@@ -1,0 +1,16 @@
+package com.orthodoxcraft.devotion;
+
+/** What {@link DevotionService#confess} did. Each view (command, dialog, NPC) decides how to show it. */
+public sealed interface ConfessResult {
+
+    record Disabled() implements ConfessResult {}
+
+    record NoLectern() implements ConfessResult {}
+
+    record NothingToConfess() implements ConfessResult {}
+
+    record Wait(long seconds) implements ConfessResult {}
+
+    /** @param previousScore the score that was cleared */
+    record Confessed(int previousScore) implements ConfessResult {}
+}

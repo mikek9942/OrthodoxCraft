@@ -7,7 +7,6 @@ import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
 import com.orthodoxcraft.core.Feature;
 import com.orthodoxcraft.core.Settings;
 import com.orthodoxcraft.virtue.Deed;
-import org.bukkit.Material;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -27,14 +26,8 @@ public final class FastingListener implements Listener {
         Settings s = plugin.settings();
         if (!s.enabled(Feature.FASTING)) return;
         Day today = plugin.calendar().todayInfo();
-        Material food = event.getItem().getType();
-        boolean broke = switch (today.fast()) {
-            case STRICT, WINE_OIL ->
-                s.meat().contains(food) || s.dairy().contains(food) || s.fish().contains(food);
-            case FISH -> s.meat().contains(food) || s.dairy().contains(food);
-            case DAIRY -> s.meat().contains(food);
-            case NONE, FAST_FREE -> false;
-        };
-        if (broke) plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", today.reason()));
+        if (FastRules.breaks(today.fast(), s.foodKind(event.getItem().getType()))) {
+            plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", today.reason()));
+        }
     }
 }
