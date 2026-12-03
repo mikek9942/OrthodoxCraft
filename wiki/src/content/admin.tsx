@@ -1,0 +1,220 @@
+import type { ReactNode } from 'react';
+import { pluginVersion } from '../data/changelog';
+import { adminPermission, config, pluginMeta } from '../data/plugin';
+import { site } from '../site';
+import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, SeeAlso, Section, Toc, definePage, num, sections, type Cell } from '../kit';
+
+const jar = `${pluginMeta.name}-${pluginVersion}.jar`;
+
+const s = sections({
+  install: 'Installing',
+  build: 'Building from source',
+  config: 'config.yml reference',
+  messages: 'messages.yml',
+  permissions: 'Permissions',
+  data: 'Data storage',
+});
+
+/** What each config.yml key does. Every key in config.yml needs an entry, or the build fails. */
+const meanings: Record<string, ReactNode> = {
+  features: (
+    <>
+      Turn off <CodeList items={Object.keys(config.features)} conjunction="or" />
+    </>
+  ),
+  timezone: (
+    <>
+      Decides when “today” starts. Use an IANA zone name such as <Cmd>Europe/Athens</Cmd>.
+    </>
+  ),
+  'points.pray': (
+    <>
+      Virtue for <Cmd>/pray</Cmd>
+    </>
+  ),
+  'points.alms': 'Virtue for giving an item to another player',
+  'points.paschal-reply': 'Virtue for answering “Christ is Risen!”',
+  'points.kill-villager': 'Killing a villager',
+  'points.kill-pet': 'Killing any tamed animal',
+  'points.kill-player': 'Killing a player',
+  'points.break-fast': 'Each forbidden food eaten on a fast day',
+  'points.profanity': 'A chat message containing a listed word',
+  'cooldowns.pray': 'Seconds between rewarded prayers',
+  'cooldowns.confess': 'Seconds between confessions',
+  'cooldowns.alms': 'Seconds between alms rewards',
+  'cooldowns.paschal-reply': 'Seconds between Paschal reply rewards, per player',
+  'confession.lectern-radius': (
+    <>
+      Blocks from a lectern for <Cmd>/confess</Cmd>, 1–8
+    </>
+  ),
+  'fasting-foods.meat': (
+    <>
+      Forbidden on every fast day. Use Minecraft item names, e.g. <Cmd>COOKED_BEEF</Cmd>.
+    </>
+  ),
+  'fasting-foods.dairy': 'Forbidden on fish, wine & oil and strict days',
+  'fasting-foods.fish': 'Forbidden on wine & oil and strict days',
+  profanity: 'Words penalised in chat (whole word, any case)',
+  titles: (
+    <>
+      List of <Cmd>{'{ min, name }'}</Cmd>. A player gets the highest title whose <Cmd>min</Cmd> their score reaches.
+    </>
+  ),
+};
+
+/** Default value cell for a config value. */
+function defaultCell(key: string, value: unknown): Cell {
+  if (typeof value === 'number') return { className: 'num', content: num(value) };
+  if (typeof value === 'string' || typeof value === 'boolean') return <Cmd>{String(value)}</Cmd>;
+  if (Array.isArray(value)) {
+    if (value.every((v) => typeof v === 'string')) return value.length <= 2 ? <CodeList items={value} /> : `${value.length} items`;
+    return `${value.length} ${key}`;
+  }
+  throw new Error(`admin.tsx: can't show default for ${key}`);
+}
+
+/** One row per config.yml setting, in file order. `features` collapses to a single `features.*` row. */
+function configRows(): Cell[][] {
+  const rows: Cell[][] = [];
+  const add = (key: string, label: string, value: unknown) => {
+    if (!(key in meanings)) throw new Error(`admin.tsx: config.yml key ${key} has no description`);
+    rows.push([<Cmd>{label}</Cmd>, defaultCell(key, value), meanings[key]]);
+  };
+  for (const [key, value] of Object.entries(config)) {
+    if (key === 'features') {
+      const values = new Set(Object.values(value as Record<string, boolean>));
+      add(key, 'features.*', values.size === 1 ? [...values][0] : 'mixed');
+    } else if (value && typeof value === 'object' && !Array.isArray(value)) {
+      for (const [sub, v] of Object.entries(value)) add(`${key}.${sub}`, `${key}.${sub}`, v);
+    } else {
+      add(key, key, value);
+    }
+  }
+  return rows;
+}
+
+const permissionDefault = (d: string) => (d === 'op' ? 'Operators' : d === 'true' ? 'Everyone' : d);
+
+export default definePage({
+  slug: 'admin',
+  title: 'Admin & Config',
+  nav: { group: 'Server', label: 'Admin & config', order: 0 },
+  description: 'Install, build, config reference',
+  Body: () => (
+    <>
+      <Infobox
+        caption="Requirements"
+        rows={[
+          ['Server', `Paper ${site.paperVersion}`],
+          ['Java', '25 or newer'],
+          ['Plugin file', <Cmd>{jar}</Cmd>],
+          ['Dependencies', 'None'],
+          [
+            'Permission',
+            <>
+              <Cmd>{adminPermission}</Cmd> (ops)
+            </>,
+          ],
+        ]}
+      />
+
+      <h1>Admin &amp; config</h1>
+      <Lead>Installing, building and configuring.</Lead>
+
+      <Toc items={s.list} />
+
+      <Section {...s.install}>
+        <ol>
+          <li>
+            Run a <strong>Paper {site.paperVersion}</strong> server on <strong>Java 25</strong> or newer.
+          </li>
+          <li>
+            Copy <Cmd>{jar}</Cmd> into the server's <Cmd>plugins/</Cmd> folder.
+          </li>
+          <li>
+            Start the server once. It creates <Cmd>config.yml</Cmd> and <Cmd>messages.yml</Cmd> in <Cmd>plugins/{pluginMeta.name}/</Cmd>.
+          </li>
+          <li>
+            Set <Cmd>timezone</Cmd>, then <Cmd>/oc reload</Cmd>.
+          </li>
+        </ol>
+      </Section>
+
+      <Section {...s.build}>
+        <p>Gradle fetches Java 25 if needed.</p>
+        <CodeBlock>
+          {`gradlew build       # compile, format check, tests; jar in build/libs/
+gradlew runServer   # starts a local Paper ${site.paperVersion} test server with the plugin loaded`}
+        </CodeBlock>
+        <Details summary="Project layout">
+          <CodeBlock>
+            {`src/main/java/com/orthodoxcraft/
+  OrthodoxCraft.java   plugin entry point
+  core/                settings, messages, feature toggles, /oc
+  calendar/            Pascha, fasts and feasts, /fast
+  virtue/              scores, titles, cooldowns, sins, /virtue
+  devotion/            /pray, /confess, alms
+  fasting/             breaking-the-fast penalty
+  chat/                profanity, Paschal greeting
+src/main/resources/    plugin.yml, config.yml, messages.yml
+src/test/              JUnit + MockBukkit tests
+docs/wiki/             this wiki`}
+          </CodeBlock>
+        </Details>
+      </Section>
+
+      <Section {...s.config}>
+        <DataTable columns={['Key', 'Default', 'Meaning']} rows={configRows()} />
+        <Details summary="Tips">
+          <ul>
+            <li>
+              Set a point value to <Cmd>0</Cmd> to stop that deed changing virtue. <Cmd>/pray</Cmd> still heals.
+            </li>
+            <li>Bad values (unknown items, timezone, titles) log a warning and fall back to defaults.</li>
+            <li>
+              Remove every word from <Cmd>profanity</Cmd> to disable the chat filter.
+            </li>
+          </ul>
+        </Details>
+      </Section>
+
+      <Section {...s.messages}>
+        <p>
+          All player-facing text, in <a href={site.links.miniMessage}>MiniMessage</a> format. Keep the <Cmd>&lt;placeholders&gt;</Cmd>. Missing keys fall
+          back to the defaults.
+        </p>
+      </Section>
+
+      <Section {...s.permissions}>
+        <DataTable
+          columns={['Permission', 'Default', 'Allows']}
+          rows={Object.entries(pluginMeta.permissions).map(([node, p]) => [
+            <Cmd>{node}</Cmd>,
+            permissionDefault(String(p.default)),
+            { className: 'stack', content: <CodeStack items={['/virtue set <player> <score>', '/oc reload', '/oc version']} /> },
+          ])}
+        />
+      </Section>
+
+      <Section {...s.data}>
+        <ul>
+          <li>
+            <strong>Virtue scores</strong> are stored in each player's data file under <Cmd>orthodoxcraft:virtue</Cmd>. Back up the world's{' '}
+            <Cmd>playerdata</Cmd> folder to back them up.
+          </li>
+          <li>
+            <strong>Cooldowns</strong> are stored the same way and survive restarts.
+          </li>
+        </ul>
+      </Section>
+
+      <SeeAlso
+        links={[
+          ['roadmap.html', 'Current & future'],
+          ['virtue.html#deeds', 'Deeds and point values'],
+        ]}
+      />
+    </>
+  ),
+});

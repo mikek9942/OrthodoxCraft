@@ -5,3 +5,8 @@ run/
 *.iml
 out/
 .claude/settings.local.json
+
+# Wiki (React)
+wiki/node_modules/
+wiki/dist/
+wiki/dist-ssr/

@@ -50,11 +50,17 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 ## Definition of done
 
 1. `./gradlew build` passes (format, `-Werror`, tests).
-2. Wiki updated in `docs/wiki/`: affected pages, version strings, and **Current & future** (`roadmap.html`: shipped/planned/known issues + changelog entry).
+2. Wiki updated in `wiki/src/`: affected pages in `content/`, and a new entry in `data/changelog.ts` (it sets the displayed version). Plus roadmap shipped/planned/known issues. `cd wiki && npm test && npm run build` passes.
 3. Conventional Commit message: `feat|fix|docs|chore|refactor|test|build|ci(scope): subject`.
 
 ## Releases
 
 SemVer from git tags: `git tag v0.3.0 && git push --tags` builds and publishes a GitHub Release. Untagged builds are `X.Y.Z-dev`. `feat` bumps minor, `fix` bumps patch. `main` must always build; work on `feat/<name>` or `fix/<name>` branches.
 
-The wiki deploys to GitHub Pages on every push to `main` that touches `docs/wiki/`.
+## Wiki
+
+React + Vite in `wiki/`, prerendered to static HTML per page and deployed to GitHub Pages on every push to `main` that touches `wiki/` or `src/main/resources/`.
+
+- `wiki/src/kit/`: reusable components and `wiki.css`. Change chrome or styling here, never in a page.
+- `wiki/src/content/`: one file per page, content only, composed from kit components. Register new pages in `registry.ts`.
+- `wiki/src/data/`: changelog and build-time imports of the plugin's YAML. Render config values, food lists and commands from these; don't retype them.
