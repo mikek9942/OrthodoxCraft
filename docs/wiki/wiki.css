@@ -17,6 +17,7 @@
   --good: #2c6e3f;
   --bad: #a1262f;
   --warn: #8a5a00;
+  --wine: #6b3fa0;
   --header-bg: #7c1826;
   --header-ink: #ffffff;
   --header-sub: #f3d9dc;
@@ -53,6 +54,7 @@
     --good: #7ccb92;
     --bad: #ef7b84;
     --warn: #e2b55a;
+    --wine: #c4a3f0;
     --header-bg: #4a121b;
   }
 }
@@ -69,6 +71,7 @@
   --gold-soft: #3a3020;
   --link: #93b3ec;
   --good: #7ccb92;
+  --wine: #c4a3f0;
   --bad: #ef7b84;
   --warn: #e2b55a;
   --header-bg: #4a121b;
@@ -308,7 +311,9 @@ td.num, th.num { text-align: right; white-space: nowrap; }
 .badge.planned { color: var(--link); }
 .badge.idea { color: var(--muted); }
 .badge.strict { color: var(--bad); }
-.badge.meat { color: var(--warn); }
+.badge.dairy { color: var(--warn); }
+.badge.fish { color: var(--link); }
+.badge.wine { color: var(--wine); }
 .badge.free { color: var(--good); }
 
 /* ---------- Callouts & disclosure ---------- */

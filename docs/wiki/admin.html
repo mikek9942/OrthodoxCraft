@@ -32,7 +32,7 @@
         <li><a href="roadmap.html">Current &amp; future</a></li>
       </ul>
     </nav>
-    <p class="version">Plugin v0.2.0 · Paper 26.3</p>
+    <p class="version">Plugin v0.3.0 · Paper 26.3</p>
   </aside>
 
   <main class="article">
@@ -43,7 +43,7 @@
       <tbody>
         <tr><th scope="row">Server</th><td>Paper 26.3</td></tr>
         <tr><th scope="row">Java</th><td>25 or newer</td></tr>
-        <tr><th scope="row">Plugin file</th><td><code>OrthodoxCraft-0.2.0.jar</code></td></tr>
+        <tr><th scope="row">Plugin file</th><td><code>OrthodoxCraft-0.3.0.jar</code></td></tr>
         <tr><th scope="row">Dependencies</th><td>None</td></tr>
         <tr><th scope="row">Permission</th><td><code>orthodoxcraft.admin</code> (ops)</td></tr>
       </tbody>
@@ -67,9 +67,9 @@
     <h2 id="install">Installing</h2>
     <ol>
       <li>Run a <strong>Paper 26.3</strong> server on <strong>Java 25</strong> or newer.</li>
-      <li>Copy <code>OrthodoxCraft-0.2.0.jar</code> into the server's <code>plugins/</code> folder.</li>
+      <li>Copy <code>OrthodoxCraft-0.3.0.jar</code> into the server's <code>plugins/</code> folder.</li>
       <li>Start the server once. It creates <code>config.yml</code> and <code>messages.yml</code> in <code>plugins/OrthodoxCraft/</code>.</li>
-      <li>Set at least <code>timezone</code> and <code>calendar</code>, then <code>/oc reload</code>.</li>
+      <li>Set <code>timezone</code>, then <code>/oc reload</code>.</li>
     </ol>
 
     <h2 id="build">Building from source</h2>
@@ -97,7 +97,6 @@ docs/wiki/             this wiki</code></pre>
         <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
         <tbody>
           <tr><td><code>features.*</code></td><td><code>true</code></td><td>Turn off <code>prayer</code>, <code>confession</code>, <code>alms</code>, <code>sins</code>, <code>fasting</code>, <code>profanity</code> or <code>paschal-greeting</code></td></tr>
-          <tr><td><code>calendar</code></td><td><code>julian</code></td><td><code>julian</code> = Old Calendar, <code>revised</code> = New Calendar. Any other value is treated as <code>julian</code>.</td></tr>
           <tr><td><code>timezone</code></td><td><code>America/New_York</code></td><td>Decides when “today” starts. Use an IANA zone name such as <code>Europe/Athens</code>.</td></tr>
           <tr><td><code>points.pray</code></td><td class="num">2</td><td>Virtue for <code>/pray</code></td></tr>
           <tr><td><code>points.alms</code></td><td class="num">1</td><td>Virtue for giving an item to another player</td></tr>
@@ -112,8 +111,9 @@ docs/wiki/             this wiki</code></pre>
           <tr><td><code>cooldowns.alms</code></td><td class="num">60</td><td>Seconds between alms rewards</td></tr>
           <tr><td><code>cooldowns.paschal-reply</code></td><td class="num">600</td><td>Seconds between Paschal reply rewards, per player</td></tr>
           <tr><td><code>confession.lectern-radius</code></td><td class="num">5</td><td>Blocks from a lectern for <code>/confess</code>, 1–8</td></tr>
-          <tr><td><code>fasting-foods.meat</code></td><td>11 items</td><td>Forbidden on strict and meat-forbidden days. Use Minecraft item names, e.g. <code>COOKED_BEEF</code>.</td></tr>
-          <tr><td><code>fasting-foods.dairy</code></td><td><code>MILK_BUCKET</code>, <code>PUMPKIN_PIE</code></td><td>Forbidden on strict days only</td></tr>
+          <tr><td><code>fasting-foods.meat</code></td><td>11 items</td><td>Forbidden on every fast day. Use Minecraft item names, e.g. <code>COOKED_BEEF</code>.</td></tr>
+          <tr><td><code>fasting-foods.dairy</code></td><td><code>MILK_BUCKET</code>, <code>PUMPKIN_PIE</code></td><td>Forbidden on fish, wine &amp; oil and strict days</td></tr>
+          <tr><td><code>fasting-foods.fish</code></td><td>6 items</td><td>Forbidden on wine &amp; oil and strict days</td></tr>
           <tr><td><code>profanity</code></td><td><code>damn</code>, <code>hell</code></td><td>Words penalised in chat (whole word, any case)</td></tr>
           <tr><td><code>titles</code></td><td>7 titles</td><td>List of <code>{ min, name }</code>. A player gets the highest title whose <code>min</code> their score reaches.</td></tr>
         </tbody>
@@ -123,7 +123,6 @@ docs/wiki/             this wiki</code></pre>
       <summary>Tips</summary>
       <ul>
         <li>Set a point value to <code>0</code> to stop that deed changing virtue. <code>/pray</code> still heals.</li>
-        <li>To make fish forbidden too, add <code>COD</code>, <code>COOKED_COD</code>, <code>SALMON</code>, <code>COOKED_SALMON</code> and so on to <code>fasting-foods.meat</code>.</li>
         <li>Bad values (unknown items, timezone, titles) log a warning and fall back to defaults.</li>
         <li>Remove every word from <code>profanity</code> to disable the chat filter.</li>
       </ul>
@@ -157,6 +156,6 @@ docs/wiki/             this wiki</code></pre>
     </section>
   </main>
 </div>
-<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.2.0 · updated with every release</footer>
+<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.3.0 · updated with every release</footer>
 </body>
 </html>

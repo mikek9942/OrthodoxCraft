@@ -1,9 +1,25 @@
 #!/bin/sh
 # Enforces Conventional Commits: type(scope)!: subject
+# and a "Source: <id>" line (from docs/REFERENCES.md) when calendar code changes.
 first=$(head -n 1 "$1")
 case "$first" in Merge*|Revert*|fixup!*|squash!*) exit 0 ;; esac
 if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|chore|refactor|test|build|ci|perf|style)(\([a-z0-9-]+\))?!?: .+'; then
     echo "commit-msg: use Conventional Commits, e.g. 'feat(fasting): add fish rules'" >&2
     echo "  types: feat fix docs chore refactor test build ci perf style" >&2
     exit 1
+fi
+
+if git diff --cached --name-only | grep -q '^src/main/java/com/orthodoxcraft/calendar/'; then
+    ids=$(grep -E '^Source: ' "$1" | sed 's/^Source: //' | tr ',' ' ')
+    if [ -z "$ids" ]; then
+        echo "commit-msg: calendar code changed; add a line 'Source: <id>' citing docs/REFERENCES.md" >&2
+        exit 1
+    fi
+    root=$(git rev-parse --show-toplevel)
+    for id in $ids; do
+        if ! grep -q "\`$id\`" "$root/docs/REFERENCES.md"; then
+            echo "commit-msg: source '$id' is not in docs/REFERENCES.md" >&2
+            exit 1
+        fi
+    done
 fi

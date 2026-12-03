@@ -32,7 +32,7 @@
         <li><a href="roadmap.html" aria-current="page">Current &amp; future</a></li>
       </ul>
     </nav>
-    <p class="version">Plugin v0.2.0 · Paper 26.3</p>
+    <p class="version">Plugin v0.3.0 · Paper 26.3</p>
   </aside>
 
   <main class="article">
@@ -41,9 +41,9 @@
     <table class="infobox">
       <caption>Development</caption>
       <tbody>
-        <tr><th scope="row">Current version</th><td>0.2.0</td></tr>
+        <tr><th scope="row">Current version</th><td>0.3.0</td></tr>
         <tr><th scope="row">Released</th><td>1 Dec 2026</td></tr>
-        <tr><th scope="row">Shipped features</th><td>15</td></tr>
+        <tr><th scope="row">Shipped features</th><td>16</td></tr>
         <tr><th scope="row">Next focus</th><td>Resource pack, priest NPC</td></tr>
       </tbody>
     </table>
@@ -78,12 +78,13 @@
           <tr><td><code>/confess</code> at a lectern</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#confess">Commands</a></td></tr>
           <tr><td><code>/virtue</code> lookup and admin set</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#virtue">Commands</a></td></tr>
           <tr><td><code>/fast</code> and join-time fast and feast notices</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="commands.html#fast">Commands</a></td></tr>
-          <tr><td>Orthodox calendar: Pascha, fasts, fast-free weeks, feasts; Old or New Calendar</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="calendar.html">Fasting &amp; feasts</a></td></tr>
+          <tr><td>Orthodox calendar: Pascha, fasts, fast-free weeks, feasts</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="calendar.html">Fasting &amp; feasts</a></td></tr>
           <tr><td>Fasting penalties for meat and dairy</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="calendar.html#foods">Forbidden foods</a></td></tr>
           <tr><td>Paschal greeting in English, Greek and Slavonic</td><td><span class="badge shipped">Shipped 0.1.0</span></td><td><a href="virtue.html#paschal">Paschal greeting</a></td></tr>
           <tr><td><code>/oc reload</code> without a restart</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="commands.html#oc">Commands</a></td></tr>
           <tr><td>Editable messages (<code>messages.yml</code>)</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="admin.html#messages">Admin</a></td></tr>
           <tr><td>Per-feature on/off switches</td><td><span class="badge shipped">Shipped 0.2.0</span></td><td><a href="admin.html#config">Admin</a></td></tr>
+          <tr><td>GOARCH fast levels: strict, wine &amp; oil, fish, dairy</td><td><span class="badge shipped">Shipped 0.3.0</span></td><td><a href="calendar.html">Fasting &amp; feasts</a></td></tr>
         </tbody>
       </table>
     </div>
@@ -109,7 +110,6 @@
       <li>Prayer rope item that counts prayers as you use it <span class="badge idea">Idea</span></li>
       <li>Icons in item frames that grant a small blessing when venerated <span class="badge idea">Idea</span></li>
       <li>Recognising a consecrated church build (dome, altar, iconostasis) <span class="badge idea">Idea</span></li>
-      <li>Finer fasting rules: fish, wine and oil days <span class="badge idea">Idea</span></li>
     </ul>
 
     <h2 id="limitations">Known limitations</h2>
@@ -119,9 +119,20 @@
       <li><code>/virtue &lt;player&gt;</code> only works for online players.</li>
       <li>Alms and prayer can still be farmed slowly; daily caps are under discussion.</li>
       <li>Pascha is only calculated correctly for 1900–2099.</li>
+      <li>Only four saints relax a Wednesday or Friday fast; the full list is still being checked against the GOARCH calendar.</li>
+      <li>Saints' days don't yet relax the Apostles' Fast.</li>
     </ul>
 
     <h2 id="changelog">Changelog</h2>
+    <h3>0.3.0 · 1 December 2026</h3>
+    <ul>
+      <li>Fast days now use the five GOARCH levels: strict, wine &amp; oil, fish, dairy, fast-free. Fish is forbidden on strict and wine &amp; oil days (<code>fasting-foods.fish</code>).</li>
+      <li>Weekends in Lent and the Dormition Fast are wine &amp; oil; Nativity Fast weekdays allow fish until St Spyridon (12 Dec).</li>
+      <li>A great feast on a Wednesday or Friday allows fish.</li>
+      <li>Feast names follow GOARCH: Presentation of Christ, Entrance of the Theotokos.</li>
+      <li><code>/confess</code> just resets your score and points to your priest.</li>
+      <li>GOARCH is the reference for all rules and dates. The <code>calendar</code> option is gone; feasts follow the civil calendar.</li>
+    </ul>
     <h3>0.2.0 · 1 December 2026</h3>
     <ul>
       <li><code>/oc reload</code> applies config and message changes without a restart; <code>/oc version</code>.</li>
@@ -159,6 +170,6 @@
     </section>
   </main>
 </div>
-<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.2.0 · updated with every release</footer>
+<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.3.0 · updated with every release</footer>
 </body>
 </html>

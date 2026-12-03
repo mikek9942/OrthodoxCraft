@@ -26,13 +26,13 @@ import org.bukkit.configuration.ConfigurationSection;
  */
 public record Settings(
         ZoneId zone,
-        boolean oldCalendar,
         Set<Feature> features,
         Map<Deed, Integer> points,
         Map<Cooldown, Duration> cooldowns,
         int lecternRadius,
         Set<Material> meat,
         Set<Material> dairy,
+        Set<Material> fish,
         Optional<Pattern> profanity,
         List<Title> titles) {
 
@@ -68,13 +68,13 @@ public record Settings(
     public static Settings load(ConfigurationSection c, Logger log) {
         return new Settings(
                 zone(c.getString("timezone", "UTC"), log),
-                !"revised".equalsIgnoreCase(c.getString("calendar", "julian")),
                 features(c),
                 points(c),
                 cooldowns(c),
                 Math.clamp(c.getInt("confession.lectern-radius", 5), 1, 8),
                 materials(c, "fasting-foods.meat", log),
                 materials(c, "fasting-foods.dairy", log),
+                materials(c, "fasting-foods.fish", log),
                 profanity(c.getStringList("profanity")),
                 titles(c, log));
     }

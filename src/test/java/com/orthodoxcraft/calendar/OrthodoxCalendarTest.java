@@ -11,8 +11,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class OrthodoxCalendarTest {
 
-    private final OrthodoxCalendar oldCal = new OrthodoxCalendar(ZoneOffset.UTC, true);
-    private final OrthodoxCalendar newCal = new OrthodoxCalendar(ZoneOffset.UTC, false);
+    private final OrthodoxCalendar cal = new OrthodoxCalendar(ZoneOffset.UTC);
 
     @ParameterizedTest
     @CsvSource({
@@ -24,40 +23,67 @@ class OrthodoxCalendarTest {
         assertEquals(expected, OrthodoxCalendar.pascha(expected.getYear()));
     }
 
-    /** date, old calendar?, fast, reason, feast ("" = none). */
+    /** date, fast, reason, feast ("" = none). */
     @ParameterizedTest
     @CsvSource(
             delimiter = '|',
             value = {
                 // Plain days
-                "2026-10-05 | true  | NONE      |                       | ",
-                "2026-10-07 | true  | STRICT    | Wednesday             | ",
-                "2026-10-09 | true  | STRICT    | Friday                | ",
+                "2026-10-05 | NONE      |                                     |",
+                "2026-10-07 | STRICT    | Wednesday                           |",
+                "2026-10-09 | STRICT    | Friday                              |",
+                "2027-02-02 | NONE      |                                     | Presentation of Christ in the Temple",
+                // Wed/Fri: major saint -> wine and oil; great feast -> fish
+                "2026-11-13 | WINE_OIL  | Friday                              |",
+                "2025-08-15 | FISH      | Friday                              | Dormition of the Theotokos",
+                "2027-09-08 | FISH      | Wednesday                           | Nativity of the Theotokos",
                 // Paschal cycle
-                "2026-04-12 | true  | FAST_FREE | Bright Week           | Holy Pascha. Christ is Risen!",
-                "2026-04-15 | true  | FAST_FREE | Bright Week           | ",
-                "2027-04-25 | true  | STRICT    | Palm Sunday           | Palm Sunday (fish permitted)",
-                "2027-04-30 | true  | STRICT    | Holy Week             | Great and Holy Friday",
-                "2027-03-15 | true  | STRICT    | Great Lent            | Clean Monday",
-                "2027-03-10 | true  | MEAT      | Cheesefare Week       | ",
-                "2026-05-21 | true  | NONE      |                       | Ascension",
-                // Feasts inside fasts keep the fast
-                "2026-12-04 | true  | STRICT    | Nativity Fast         | Entry of the Theotokos into the Temple",
-                "2026-11-21 | false | STRICT    | Nativity Fast         | Entry of the Theotokos into the Temple",
-                "2027-04-07 | true  | STRICT    | Great Lent            | Annunciation",
-                // Christmastide across New Year
-                "2027-01-07 | true  | FAST_FREE | Christmastide         | Nativity of Christ",
-                "2027-01-17 | true  | FAST_FREE | Christmastide         | ",
-                "2027-01-18 | true  | STRICT    | Eve of Theophany      | ",
-                "2027-01-19 | true  | FAST_FREE | Feast                 | Theophany",
-                "2026-12-25 | false | FAST_FREE | Christmastide         | Nativity of Christ",
-                "2026-12-30 | false | FAST_FREE | Christmastide         | ",
-                // Other fixed fasts
-                "2026-08-19 | true  | STRICT    | Dormition Fast        | Transfiguration (fish permitted)",
-                "2026-08-06 | false | STRICT    | Dormition Fast        | Transfiguration (fish permitted)",
+                "2026-04-12 | FAST_FREE | Bright Week                         | Holy Pascha. Christ is Risen!",
+                "2026-04-15 | FAST_FREE | Bright Week                         |",
+                "2027-03-10 | DAIRY     | Cheesefare Week                     |",
+                "2027-03-15 | STRICT    | Great Lent                          | Clean Monday",
+                "2027-03-20 | WINE_OIL  | Great Lent                          |",
+                "2027-03-25 | FISH      | Great Lent                          | Annunciation",
+                "2027-04-24 | WINE_OIL  | Lazarus Saturday                    |",
+                "2027-04-25 | FISH      | Palm Sunday                         | Palm Sunday",
+                "2027-04-27 | STRICT    | Holy Week                           |",
+                "2027-04-29 | WINE_OIL  | Holy Week                           |",
+                "2027-04-30 | STRICT    | Holy Week                           | Great and Holy Friday",
+                "2026-05-21 | NONE      |                                     | Ascension",
+                "2026-06-01 | FAST_FREE | Week after Pentecost                |",
+                // Apostles' Fast: Mon/Wed/Fri strict, Tue/Thu wine and oil, Sat/Sun fish; one day in 2027, none in 2024
+                "2026-06-08 | STRICT    | Apostles' Fast                      |",
+                "2026-06-09 | WINE_OIL  | Apostles' Fast                      |",
+                "2026-06-13 | FISH      | Apostles' Fast                      |",
+                "2026-06-28 | FISH      | Apostles' Fast                      |",
+                "2026-06-29 | NONE      |                                     |",
+                "2027-06-28 | STRICT    | Apostles' Fast                      |",
+                "2024-06-28 | FAST_FREE | Week after Pentecost                |",
+                // Dormition Fast
+                "2026-08-06 | FISH      | Dormition Fast                      | Transfiguration",
+                "2026-08-08 | WINE_OIL  | Dormition Fast                      |",
+                "2026-08-10 | STRICT    | Dormition Fast                      |",
+                // Nativity Fast: fish except Wed/Fri through Dec 12; then strict, wine and oil at weekends
+                "2026-11-21 | FISH      | Nativity Fast                       | Entrance of the Theotokos into the Temple",
+                "2026-11-25 | WINE_OIL  | Nativity Fast                       |",
+                "2026-12-02 | STRICT    | Nativity Fast                       |",
+                "2026-12-03 | FISH      | Nativity Fast                       |",
+                "2026-12-04 | WINE_OIL  | Nativity Fast                       |",
+                "2026-12-12 | FISH      | Nativity Fast                       |",
+                "2026-12-14 | STRICT    | Nativity Fast                       |",
+                "2026-12-19 | WINE_OIL  | Nativity Fast                       |",
+                "2026-12-24 | STRICT    | Nativity Fast                       |",
+                // Nativity to Theophany, across New Year
+                "2026-12-25 | FAST_FREE | After the Nativity                  | Nativity of Christ",
+                "2027-01-04 | FAST_FREE | After the Nativity                  |",
+                "2027-01-05 | STRICT    | Eve of Theophany                    |",
+                "2027-01-06 | FAST_FREE | Feast                               | Theophany",
+                // One-day fasts
+                "2026-09-14 | STRICT    | Elevation of the Holy Cross         | Elevation of the Holy Cross",
+                "2026-08-29 | STRICT    | Beheading of St John the Forerunner |",
             })
-    void day(LocalDate date, boolean old, Fast fast, String reason, String feast) {
-        var day = (old ? oldCal : newCal).of(date);
+    void day(LocalDate date, Fast fast, String reason, String feast) {
+        var day = cal.of(date);
         assertEquals(fast, day.fast(), "fast");
         assertEquals(reason == null ? "" : reason, day.reason(), "reason");
         assertEquals(feast, day.feast(), "feast");
@@ -65,9 +91,9 @@ class OrthodoxCalendarTest {
 
     @Test
     void paschalSeasonRunsToEveOfAscension() {
-        assertEquals(false, oldCal.isPaschalSeason(LocalDate.parse("2026-04-11")));
-        assertEquals(true, oldCal.isPaschalSeason(LocalDate.parse("2026-04-12")));
-        assertEquals(true, oldCal.isPaschalSeason(LocalDate.parse("2026-05-20")));
-        assertEquals(false, oldCal.isPaschalSeason(LocalDate.parse("2026-05-21")));
+        assertEquals(false, cal.isPaschalSeason(LocalDate.parse("2026-04-11")));
+        assertEquals(true, cal.isPaschalSeason(LocalDate.parse("2026-04-12")));
+        assertEquals(true, cal.isPaschalSeason(LocalDate.parse("2026-05-20")));
+        assertEquals(false, cal.isPaschalSeason(LocalDate.parse("2026-05-21")));
     }
 }

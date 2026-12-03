@@ -40,14 +40,16 @@ confess:
   no-lectern: "<gray>You must stand before an analogion (a lectern) to confess."
   nothing: "<gray>You examine your conscience and find little to confess. Glory to God."
   cooldown: "<gray>You confessed recently. Return in <minutes> minutes."
-  done: "<gold>May God forgive you. <gray>Your score (<score>) is reset to 0. Go in peace and sin no more."
+  done: "<gold>Score reset to 0 <gray>(was <score>). For real confession, see your priest."
 
 # Fasting rules, by level.
 fast:
   none: "No fast today"
   fast-free: "Fast-free"
-  meat: "Meat is forbidden; dairy permitted"
-  strict: "Strict fast: no meat or dairy"
+  dairy: "Dairy allowed: no meat"
+  fish: "Fish allowed: no meat, dairy or eggs"
+  wine-oil: "Wine and oil: no meat, fish, dairy or eggs"
+  strict: "Strict fast: no meat, fish, dairy, eggs, wine or oil"
 
 fast-command:
   date: "<gold>☦ <date>"

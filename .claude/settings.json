@@ -15,7 +15,8 @@
             "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/format_java.py\"",
             "timeout": 120,
             "statusMessage": "Formatting Java"
-          }
+          },
+          { "type": "command", "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/liturgical_reminder.py\"" }
         ]
       }
     ],

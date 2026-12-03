@@ -4,7 +4,6 @@ import static com.orthodoxcraft.core.Messages.arg;
 
 import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
-import com.orthodoxcraft.calendar.OrthodoxCalendar.Fast;
 import com.orthodoxcraft.core.Feature;
 import net.kyori.adventure.title.Title;
 import org.bukkit.entity.Player;
@@ -38,7 +37,7 @@ public final class CalendarJoinListener implements Listener {
             p.showTitle(Title.title(msg.get("join.paschal-title"), msg.get("join.paschal-subtitle")));
         }
         if (today.feast() != null) msg.send(p, "join.feast", arg("feast", today.feast()));
-        if (plugin.settings().enabled(Feature.FASTING) && (today.fast() == Fast.STRICT || today.fast() == Fast.MEAT)) {
+        if (plugin.settings().enabled(Feature.FASTING) && today.fast().isFast()) {
             msg.send(
                     p,
                     "join.fast",

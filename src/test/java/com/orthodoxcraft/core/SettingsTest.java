@@ -36,7 +36,6 @@ class SettingsTest {
     void emptyConfigUsesDefaults() {
         Settings s = Settings.load(new YamlConfiguration(), LOG);
         assertEquals(ZoneId.of("UTC"), s.zone());
-        assertTrue(s.oldCalendar());
         assertEquals(Deed.PRAY.defaultPoints(), s.points(Deed.PRAY));
         assertEquals(Duration.ofSeconds(300), s.cooldown(Cooldown.PRAY));
         assertEquals(Settings.DEFAULT_TITLES, s.titles());
@@ -47,14 +46,12 @@ class SettingsTest {
     void badValuesFallBack() {
         var c = new YamlConfiguration();
         c.set("timezone", "Not/AZone");
-        c.set("calendar", "revised");
         c.set("confession.lectern-radius", 50);
         c.set("cooldowns.pray", -10);
         c.set("fasting-foods.meat", List.of("BEEF", "NOT_A_FOOD"));
         c.set("titles", List.of(Map.of("name", "no min")));
         Settings s = Settings.load(c, LOG);
         assertEquals(ZoneId.of("UTC"), s.zone());
-        assertFalse(s.oldCalendar());
         assertEquals(8, s.lecternRadius());
         assertEquals(Duration.ZERO, s.cooldown(Cooldown.PRAY));
         assertEquals(java.util.Set.of(Material.BEEF), s.meat());

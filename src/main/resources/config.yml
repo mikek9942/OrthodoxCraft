@@ -11,12 +11,6 @@ features:
   profanity: true
   paschal-greeting: true
 
-# Which calendar fixed feasts and fasts follow.
-#   julian  = Old Calendar (Russia, Serbia, Jerusalem, Athos...). Nativity falls on Jan 7.
-#   revised = New Calendar (Greece, Antioch, OCA...). Nativity falls on Dec 25.
-# Pascha is always computed on the Julian computus either way.
-calendar: julian
-
 # Timezone used to decide what "today" is for fasting and feasts.
 timezone: America/New_York
 
@@ -41,9 +35,9 @@ cooldowns:                # in seconds
 confession:
   lectern-radius: 5       # blocks, clamped to 1-8
 
-# Food forbidden while fasting. Meat is forbidden on every fast day (including
-# Cheesefare Week); dairy/eggs only on strict fast days. Fish is permitted by
-# default; add COD/SALMON etc. to "meat" to be more rigorous than most of us.
+# Food forbidden while fasting, by level (GOARCH):
+#   Dairy Allowed: meat.  Fish Allowed: meat, dairy.
+#   Wine & Oil and Strict: meat, dairy, fish. Bread, vegetables and fruit are always fine.
 fasting-foods:
   meat:
     - BEEF
@@ -60,6 +54,13 @@ fasting-foods:
   dairy:
     - MILK_BUCKET
     - PUMPKIN_PIE
+  fish:
+    - COD
+    - COOKED_COD
+    - SALMON
+    - COOKED_SALMON
+    - TROPICAL_FISH
+    - PUFFERFISH
 
 # Words that cost virtue when said in chat (case-insensitive, whole word).
 profanity:

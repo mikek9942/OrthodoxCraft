@@ -73,7 +73,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private void loadSettings() {
         Settings s = Settings.load(getConfig(), getLogger());
         settings = s;
-        calendar = new OrthodoxCalendar(s.zone(), s.oldCalendar());
+        calendar = new OrthodoxCalendar(s.zone());
     }
 
     public Settings settings() {

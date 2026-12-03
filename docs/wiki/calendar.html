@@ -32,7 +32,7 @@
         <li><a href="roadmap.html">Current &amp; future</a></li>
       </ul>
     </nav>
-    <p class="version">Plugin v0.2.0 · Paper 26.3</p>
+    <p class="version">Plugin v0.3.0 · Paper 26.3</p>
   </aside>
 
   <main class="article">
@@ -42,8 +42,7 @@
       <caption>Church calendar</caption>
       <tbody>
         <tr><th scope="row">Date used</th><td>Real-world date, server timezone</td></tr>
-        <tr><th scope="row">Default</th><td>Old Calendar (Julian)</td></tr>
-        <tr><th scope="row">Pascha</th><td>Julian computus, every year 1900–2099</td></tr>
+        <tr><th scope="row">Pascha</th><td>Every year 1900–2099</td></tr>
         <tr><th scope="row">Pascha 2027</th><td>2 May</td></tr>
         <tr><th scope="row">Check today</th><td><code>/fast</code></td></tr>
         <tr><th scope="row">Penalty</th><td class="neg">−5 per forbidden item</td></tr>
@@ -52,41 +51,40 @@
 
     <h1>Fasting &amp; feasts</h1>
     <p class="lead">The server keeps the church year by <strong>today's real date</strong>. Eating forbidden food on a fast day costs virtue.</p>
+    <p>Levels follow the <a href="https://www.goarch.org/chapel/calendar">GOARCH calendar</a>. Bread, vegetables and fruit are always allowed.</p>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Rule</th><th>Meat</th><th>Dairy</th><th>Fish</th></tr></thead>
+        <thead><tr><th>Level</th><th>Meat</th><th>Dairy, eggs</th><th>Fish</th><th>Wine, oil</th></tr></thead>
         <tbody>
-          <tr><td><span class="badge strict">Strict fast</span></td><td>Forbidden</td><td>Forbidden</td><td>Allowed</td></tr>
-          <tr><td><span class="badge meat">Meat forbidden</span></td><td>Forbidden</td><td>Allowed</td><td>Allowed</td></tr>
-          <tr><td><span class="badge free">Fast-free</span></td><td>Allowed</td><td>Allowed</td><td>Allowed</td></tr>
-          <tr><td>No fast</td><td>Allowed</td><td>Allowed</td><td>Allowed</td></tr>
+          <tr><td><span class="badge strict">Strict</span></td><td>No</td><td>No</td><td>No</td><td>No</td></tr>
+          <tr><td><span class="badge wine">Wine &amp; oil</span></td><td>No</td><td>No</td><td>No</td><td>Yes</td></tr>
+          <tr><td><span class="badge fish">Fish</span></td><td>No</td><td>No</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td><span class="badge dairy">Dairy</span></td><td>No</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
+          <tr><td><span class="badge free">Fast-free</span> / no fast</td><td>Yes</td><td>Yes</td><td>Yes</td><td>Yes</td></tr>
         </tbody>
       </table>
     </div>
-    <p>Fish is allowed by default; admins can <a href="admin.html#config">change this</a>.</p>
+    <p>Shellfish are allowed on every fast day. Minecraft has no wine or oil, so in game <span class="badge strict">Strict</span> and <span class="badge wine">Wine &amp; oil</span> forbid the same food.</p>
 
     <nav class="toc" aria-label="Contents">
       <strong>Contents</strong>
       <ol>
-        <li><a href="#calendars">Old and New Calendar</a></li>
         <li><a href="#weekly">Wednesdays and Fridays</a></li>
         <li><a href="#movable">Lent, Pascha and Pentecost</a></li>
         <li><a href="#fixed">Fixed fasts and fast days</a></li>
         <li><a href="#feasts">Feasts</a></li>
         <li><a href="#foods">Forbidden foods</a></li>
         <li><a href="#paschal">Paschal season</a></li>
+        <li><a href="#sources">Sources</a></li>
       </ol>
     </nav>
 
-    <h2 id="calendars">Old and New Calendar</h2>
-    <p>Pascha is the same on both; fixed feasts and fasts differ.</p>
-    <ul>
-      <li><strong>Old Calendar</strong> (<code>julian</code>, the default): fixed dates are 13 days later on the civil calendar. Nativity is on 7 January.</li>
-      <li><strong>New Calendar</strong> (<code>revised</code>): fixed dates fall on their civil date. Nativity is on 25 December.</li>
-    </ul>
-
     <h2 id="weekly">Wednesdays and Fridays</h2>
-    <p>Every Wednesday and Friday is a <span class="badge strict">strict</span> fast day, except during the fast-free weeks and Christmastide listed below, and on Theophany.</p>
+    <p><span class="badge strict">Strict</span> outside the fast-free weeks, with two exceptions:</p>
+    <ul>
+      <li>Great feast (Presentation, Dormition, Nativity of the Theotokos): <span class="badge fish">Fish</span>.</li>
+      <li>Major saint (St John Chrysostom 13 Nov, St Catherine 25 Nov, St Barbara 4 Dec, St Nicholas 6 Dec): <span class="badge wine">Wine &amp; oil</span>.</li>
+    </ul>
 
     <h2 id="movable">Lent, Pascha and Pentecost</h2>
     <div class="table-wrap">
@@ -94,14 +92,16 @@
         <thead><tr><th>Period</th><th class="num">Days from Pascha</th><th>Rule</th><th>2027 dates</th></tr></thead>
         <tbody>
           <tr><td>Week of the Publican and Pharisee</td><td class="num">−70 to −64</td><td><span class="badge free">Fast-free</span></td><td>21–27 Feb</td></tr>
-          <tr><td>Cheesefare Week</td><td class="num">−55 to −49</td><td><span class="badge meat">Meat forbidden</span></td><td>8–14 Mar</td></tr>
-          <tr><td>Great Lent (from Clean Monday)</td><td class="num">−48 to −8</td><td><span class="badge strict">Strict</span></td><td>15 Mar – 24 Apr</td></tr>
-          <tr><td>Palm Sunday</td><td class="num">−7</td><td><span class="badge strict">Strict</span>, fish allowed</td><td>25 Apr</td></tr>
-          <tr><td>Holy Week</td><td class="num">−6 to −1</td><td><span class="badge strict">Strict</span></td><td>26 Apr – 1 May</td></tr>
-          <tr><td>Pascha</td><td class="num">0</td><td><span class="badge free">Fast-free</span></td><td>2 May</td></tr>
-          <tr><td>Bright Week</td><td class="num">1 to 6</td><td><span class="badge free">Fast-free</span></td><td>3–8 May</td></tr>
+          <tr><td>Cheesefare Week</td><td class="num">−55 to −49</td><td><span class="badge dairy">Dairy</span></td><td>8–14 Mar</td></tr>
+          <tr><td>Great Lent, weekdays</td><td class="num">−48 to −9</td><td><span class="badge strict">Strict</span></td><td>15 Mar – 23 Apr</td></tr>
+          <tr><td>Great Lent, Sat and Sun</td><td class="num">−48 to −9</td><td><span class="badge wine">Wine &amp; oil</span></td><td></td></tr>
+          <tr><td>Annunciation in Lent</td><td class="num"></td><td><span class="badge fish">Fish</span></td><td>25 Mar</td></tr>
+          <tr><td>Lazarus Saturday</td><td class="num">−8</td><td><span class="badge wine">Wine &amp; oil</span></td><td>24 Apr</td></tr>
+          <tr><td>Palm Sunday</td><td class="num">−7</td><td><span class="badge fish">Fish</span></td><td>25 Apr</td></tr>
+          <tr><td>Holy Week</td><td class="num">−6 to −1</td><td><span class="badge strict">Strict</span>; Holy Thursday <span class="badge wine">Wine &amp; oil</span></td><td>26 Apr – 1 May</td></tr>
+          <tr><td>Pascha and Bright Week</td><td class="num">0 to 6</td><td><span class="badge free">Fast-free</span></td><td>2–8 May</td></tr>
           <tr><td>Ascension</td><td class="num">39</td><td>No fast</td><td>10 Jun</td></tr>
-          <tr><td>Pentecost and Trinity Week</td><td class="num">49 to 55</td><td><span class="badge free">Fast-free</span></td><td>20–26 Jun</td></tr>
+          <tr><td>Pentecost and the week after</td><td class="num">49 to 55</td><td><span class="badge free">Fast-free</span></td><td>20–26 Jun</td></tr>
         </tbody>
       </table>
     </div>
@@ -109,52 +109,55 @@
     <h2 id="fixed">Fixed fasts and fast days</h2>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Period</th><th>Rule</th><th>Old Calendar</th><th>New Calendar</th></tr></thead>
+        <thead><tr><th>Period</th><th>Rule</th><th>Dates</th></tr></thead>
         <tbody>
-          <tr><td>Nativity Fast</td><td><span class="badge strict">Strict</span></td><td>28 Nov – 6 Jan</td><td>15 Nov – 24 Dec</td></tr>
-          <tr><td>Christmastide</td><td><span class="badge free">Fast-free</span></td><td>7–17 Jan</td><td>25 Dec – 4 Jan</td></tr>
-          <tr><td>Eve of Theophany</td><td><span class="badge strict">Strict</span></td><td>18 Jan</td><td>5 Jan</td></tr>
-          <tr><td>Theophany</td><td><span class="badge free">Fast-free</span></td><td>19 Jan</td><td>6 Jan</td></tr>
-          <tr><td>Apostles' Fast</td><td><span class="badge strict">Strict</span></td><td>Pascha + 57 to 11 Jul</td><td>Pascha + 57 to 28 Jun</td></tr>
-          <tr><td>Dormition Fast</td><td><span class="badge strict">Strict</span></td><td>14–27 Aug</td><td>1–14 Aug</td></tr>
-          <tr><td>Beheading of St John the Forerunner</td><td><span class="badge strict">Strict</span></td><td>11 Sep</td><td>29 Aug</td></tr>
-          <tr><td>Elevation of the Holy Cross</td><td><span class="badge strict">Strict</span></td><td>27 Sep</td><td>14 Sep</td></tr>
+          <tr><td>Nativity Fast, to St Spyridon</td><td><span class="badge fish">Fish</span>; Wed and Fri <span class="badge strict">Strict</span></td><td>15 Nov – 12 Dec</td></tr>
+          <tr><td>Nativity Fast, after St Spyridon</td><td><span class="badge strict">Strict</span>; Sat and Sun <span class="badge wine">Wine &amp; oil</span></td><td>13–24 Dec</td></tr>
+          <tr><td>Entrance of the Theotokos</td><td><span class="badge fish">Fish</span></td><td>21 Nov</td></tr>
+          <tr><td>Nativity to Theophany</td><td><span class="badge free">Fast-free</span></td><td>25 Dec – 4 Jan</td></tr>
+          <tr><td>Eve of Theophany</td><td><span class="badge strict">Strict</span></td><td>5 Jan</td></tr>
+          <tr><td>Theophany</td><td><span class="badge free">Fast-free</span></td><td>6 Jan</td></tr>
+          <tr><td>Apostles' Fast</td><td>Mon, Wed, Fri <span class="badge strict">Strict</span>; Tue, Thu <span class="badge wine">Wine &amp; oil</span>; Sat, Sun <span class="badge fish">Fish</span></td><td>Pascha + 57 to 28 Jun</td></tr>
+          <tr><td>Dormition Fast</td><td><span class="badge strict">Strict</span>; Sat and Sun <span class="badge wine">Wine &amp; oil</span>; Transfiguration <span class="badge fish">Fish</span></td><td>1–14 Aug</td></tr>
+          <tr><td>Beheading of St John the Forerunner</td><td><span class="badge strict">Strict</span></td><td>29 Aug</td></tr>
+          <tr><td>Elevation of the Holy Cross</td><td><span class="badge strict">Strict</span></td><td>14 Sep</td></tr>
         </tbody>
       </table>
     </div>
     <details>
       <summary>Apostles' Fast length</summary>
-      <p>The Apostles' Fast starts on the Monday after All Saints Sunday (Pascha + 57) and ends on the eve of Sts Peter and Paul. Its length depends on how late Pascha falls. On the New Calendar, a late Pascha can shorten it to a single day or remove it entirely, as in 2027.</p>
+      <p>The Apostles' Fast starts on the Monday after All Saints Sunday (Pascha + 57) and ends on the eve of Sts Peter and Paul. Its length depends on how late Pascha falls. A late Pascha shortens it to a single day (2027) or removes it (2024).</p>
     </details>
 
     <h2 id="feasts">Feasts</h2>
     <p>Announced on join and shown by <code>/fast</code>.</p>
     <div class="table-wrap">
       <table class="data">
-        <thead><tr><th>Feast</th><th>Old Calendar</th><th>New Calendar</th></tr></thead>
+        <thead><tr><th>Feast</th><th>Date</th></tr></thead>
         <tbody>
-          <tr><td>Nativity of Christ</td><td>7 Jan</td><td>25 Dec</td></tr>
-          <tr><td>Theophany</td><td>19 Jan</td><td>6 Jan</td></tr>
-          <tr><td>Meeting of the Lord</td><td>15 Feb</td><td>2 Feb</td></tr>
-          <tr><td>Annunciation</td><td>7 Apr</td><td>25 Mar</td></tr>
-          <tr><td>Transfiguration</td><td>19 Aug</td><td>6 Aug</td></tr>
-          <tr><td>Dormition of the Theotokos</td><td>28 Aug</td><td>15 Aug</td></tr>
-          <tr><td>Nativity of the Theotokos</td><td>21 Sep</td><td>8 Sep</td></tr>
-          <tr><td>Elevation of the Holy Cross</td><td>27 Sep</td><td>14 Sep</td></tr>
-          <tr><td>Entry of the Theotokos into the Temple</td><td>4 Dec</td><td>21 Nov</td></tr>
-          <tr><td>Palm Sunday, Pascha, Ascension, Pentecost</td><td colspan="2">Movable, see above</td></tr>
+          <tr><td>Nativity of Christ</td><td>25 Dec</td></tr>
+          <tr><td>Theophany</td><td>6 Jan</td></tr>
+          <tr><td>Presentation of Christ in the Temple</td><td>2 Feb</td></tr>
+          <tr><td>Annunciation</td><td>25 Mar</td></tr>
+          <tr><td>Transfiguration</td><td>6 Aug</td></tr>
+          <tr><td>Dormition of the Theotokos</td><td>15 Aug</td></tr>
+          <tr><td>Nativity of the Theotokos</td><td>8 Sep</td></tr>
+          <tr><td>Elevation of the Holy Cross</td><td>14 Sep</td></tr>
+          <tr><td>Entrance of the Theotokos into the Temple</td><td>21 Nov</td></tr>
+          <tr><td>Palm Sunday, Pascha, Ascension, Pentecost</td><td>Movable, see above</td></tr>
         </tbody>
       </table>
     </div>
-    <p>A feast inside a fast is announced alongside the fast; it doesn't lift it.</p>
+    <p>A feast inside a fast may relax it, as listed above; it never lifts it.</p>
 
     <h2 id="foods">Forbidden foods</h2>
     <div class="table-wrap">
       <table class="data">
         <thead><tr><th>Group</th><th>Forbidden on</th><th>Items</th></tr></thead>
         <tbody>
-          <tr><td>Meat</td><td>Strict and meat-forbidden days</td><td>Raw and cooked beef, porkchop, chicken, mutton, rabbit; rabbit stew</td></tr>
-          <tr><td>Dairy and eggs</td><td>Strict days</td><td>Milk bucket, pumpkin pie</td></tr>
+          <tr><td>Meat</td><td>Every fast day</td><td>Raw and cooked beef, porkchop, chicken, mutton, rabbit; rabbit stew</td></tr>
+          <tr><td>Dairy and eggs</td><td><span class="badge fish">Fish</span> and stricter</td><td>Milk bucket, pumpkin pie</td></tr>
+          <tr><td>Fish</td><td><span class="badge wine">Wine &amp; oil</span> and <span class="badge strict">Strict</span></td><td>Raw and cooked cod and salmon, tropical fish, pufferfish</td></tr>
         </tbody>
       </table>
     </div>
@@ -163,12 +166,14 @@
       <ul>
         <li>Cake eaten from a placed cake block isn't detected.</li>
         <li>Everything not listed is always allowed.</li>
-        <li>No wine or oil rules yet.</li>
       </ul>
     </details>
 
     <h2 id="paschal">Paschal season</h2>
     <p>Pascha to the eve of Ascension. Players are greeted with <strong>“Christ is Risen!”</strong> on join, and <a href="virtue.html#paschal">answering it</a> in chat earns virtue.</p>
+
+    <h2 id="sources">Sources</h2>
+    <p>Rules and dates follow the <a href="https://www.goarch.org/chapel/calendar">GOARCH calendar</a>; your parish's rule wins. Full list: <a href="https://github.com/mikek9942/OrthodoxCraft/blob/main/docs/REFERENCES.md">REFERENCES.md</a>.</p>
 
     <section class="see-also">
       <h2>See also</h2>
@@ -179,6 +184,6 @@
     </section>
   </main>
 </div>
-<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.2.0 · updated with every release</footer>
+<footer class="site-footer">OrthodoxCraft wiki · documents plugin v0.3.0 · updated with every release</footer>
 </body>
 </html>

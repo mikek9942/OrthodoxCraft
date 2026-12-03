@@ -29,8 +29,10 @@ public final class FastingListener implements Listener {
         Day today = plugin.calendar().todayInfo();
         Material food = event.getItem().getType();
         boolean broke = switch (today.fast()) {
-            case STRICT -> s.meat().contains(food) || s.dairy().contains(food);
-            case MEAT -> s.meat().contains(food);
+            case STRICT, WINE_OIL ->
+                s.meat().contains(food) || s.dairy().contains(food) || s.fish().contains(food);
+            case FISH -> s.meat().contains(food) || s.dairy().contains(food);
+            case DAIRY -> s.meat().contains(food);
             case NONE, FAST_FREE -> false;
         };
         if (broke) plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", today.reason()));

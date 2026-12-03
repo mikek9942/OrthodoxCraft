@@ -37,14 +37,14 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 
 - JUnit table tests for pure logic (calendar, greeting matcher); MockBukkit for anything touching Bukkit.
 - Every bug fix comes with a test that fails without the fix.
-- Calendar changes: add rows to `OrthodoxCalendarTest` for both calendars and verify dates against a published Orthodox calendar.
+- Calendar changes: add rows to `OrthodoxCalendarTest` and verify them against the GOARCH calendar.
 
 ## Content and tone
 
 - Reverent, lightly humorous; it's a game, not a catechism. Joke about players, never about the faith.
 - Greek Orthodox usage: Pascha, Theotokos, analogion, Christ is Risen / Truly He is Risen. Don't call the prayer "the Jesus Prayer"; show its words or say "pray".
 - The plugin never claims to perform a sacrament or grant absolution. Confession in-game is a reminder, not the real thing.
-- **Accuracy check required** for any change to liturgical, calendar or theological content: verify fasts, feasts and terms against a published source before merging, and note the source in the PR.
+- **Accuracy check required** for any change to liturgical, calendar or theological content. Use a source from `docs/REFERENCES.md`; GOARCH is definitive. Cite it as `// src: <id>` in code and as `Source: <id>` in the commit message; the commit-msg hook requires this for `calendar/` changes, and `ReferencesTest` checks that the IDs exist. To use a new source, add it to REFERENCES.md first. Never rely on Wikipedia, blogs or memory.
 - Player-facing text and wiki copy are terse. State facts; don't explain the obvious.
 
 ## Definition of done
