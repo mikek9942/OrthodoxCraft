@@ -12,6 +12,7 @@ import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.fasting.FastingListener;
+import com.orthodoxcraft.virtue.ChatVirtueView;
 import com.orthodoxcraft.virtue.PdcVirtueStore;
 import com.orthodoxcraft.virtue.SinListener;
 import com.orthodoxcraft.virtue.VirtueCommand;
@@ -38,7 +39,8 @@ public class OrthodoxCraft extends JavaPlugin {
         saveDefaultConfig();
         messages = new Messages(this);
         loadSettings();
-        virtue = new VirtueService(this::settings, new PdcVirtueStore(this), messages, Clock.systemUTC());
+        virtue = new VirtueService(
+                this::settings, new PdcVirtueStore(this), messages, new ChatVirtueView(messages), Clock.systemUTC());
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new SinListener(this), this);

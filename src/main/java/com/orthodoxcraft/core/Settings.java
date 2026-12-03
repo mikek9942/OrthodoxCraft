@@ -3,6 +3,7 @@ package com.orthodoxcraft.core;
 import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import com.orthodoxcraft.virtue.Title;
+import com.orthodoxcraft.virtue.VirtueRules;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -59,10 +60,7 @@ public record Settings(
 
     /** The title for a score: the first (highest) whose minimum the score meets. */
     public String title(int score) {
-        for (Title t : titles) {
-            if (score >= t.min()) return t.name();
-        }
-        return titles.getLast().name();
+        return VirtueRules.title(titles, score);
     }
 
     public static Settings load(ConfigurationSection c, Logger log) {
