@@ -18,8 +18,8 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 | `core` | `Settings` (parsed config), `Messages` (messages.yml), `Feature` toggles, `/oc` |
 | `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, join announcements |
 | `virtue` | `Deed`, `Cooldown`, `VirtueService`, `VirtueStore` (PDC now), `/virtue`, kill sins |
-| `devotion` | `/pray`, `/confess`, alms |
-| `fasting` | breaking-the-fast penalty |
+| `devotion` | `DevotionService` (pray/confess actions), `/pray`, `/confess`, alms |
+| `fasting` | `FastRules` (pure), breaking-the-fast penalty |
 | `chat` | profanity, Paschal greeting |
 
 ## Code rules
@@ -32,6 +32,18 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 - Observers use `@EventHandler(priority = MONITOR, ignoreCancelled = true)`. Listeners that change an event use a lower priority.
 - Async events (chat) never touch player state directly; hop to the main thread with `runTask` and re-check `isOnline()`.
 - Pin every dependency in `gradle/libs.versions.toml`. Tests use the Paper build MockBukkit targets (`paper-test`).
+
+## Architecture: server authoritative, views swappable
+
+The Paper server owns all rules and state. A client mod, if ever added, is optional and only a richer view; it never owns logic. Keep that cheap to add:
+
+- **Rules are plain Java.** Scoring, calendar, eligibility, thresholds: no `org.bukkit`, `io.papermc` or `net.kyori` imports. They take values (scores, dates, UUIDs), not `Player`. Example: `VirtueRules`, `OrthodoxCalendar`. Test them with plain JUnit, no MockBukkit.
+- **Paper glue is thin.** Services, listeners and commands load state, call the rules, save, and hand the result to a view. Example: `VirtueService`.
+- **Output goes through a view interface per feature** (`VirtueView` → `ChatVirtueView`). Rules and services never send chat, titles or sounds directly in new code. A dialog, HUD or client-mod view is another implementation.
+- **Player actions are service methods that return a sealed result** (`DevotionService.confess` → `ConfessResult`). Commands, NPC clicks and dialog buttons all call the same method and render the result their own way; none re-implements the checks.
+- **One clock.** Read time from `plugin.clock()`, never `System.currentTimeMillis()` or `LocalDate.now()`.
+- **State crosses boundaries as records** (`VirtueSnapshot`, `DeedOutcome`). These are what a client channel would send later.
+- Don't build a client channel or mod until a feature needs it.
 
 ## Tests
 

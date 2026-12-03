@@ -34,7 +34,8 @@ class VirtueServiceTest {
         player = server.addPlayer();
         clock = new MutableClock();
         Supplier<Settings> settings = () -> Settings.load(new YamlConfiguration(), plugin.getLogger());
-        virtue = new VirtueService(settings, new PdcVirtueStore(plugin), new Messages(plugin), clock);
+        virtue = new VirtueService(
+                settings, new PdcVirtueStore(plugin), messages(), new ChatVirtueView(messages()), clock);
     }
 
     @AfterEach
@@ -73,9 +74,14 @@ class VirtueServiceTest {
         var fresh = new VirtueService(
                 () -> Settings.load(new YamlConfiguration(), plugin.getLogger()),
                 new PdcVirtueStore(plugin),
-                new Messages(plugin),
+                messages(),
+                new ChatVirtueView(messages()),
                 clock);
         assertTrue(fresh.tryCooldown(player, Cooldown.CONFESS) > 0);
+    }
+
+    private Messages messages() {
+        return new Messages(plugin);
     }
 
     private static final class MutableClock extends Clock {

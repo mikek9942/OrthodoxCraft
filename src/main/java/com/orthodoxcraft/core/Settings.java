@@ -1,8 +1,10 @@
 package com.orthodoxcraft.core;
 
+import com.orthodoxcraft.fasting.FoodKind;
 import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import com.orthodoxcraft.virtue.Title;
+import com.orthodoxcraft.virtue.VirtueRules;
 import java.time.Duration;
 import java.time.ZoneId;
 import java.util.ArrayList;
@@ -53,16 +55,21 @@ public record Settings(
         return points.get(d);
     }
 
+    /** Most restrictive kind first, so an item listed twice counts as the stricter one. */
+    public FoodKind foodKind(Material m) {
+        if (meat.contains(m)) return FoodKind.MEAT;
+        if (dairy.contains(m)) return FoodKind.DAIRY;
+        if (fish.contains(m)) return FoodKind.FISH;
+        return FoodKind.OTHER;
+    }
+
     public Duration cooldown(Cooldown c) {
         return cooldowns.get(c);
     }
 
     /** The title for a score: the first (highest) whose minimum the score meets. */
     public String title(int score) {
-        for (Title t : titles) {
-            if (score >= t.min()) return t.name();
-        }
-        return titles.getLast().name();
+        return VirtueRules.title(titles, score);
     }
 
     public static Settings load(ConfigurationSection c, Logger log) {

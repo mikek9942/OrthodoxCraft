@@ -31,7 +31,7 @@ public final class PaschalGreetingListener implements Listener {
 
         Player p = event.getPlayer();
         String text = PlainTextComponentSerializer.plainText().serialize(event.message());
-        long now = System.currentTimeMillis();
+        long now = plugin.clock().millis();
         if (PaschalGreeting.isGreeting(text)) {
             greeting.greet(p.getUniqueId(), now);
         } else if (PaschalGreeting.isReply(text) && greeting.reply(p.getUniqueId(), now)) {

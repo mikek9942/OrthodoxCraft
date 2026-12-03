@@ -68,14 +68,14 @@ public final class VirtueCommand implements BasicCommand {
     }
 
     private void show(CommandSender to, Player target) {
-        int score = plugin.virtue().score(target);
+        VirtueSnapshot v = plugin.virtue().snapshot(target);
         plugin.messages()
                 .send(
                         to,
                         "virtue.show",
                         arg("player", target.getName()),
-                        arg("title", plugin.virtue().title(score)),
-                        arg("score", score));
+                        arg("title", v.title()),
+                        arg("score", v.score()));
     }
 
     @Override
