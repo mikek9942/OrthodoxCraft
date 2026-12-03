@@ -186,6 +186,9 @@ wiki/                  this wiki (React)`}
           All player-facing text, in <a href={site.links.miniMessage}>MiniMessage</a> format. Keep the <Cmd>&lt;placeholders&gt;</Cmd>. Missing keys fall
           back to the defaults.
         </p>
+        <p>
+          Feast names are under <Cmd>feast:</Cmd> and fasting periods under <Cmd>period:</Cmd>, so the whole calendar can be translated.
+        </p>
       </Section>
 
       <Section {...s.permissions}>

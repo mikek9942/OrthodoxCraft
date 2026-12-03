@@ -24,11 +24,21 @@ public final class FastCommand implements BasicCommand {
         LocalDate date = plugin.calendar().today();
         Day day = plugin.calendar().of(date);
 
-        if (day.reason().isEmpty()) msg.send(s, "fast-command.date", arg("date", date));
-        else msg.send(s, "fast-command.date-reason", arg("date", date), arg("reason", day.reason()));
+        if (day.period() == null) msg.send(s, "fast-command.date", arg("date", date));
+        else {
+            msg.send(
+                    s,
+                    "fast-command.date-reason",
+                    arg("date", date),
+                    arg("reason", msg.get("period." + day.period().key())));
+        }
         msg.send(
                 s, "fast-command.rule", arg("rule", msg.get("fast." + day.fast().key())));
-        if (day.feast() != null) msg.send(s, "fast-command.feast", arg("feast", day.feast()));
+        if (day.feast() != null)
+            msg.send(
+                    s,
+                    "fast-command.feast",
+                    arg("feast", msg.get("feast." + day.feast().key())));
         msg.send(s, "fast-command.pascha", arg("date", OrthodoxCalendar.pascha(date.getYear())));
     }
 }

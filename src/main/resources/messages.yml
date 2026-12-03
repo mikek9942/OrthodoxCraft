@@ -51,6 +51,45 @@ fast:
   wine-oil: "Wine and oil: no meat, fish, dairy or eggs"
   strict: "Strict fast: no meat, fish, dairy, eggs, wine or oil"
 
+# Fasting periods and days, shown as the reason for a rule.
+period:
+  bright-week: "Bright Week"
+  palm-sunday: "Palm Sunday"
+  lazarus-saturday: "Lazarus Saturday"
+  holy-week: "Holy Week"
+  great-lent: "Great Lent"
+  cheesefare-week: "Cheesefare Week"
+  publican-and-pharisee: "Week of the Publican and Pharisee"
+  after-pentecost: "Week after Pentecost"
+  after-nativity: "After the Nativity"
+  theophany: "Feast"
+  theophany-eve: "Eve of Theophany"
+  beheading: "Beheading of St John the Forerunner"
+  elevation: "Elevation of the Holy Cross"
+  apostles-fast: "Apostles' Fast"
+  dormition-fast: "Dormition Fast"
+  nativity-fast: "Nativity Fast"
+  wednesday: "Wednesday"
+  friday: "Friday"
+
+# Feasts and notable days.
+feast:
+  pascha: "Holy Pascha. Christ is Risen!"
+  palm-sunday: "Palm Sunday"
+  holy-friday: "Great and Holy Friday"
+  clean-monday: "Clean Monday"
+  ascension: "Ascension"
+  pentecost: "Pentecost"
+  nativity: "Nativity of Christ"
+  theophany: "Theophany"
+  presentation: "Presentation of Christ in the Temple"
+  annunciation: "Annunciation"
+  transfiguration: "Transfiguration"
+  dormition: "Dormition of the Theotokos"
+  nativity-of-theotokos: "Nativity of the Theotokos"
+  elevation: "Elevation of the Holy Cross"
+  entrance: "Entrance of the Theotokos into the Temple"
+
 fast-command:
   date: "<gold>☦ <date>"
   date-reason: "<gold>☦ <date></gold> <gray>—</gray> <yellow><reason>"

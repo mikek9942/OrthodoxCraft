@@ -65,7 +65,7 @@ public class OrthodoxCraft extends JavaPlugin {
 
         var today = calendar.todayInfo();
         getLogger()
-                .info("Today: " + today.fast() + (today.reason().isEmpty() ? "" : " (" + today.reason() + ")")
+                .info("Today: " + today.fast() + (today.period() == null ? "" : " (" + today.period() + ")")
                         + (today.feast() == null ? "" : ", feast: " + today.feast()));
     }
 
