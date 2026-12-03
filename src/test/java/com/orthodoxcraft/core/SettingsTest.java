@@ -39,6 +39,7 @@ class SettingsTest {
         assertEquals(Deed.PRAY.defaultPoints(), s.points(Deed.PRAY));
         assertEquals(Duration.ofSeconds(300), s.cooldown(Cooldown.PRAY));
         assertEquals(Settings.DEFAULT_TITLES, s.titles());
+        assertEquals(com.orthodoxcraft.virtue.VirtueBalance.DEFAULT, s.balance());
         for (Feature f : Feature.values()) assertTrue(s.enabled(f), f.key());
     }
 
@@ -50,12 +51,25 @@ class SettingsTest {
         c.set("cooldowns.pray", -10);
         c.set("fasting-foods.meat", List.of("BEEF", "NOT_A_FOOD"));
         c.set("titles", List.of(Map.of("name", "no min")));
+        c.set("virtue.min", 5);
+        c.set("confession.recover-percent", 500);
         Settings s = Settings.load(c, LOG);
         assertEquals(ZoneId.of("UTC"), s.zone());
         assertEquals(8, s.lecternRadius());
         assertEquals(Duration.ZERO, s.cooldown(Cooldown.PRAY));
         assertEquals(java.util.Set.of(Material.BEEF), s.meat());
         assertEquals(Settings.DEFAULT_TITLES, s.titles());
+        assertEquals(-100, s.balance().min());
+        assertEquals(100, s.balance().confessPercent());
+    }
+
+    @Test
+    void titleEffectsAreReadAndHeartsLeaveOneHeart() {
+        var c = new YamlConfiguration();
+        c.set("titles", List.of(Map.of("min", 0, "name", "Faithful", "hearts", -20, "luck", 2)));
+        var t = Settings.load(c, LOG).titles().getFirst();
+        assertEquals(-9, t.hearts());
+        assertEquals(2, t.luck());
     }
 
     @Test

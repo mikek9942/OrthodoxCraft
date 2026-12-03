@@ -1,33 +1,76 @@
 package com.orthodoxcraft.virtue;
 
 import java.util.List;
+import org.jspecify.annotations.Nullable;
 
 /** Virtue math. Plain Java, no Bukkit: platform code calls these and decides how to show the result. */
 public final class VirtueRules {
 
-    /** The score confession resets to. */
-    public static final int CONFESSED_SCORE = 0;
-
     private VirtueRules() {}
 
-    /** Only a negative score has anything to confess. */
-    public static boolean canConfess(int score) {
-        return score < CONFESSED_SCORE;
+    public static int clamp(VirtueBalance b, int score) {
+        return Math.clamp(score, b.min(), b.max());
     }
 
     /** The first (highest) title whose minimum the score meets. {@code titles} is sorted highest first. */
-    public static String title(List<Title> titles, int score) {
+    public static Title titleFor(List<Title> titles, int score) {
         for (Title t : titles) {
-            if (score >= t.min()) return t.name();
+            if (score >= t.min()) return t;
         }
-        return titles.getLast().name();
+        return titles.getLast();
     }
 
-    /** The score after a deed worth {@code points}, and the titles either side of it. */
-    public static DeedOutcome apply(List<Title> titles, int before, int points) {
-        int after = before + points;
+    public static String title(List<Title> titles, int score) {
+        return titleFor(titles, score).name();
+    }
+
+    /** The lowest title above the score's, or {@code null} at the top. */
+    public static @Nullable Title next(List<Title> titles, int score) {
+        Title next = null;
+        for (Title t : titles) {
+            if (t.min() > score) next = t;
+            else break;
+        }
+        return next;
+    }
+
+    public static VirtueSnapshot snapshot(List<Title> titles, int score) {
+        return new VirtueSnapshot(score, titleFor(titles, score), next(titles, score));
+    }
+
+    /**
+     * The score after a deed worth {@code points}. Losses apply in full down to the floor. Gains are halved (rounded
+     * up) from {@code halveGainsFrom}, then limited by what's left of today's cap and the ceiling.
+     */
+    public static DeedOutcome apply(List<Title> titles, VirtueBalance b, int scoreBefore, int gainedToday, int points) {
+        int before = clamp(b, scoreBefore);
+        int applied;
+        DeedOutcome.Limit limit = DeedOutcome.Limit.NONE;
+        if (points < 0) {
+            applied = Math.max(points, b.min() - before);
+            if (applied != points) limit = DeedOutcome.Limit.FLOOR;
+        } else {
+            int wanted = before >= b.halveGainsFrom() ? (points + 1) / 2 : points;
+            int capLeft = Math.max(0, b.dailyGainCap() - gainedToday);
+            int roomLeft = b.max() - before;
+            applied = Math.min(wanted, Math.min(capLeft, roomLeft));
+            if (applied < wanted) limit = capLeft <= roomLeft ? DeedOutcome.Limit.DAILY_CAP : DeedOutcome.Limit.CEILING;
+        }
+        int after = before + applied;
         return new DeedOutcome(
-                before, after, points, new VirtueSnapshot(after, title(titles, after)), title(titles, before));
+                before, after, points, applied, snapshot(titles, after), titleFor(titles, before), limit);
+    }
+
+    /** Only a negative score has anything to confess. */
+    public static boolean canConfess(int score) {
+        return score < 0;
+    }
+
+    /** The score after confessing: a share of the debt recovered, capped, never above 0. */
+    public static int confessed(VirtueBalance b, int score) {
+        if (!canConfess(score)) return score;
+        int recovered = Math.min(b.confessMax(), Math.ceilDiv(-score * b.confessPercent(), 100));
+        return Math.min(0, score + recovered);
     }
 
     /** Whole seconds until {@code readyAt}, rounded up; 0 once it has passed. */

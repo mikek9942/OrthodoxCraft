@@ -27,6 +27,10 @@ export const shipped: ShippedFeature[] = [
   { feature: 'Editable messages (`messages.yml`)', since: '0.2.0', link: 'admin#messages', label: 'Admin' },
   { feature: 'Per-feature on/off switches', since: '0.2.0', link: 'admin#config', label: 'Admin' },
   { feature: 'GOARCH fast levels: strict, wine & oil, fish, dairy', since: '0.3.0', link: 'calendar' },
+  { feature: 'Score range −100 to +100, daily gain cap', since: '0.4.0', link: 'virtue#pace', label: 'Gaining and losing' },
+  { feature: 'Title buffs and debuffs: hearts and luck', since: '0.4.0', link: 'virtue#titles', label: 'Titles' },
+  { feature: 'Confession recovers part of a negative score, daily', since: '0.4.0', link: 'virtue#confession', label: 'Confession' },
+  { feature: 'Self-defence: no penalty for killing your attacker', since: '0.4.0', link: 'virtue#sins', label: 'Sins' },
 ];
 
 export const nextFocus = 'Resource pack, priest NPC';
@@ -51,9 +55,7 @@ export const ideas: string[] = [
 
 export const limitations: string[] = [
   "Cake eaten from a placed cake block isn't detected as breaking the fast.",
-  "Forbidden food isn't blocked; each item eaten costs virtue, with no cap.",
   '`/virtue <player>` only works for online players.',
-  'Alms and prayer can still be farmed slowly; daily caps are under discussion.',
   `Pascha is only calculated correctly for ${PASCHA_YEARS.from}–${PASCHA_YEARS.to}.`,
   'Only four saints relax a Wednesday or Friday fast; the full list is still being checked against the GOARCH calendar.',
   "Saints' days don't yet relax the Apostles' Fast.",

@@ -11,6 +11,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.function.Supplier;
+import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -35,7 +36,12 @@ class VirtueServiceTest {
         clock = new MutableClock();
         Supplier<Settings> settings = () -> Settings.load(new YamlConfiguration(), plugin.getLogger());
         virtue = new VirtueService(
-                settings, new PdcVirtueStore(plugin), messages(), new ChatVirtueView(messages()), clock);
+                settings,
+                new PdcVirtueStore(plugin),
+                messages(),
+                new ChatVirtueView(messages()),
+                new AttributeVirtueEffects(plugin),
+                clock);
     }
 
     @AfterEach
@@ -52,11 +58,46 @@ class VirtueServiceTest {
 
     @Test
     void crossingAThresholdAnnouncesTheNewTitle() {
-        virtue.setScore(player, 49);
+        virtue.setScore(player, 24);
         virtue.deed(player, Deed.PRAY);
         String chat = net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer.plainText()
                 .serialize(player.nextComponentMessage());
         assertTrue(chat.contains("Pious"), chat);
+    }
+
+    @Test
+    void gainsStopAtTheDailyCapAndResetNextDay() {
+        for (int i = 0; i < 6; i++) virtue.deed(player, Deed.PRAY);
+        assertEquals(10, virtue.score(player));
+        virtue.deed(player, Deed.KILL_VILLAGER);
+        assertEquals(0, virtue.score(player)); // losses are never capped
+        virtue.deed(player, Deed.PRAY);
+        assertEquals(0, virtue.score(player)); // still capped today
+        clock.advance(Duration.ofDays(1));
+        virtue.deed(player, Deed.PRAY);
+        assertEquals(2, virtue.score(player));
+    }
+
+    @Test
+    void titleEffectsFollowTheScore() {
+        double base = maxHealth();
+        virtue.setScore(player, 95);
+        assertEquals(base + 4, maxHealth());
+        virtue.setScore(player, -95);
+        assertEquals(base - 4, maxHealth());
+        assertTrue(player.getHealth() <= maxHealth());
+        virtue.setScore(player, 0);
+        assertEquals(base, maxHealth());
+    }
+
+    @Test
+    void scoresAreClampedToTheRange() {
+        virtue.setScore(player, 500);
+        assertEquals(100, virtue.score(player));
+    }
+
+    private double maxHealth() {
+        return player.getAttribute(Attribute.MAX_HEALTH).getValue();
     }
 
     @Test
@@ -76,6 +117,7 @@ class VirtueServiceTest {
                 new PdcVirtueStore(plugin),
                 messages(),
                 new ChatVirtueView(messages()),
+                new AttributeVirtueEffects(plugin),
                 clock);
         assertTrue(fresh.tryCooldown(player, Cooldown.CONFESS) > 0);
     }

@@ -10,6 +10,19 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.4.0',
+    date: '2026-12-02',
+    items: [
+      'Scores run from −100 to +100. Everyone starts at 0, Faithful. Existing scores are clamped.',
+      'Titles are spaced evenly around 0 and carry effects: Pious and up gain luck and hearts; Lukewarm and down lose them.',
+      'At most 10 virtue gained per day; from 60 up, gains are halved. Losses are never capped.',
+      '`/confess` recovers half of a negative score, at most 25, once a day. Sin then confess no longer wipes the slate.',
+      'Killing a player who hit you in the last 30 seconds is self-defence and costs nothing.',
+      '`/virtue` shows your title effects and the points to the next title.',
+      'Servers upgrading: replace `titles:` in config.yml with the new defaults; the old thresholds are out of range.',
+    ],
+  },
+  {
     version: '0.3.0',
     date: '2026-12-01',
     items: [

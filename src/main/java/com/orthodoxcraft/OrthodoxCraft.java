@@ -13,10 +13,12 @@ import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.fasting.FastingListener;
+import com.orthodoxcraft.virtue.AttributeVirtueEffects;
 import com.orthodoxcraft.virtue.ChatVirtueView;
 import com.orthodoxcraft.virtue.PdcVirtueStore;
 import com.orthodoxcraft.virtue.SinListener;
 import com.orthodoxcraft.virtue.VirtueCommand;
+import com.orthodoxcraft.virtue.VirtueJoinListener;
 import com.orthodoxcraft.virtue.VirtueService;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.time.Clock;
@@ -43,11 +45,18 @@ public class OrthodoxCraft extends JavaPlugin {
         messages = new Messages(this);
         loadSettings();
         virtue = new VirtueService(
-                this::settings, new PdcVirtueStore(this), messages, new ChatVirtueView(messages), clock);
+                this::settings,
+                new PdcVirtueStore(this),
+                messages,
+                new ChatVirtueView(messages),
+                new AttributeVirtueEffects(this),
+                clock);
         devotion = new DevotionService(this::settings, virtue);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new SinListener(this), this);
+        pm.registerEvents(new VirtueJoinListener(this), this);
+        getServer().getOnlinePlayers().forEach(virtue::refreshEffects);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this), this);
         pm.registerEvents(new ProfanityListener(this), this);
@@ -69,11 +78,17 @@ public class OrthodoxCraft extends JavaPlugin {
                         + (today.feast() == null ? "" : ", feast: " + today.feast()));
     }
 
+    @Override
+    public void onDisable() {
+        if (virtue != null) getServer().getOnlinePlayers().forEach(virtue::clearEffects);
+    }
+
     /** Re-reads config.yml and messages.yml. Main thread only. */
     public void reload() {
         reloadConfig();
         messages.reload();
         loadSettings();
+        getServer().getOnlinePlayers().forEach(virtue::refreshEffects);
     }
 
     private void loadSettings() {

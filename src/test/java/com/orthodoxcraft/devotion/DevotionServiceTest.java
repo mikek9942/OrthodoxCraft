@@ -42,11 +42,11 @@ class DevotionServiceTest {
     }
 
     @Test
-    void confessClearsANegativeScoreOnce() {
+    void confessRecoversPartOfANegativeScoreOncePerDay() {
         world.getBlockAt(2, 64, 0).setType(Material.LECTERN);
-        plugin.virtue().setScore(player, -30);
-        assertEquals(new ConfessResult.Confessed(-30), plugin.devotion().confess(player));
-        assertEquals(0, plugin.virtue().score(player));
+        plugin.virtue().setScore(player, -80);
+        assertEquals(new ConfessResult.Confessed(-80, -55), plugin.devotion().confess(player));
+        assertEquals(-55, plugin.virtue().score(player));
 
         plugin.virtue().setScore(player, -5);
         assertInstanceOf(ConfessResult.Wait.class, plugin.devotion().confess(player));

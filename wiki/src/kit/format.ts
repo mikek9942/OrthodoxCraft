@@ -15,6 +15,7 @@ export function signed(n: number): string {
 /** Seconds as text. short: "60 s", "5 min", "1 hour". long: "60 seconds", "5 minutes", "1 hour". */
 export function duration(seconds: number, style: 'short' | 'long' = 'short'): string {
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
+  if (seconds >= 86400 && seconds % 86400 === 0) return plural(seconds / 86400, 'day');
   if (seconds >= 3600 && seconds % 3600 === 0) return plural(seconds / 3600, 'hour');
   if (seconds >= 120 && seconds % 60 === 0) return style === 'short' ? `${seconds / 60} min` : plural(seconds / 60, 'minute');
   return style === 'short' ? `${seconds} s` : plural(seconds, 'second');

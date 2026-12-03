@@ -15,13 +15,19 @@ public final class ChatVirtueView implements VirtueView {
 
     @Override
     public void deedApplied(Player p, DeedOutcome outcome, Component reason) {
-        p.sendActionBar(messages.get(
-                outcome.points() > 0 ? "virtue.gain" : "virtue.loss",
-                Messages.arg("points", Math.abs(outcome.points())),
-                Messages.arg("reason", reason)));
+        if (outcome.points() != 0) {
+            p.sendActionBar(messages.get(
+                    outcome.points() > 0 ? "virtue.gain" : "virtue.loss",
+                    Messages.arg("points", Math.abs(outcome.points())),
+                    Messages.arg("reason", reason)));
+        } else if (outcome.limit() == DeedOutcome.Limit.DAILY_CAP) {
+            p.sendActionBar(messages.get("virtue.daily-cap", Messages.arg("reason", reason)));
+        }
         if (outcome.titleChanged()) {
             messages.send(
-                    p, "virtue.new-title", Messages.arg("title", outcome.now().title()));
+                    p,
+                    "virtue.new-title",
+                    Messages.arg("title", outcome.now().title().name()));
         }
     }
 }

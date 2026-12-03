@@ -29,6 +29,10 @@ const meanings: Record<string, ReactNode> = {
       Decides when “today” starts. Use an IANA zone name such as <Cmd>Europe/Athens</Cmd>.
     </>
   ),
+  'virtue.min': 'Lowest possible score',
+  'virtue.max': 'Highest possible score',
+  'virtue.daily-gain-cap': 'Most virtue a player can gain per day. Losses are never capped.',
+  'virtue.halve-gains-from': 'At or above this score, gains are halved (rounded up)',
   'points.pray': (
     <>
       Virtue for <Cmd>/pray</Cmd>
@@ -50,6 +54,9 @@ const meanings: Record<string, ReactNode> = {
       Blocks from a lectern for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
     </>
   ),
+  'confession.recover-percent': 'Share of a negative score recovered per confession',
+  'confession.recover-max': 'Most recovered per confession. Never goes above 0.',
+  'sins.self-defence-seconds': 'Killing a player who hit you this recently costs nothing',
   'fasting-foods.meat': (
     <>
       Forbidden on every fast day. Use Minecraft item names, e.g. <Cmd>COOKED_BEEF</Cmd>.
@@ -60,7 +67,8 @@ const meanings: Record<string, ReactNode> = {
   profanity: 'Words penalised in chat (whole word, any case)',
   titles: (
     <>
-      List of <Cmd>{'{ min, name }'}</Cmd>. A player gets the highest title whose <Cmd>min</Cmd> their score reaches.
+      List of <Cmd>{'{ min, name, hearts, luck }'}</Cmd>. A player gets the highest title whose <Cmd>min</Cmd> their score reaches.{' '}
+      <Cmd>hearts</Cmd> (−9 to 10) and <Cmd>luck</Cmd> are its effects.
     </>
   ),
 };
@@ -209,7 +217,10 @@ wiki/                  this wiki (React)`}
             <Cmd>playerdata</Cmd> folder to back them up.
           </li>
           <li>
-            <strong>Cooldowns</strong> are stored the same way and survive restarts.
+            <strong>Cooldowns</strong> and the day's virtue gains are stored the same way and survive restarts.
+          </li>
+          <li>
+            <strong>Title effects</strong> are not saved; they're applied on join and removed when the plugin stops.
           </li>
         </ul>
       </Section>
