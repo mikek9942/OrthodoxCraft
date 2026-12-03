@@ -39,7 +39,7 @@ public final class DevotionService {
         return new PrayResult.Prayed();
     }
 
-    /** Near a lectern, clears a negative score. */
+    /** Near a lectern, recovers part of a negative score. */
     public ConfessResult confess(Player p) {
         Settings s = settings.get();
         if (!s.enabled(Feature.CONFESSION)) return new ConfessResult.Disabled();
@@ -48,8 +48,9 @@ public final class DevotionService {
         if (!VirtueRules.canConfess(score)) return new ConfessResult.NothingToConfess();
         long wait = virtue.tryCooldown(p, Cooldown.CONFESS);
         if (wait > 0) return new ConfessResult.Wait(wait);
-        virtue.setScore(p, VirtueRules.CONFESSED_SCORE);
-        return new ConfessResult.Confessed(score);
+        int after = VirtueRules.confessed(s.balance(), score);
+        virtue.setScore(p, after);
+        return new ConfessResult.Confessed(score, after);
     }
 
     static boolean nearLectern(Block center, int r) {

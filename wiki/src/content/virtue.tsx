@@ -1,4 +1,4 @@
-import { config, titleFor } from '../data/plugin';
+import { config, confessed, effects, titleFor } from '../data/plugin';
 import {
   Cmd,
   CodeList,
@@ -17,11 +17,14 @@ import {
   sections,
 } from '../kit';
 
-const { points, cooldowns } = config;
+const { points, cooldowns, virtue } = config;
 const radius = config.confession['lectern-radius'];
+const { 'recover-percent': recoverPercent, 'recover-max': recoverMax } = config.confession;
+const selfDefence = config.sins['self-defence-seconds'];
 
 const s = sections({
-  titles: 'Titles',
+  titles: 'Titles and effects',
+  pace: 'Gaining and losing',
   deeds: 'Deeds and point values',
   alms: 'Almsgiving',
   paschal: 'The Paschal greeting',
@@ -29,8 +32,16 @@ const s = sections({
   confession: 'Confession',
 });
 
-/** Titles from config.yml; the last one is the floor, shown as "below <previous min>". */
-const titleRows = config.titles.map((t, i, all) => [t.name, i === all.length - 1 ? `below ${num(all[i - 1].min)}` : num(t.min)]);
+/** Score band for each title, e.g. "60 to 89"; the ends use the configured min and max. */
+const titleRows = config.titles.map((t, i, all) => {
+  const from = Math.max(t.min, virtue.min);
+  const to = i === 0 ? virtue.max : all[i - 1].min - 1;
+  return [t.name, `${num(from)} to ${num(to)}`, effects(t)];
+});
+
+/** Successive confessions from a deep negative score. */
+const confessionSteps = [-80];
+while (confessionSteps.length < 4) confessionSteps.push(confessed(confessionSteps[confessionSteps.length - 1]));
 
 export default definePage({
   slug: 'virtue',
@@ -48,13 +59,14 @@ export default definePage({
               0 (<em>{titleFor(0)}</em>)
             </>,
           ],
-          ['Range', 'Unlimited, positive or negative'],
+          ['Range', `${num(virtue.min)} to ${num(virtue.max)}`],
+          ['Daily gain cap', `${virtue['daily-gain-cap']} virtue`],
           ['Saved', 'In player data; survives restarts'],
           ['Check with', <Cmd>/virtue</Cmd>],
           [
-            'Reset score',
+            'Recover',
             <>
-              <Cmd>/confess</Cmd> at a lectern
+              <Cmd>/confess</Cmd> at a lectern, daily
             </>,
           ],
           ['Shown as', 'Action-bar message on each change'],
@@ -63,7 +75,8 @@ export default definePage({
 
       <h1>Virtue system</h1>
       <Lead>
-        Good deeds raise your <strong>virtue score</strong>, sins lower it, and your score sets your title.
+        Good deeds raise your <strong>virtue score</strong>, sins lower it. Your score sets your title, and your title blesses or burdens
+        you.
       </Lead>
       <p>
         Changes show above the hotbar, e.g. <Points value={points.pray} suffix="virtue" /> (prayer).
@@ -72,7 +85,19 @@ export default definePage({
       <Toc items={s.list} />
 
       <Section {...s.titles}>
-        <DataTable columns={['Title', { label: 'Minimum score', num: true }]} rows={titleRows} />
+        <DataTable columns={['Title', 'Score', 'Effects']} rows={titleRows} />
+        <p>♥ is extra or lost hearts of health. Luck improves fishing catches and loot chests. Effects change as soon as your title does.</p>
+      </Section>
+
+      <Section {...s.pace}>
+        <ul>
+          <li>Everyone starts at 0.</li>
+          <li>
+            You can gain at most <strong>{virtue['daily-gain-cap']} virtue a day</strong>. Losses have no cap.
+          </li>
+          <li>From {num(virtue['halve-gains-from'])} up, every gain is halved (rounded up).</li>
+          <li>Your score only changes through what you do. It never drifts on its own.</li>
+        </ul>
       </Section>
 
       <Section {...s.deeds}>
@@ -159,11 +184,13 @@ export default definePage({
             <li>Only direct player kills count.</li>
             <li>Wandering traders and zombie villagers aren't villagers.</li>
             <li>Any tamed animal counts, including your own.</li>
+            <li>Killing a player who hit you in the last {selfDefence} seconds is self-defence and costs nothing.</li>
           </ul>
         </Details>
         <Details summary="Breaking the fast">
           <p>
-            Applied per forbidden item eaten; the food isn't blocked. See <PageLink to="calendar#foods">forbidden foods</PageLink>.
+            Applied per forbidden item eaten. The food isn't blocked, so check <Cmd>/fast</Cmd>. See{' '}
+            <PageLink to="calendar#foods">forbidden foods</PageLink>.
           </p>
         </Details>
         <Details summary="Foul language">
@@ -176,7 +203,11 @@ export default definePage({
 
       <Section {...s.confession}>
         <p>
-          <Cmd>/confess</Cmd> within {radius} blocks of a lectern resets a negative score to 0. <PageLink to="commands#confess">Details</PageLink>
+          <Cmd>/confess</Cmd> within {radius} blocks of a lectern recovers {recoverPercent}% of a negative score, at most {recoverMax}, once a day. It
+          never takes you above 0. <PageLink to="commands#confess">Details</PageLink>
+        </p>
+        <p>
+          From {num(confessionSteps[0])}, three days of confession: {confessionSteps.map((n) => num(n)).join(' → ')}. Prayer covers the rest.
         </p>
       </Section>
 

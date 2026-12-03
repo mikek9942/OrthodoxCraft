@@ -7,12 +7,20 @@ features:
   confession: true        # /confess
   alms: true
   sins: true              # killing villagers, pets, players
+  virtue-effects: true    # title buffs and debuffs (hearts, luck)
   fasting: true           # penalties for breaking the fast, fast notice on join
   profanity: true
   paschal-greeting: true
 
 # Timezone used to decide what "today" is for fasting and feasts.
 timezone: America/New_York
+
+# Virtue range and pace. Everyone starts at 0.
+virtue:
+  min: -100
+  max: 100
+  daily-gain-cap: 10      # most virtue gained per day (server timezone). Losses are never capped.
+  halve-gains-from: 60    # at or above this score, gains are halved (rounded up)
 
 # Virtue points awarded (+) or taken (-) for each deed.
 points:
@@ -21,19 +29,24 @@ points:
   paschal-reply: 3        # answering "Christ is Risen!" with "Truly He is Risen!"
   kill-villager: -10
   kill-pet: -15           # any tamed animal
-  kill-player: -20
+  kill-player: -20        # not if they hit you first (see sins.self-defence-seconds)
   break-fast: -5
   profanity: -2
 
 cooldowns:                # in seconds
   pray: 300
-  confess: 3600
+  confess: 86400
   alms: 60
   paschal-reply: 600     # per player, so two players can't trade greetings for endless points
 
 # Confession requires standing near a lectern (an analogion).
 confession:
   lectern-radius: 5       # blocks, clamped to 1-8
+  recover-percent: 50     # share of a negative score recovered per confession
+  recover-max: 25         # most recovered per confession. Never goes above 0.
+
+sins:
+  self-defence-seconds: 30  # killing a player who hit you this recently costs nothing
 
 # Food forbidden while fasting, by level (GOARCH):
 #   Dairy Allowed: meat.  Fish Allowed: meat, dairy.
@@ -67,12 +80,14 @@ profanity:
   - damn
   - hell
 
-# Score thresholds for titles, checked top to bottom. First match wins.
+# Titles by score, checked top to bottom; first match wins.
+# hearts and luck are the title's effects (needs features.virtue-effects). Hearts: -9 to 10.
+# Luck improves fishing and loot chests.
 titles:
-  - { min: 500,  name: "Venerable" }
-  - { min: 200,  name: "Righteous" }
-  - { min: 50,   name: "Pious" }
-  - { min: 0,    name: "Faithful" }
-  - { min: -50,  name: "Lukewarm" }
-  - { min: -200, name: "Sinner" }
-  - { min: -999999, name: "Prodigal" }
+  - { min: 90,  name: "Venerable", hearts: 2,  luck: 1 }
+  - { min: 60,  name: "Righteous", hearts: 1,  luck: 1 }
+  - { min: 25,  name: "Pious",     hearts: 0,  luck: 1 }
+  - { min: -24, name: "Faithful",  hearts: 0,  luck: 0 }
+  - { min: -59, name: "Lukewarm",  hearts: 0,  luck: -1 }
+  - { min: -89, name: "Sinner",    hearts: -1, luck: -1 }
+  - { min: -999999, name: "Prodigal", hearts: -2, luck: -2 }

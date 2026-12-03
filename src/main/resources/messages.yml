@@ -16,10 +16,19 @@ virtue:
   gain: "<green>+<points> virtue</green> <gray>(<reason>)"
   loss: "<red>-<points> virtue</red> <gray>(<reason>)"
   new-title: "<gold>You are now counted among the <yellow><title></yellow>."
+  daily-cap: "<gray>No more virtue today <dark_gray>(<reason>)"
   show: "<gold>☦ <player></gold> <gray>—</gray> <yellow><title></yellow> <gray>(<score> virtue)"
+  show-effects: "<gray>Effects: <effects>"
+  show-next: "<gray><points> to <yellow><title>"
   usage: "Usage: /virtue <player> | /virtue set <player> <score>"
   usage-set: "<red>Usage: /virtue set <player> <score>"
   not-a-number: "<red>Not a number: <value>"
+
+# Title effects, listed by /virtue.
+effect:
+  none: "none"
+  hearts: "<value> ♥"
+  luck: "<value> luck"
 
 # Shown in brackets after a virtue change.
 reasons:
@@ -39,8 +48,8 @@ pray:
 confess:
   no-lectern: "<gray>You must stand before an analogion (a lectern) to confess."
   nothing: "<gray>You examine your conscience and find little to confess. Glory to God."
-  cooldown: "<gray>You confessed recently. Return in <minutes> minutes."
-  done: "<gold>Score reset to 0 <gray>(was <score>). For real confession, see your priest."
+  cooldown: "<gray>You confessed recently. Return in <time>."
+  done: "<gold>+<points> virtue <gray>(now <score>). For real confession, see your priest."
 
 # Fasting rules, by level.
 fast:

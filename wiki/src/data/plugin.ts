@@ -7,6 +7,8 @@ import pluginYml from '../../../src/main/resources/plugin.yml';
 export interface Title {
   min: number;
   name: string;
+  hearts: number;
+  luck: number;
 }
 
 export interface PluginConfig {
@@ -14,7 +16,9 @@ export interface PluginConfig {
   timezone: string;
   points: Record<string, number>;
   cooldowns: Record<string, number>;
-  confession: { 'lectern-radius': number };
+  virtue: { min: number; max: number; 'daily-gain-cap': number; 'halve-gains-from': number };
+  confession: { 'lectern-radius': number; 'recover-percent': number; 'recover-max': number };
+  sins: { 'self-defence-seconds': number };
   'fasting-foods': Record<string, string[]>;
   profanity: string[];
   titles: Title[];
@@ -50,9 +54,27 @@ export function message(key: string, args: Record<string, string | number> = {})
 }
 
 /** Title for a score, using config.yml's thresholds (first match top to bottom). */
-export function titleFor(score: number): string {
+export function titleOf(score: number): Title {
   const titles = config.titles;
-  return (titles.find((t) => score >= t.min) ?? titles[titles.length - 1]).name;
+  return titles.find((t) => score >= t.min) ?? titles[titles.length - 1];
+}
+
+export function titleFor(score: number): string {
+  return titleOf(score).name;
+}
+
+/** A title's effects as /virtue lists them, from messages.yml: "+2 ♥, +1 luck", or "none". */
+export function effects(t: Title): string {
+  const sign = (n: number) => (n > 0 ? `+${n}` : `−${-n}`);
+  const parts = [t.hearts ? message('effect.hearts', { value: sign(t.hearts) }) : '', t.luck ? message('effect.luck', { value: sign(t.luck) }) : ''];
+  return parts.filter(Boolean).join(', ') || message('effect.none');
+}
+
+/** Score after one confession, as VirtueRules.confessed computes it. */
+export function confessed(score: number): number {
+  if (score >= 0) return score;
+  const { 'recover-percent': percent, 'recover-max': max } = config.confession;
+  return Math.min(0, score + Math.min(max, Math.ceil((-score * percent) / 100)));
 }
 
 /** COOKED_BEEF -> "cooked beef" */

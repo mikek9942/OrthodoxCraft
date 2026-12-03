@@ -3,11 +3,14 @@ package com.orthodoxcraft.virtue;
 import static com.orthodoxcraft.core.Messages.arg;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.core.Feature;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -68,14 +71,34 @@ public final class VirtueCommand implements BasicCommand {
     }
 
     private void show(CommandSender to, Player target) {
+        var msg = plugin.messages();
         VirtueSnapshot v = plugin.virtue().snapshot(target);
-        plugin.messages()
-                .send(
-                        to,
-                        "virtue.show",
-                        arg("player", target.getName()),
-                        arg("title", v.title()),
-                        arg("score", v.score()));
+        msg.send(
+                to,
+                "virtue.show",
+                arg("player", target.getName()),
+                arg("title", v.title().name()),
+                arg("score", v.score()));
+        if (plugin.settings().enabled(Feature.VIRTUE_EFFECTS)) {
+            msg.send(to, "virtue.show-effects", arg("effects", effects(v.title())));
+        }
+        Title next = v.next();
+        if (next != null) {
+            msg.send(to, "virtue.show-next", arg("points", next.min() - v.score()), arg("title", next.name()));
+        }
+    }
+
+    private Component effects(Title t) {
+        var msg = plugin.messages();
+        if (!t.hasEffects()) return msg.get("effect.none");
+        List<Component> parts = new ArrayList<>();
+        if (t.hearts() != 0) parts.add(msg.get("effect.hearts", arg("value", signed(t.hearts()))));
+        if (t.luck() != 0) parts.add(msg.get("effect.luck", arg("value", signed(t.luck()))));
+        return Component.join(JoinConfiguration.commas(true), parts);
+    }
+
+    private static String signed(int n) {
+        return n > 0 ? "+" + n : String.valueOf(n);
     }
 
     @Override

@@ -4,6 +4,7 @@ import com.orthodoxcraft.fasting.FoodKind;
 import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import com.orthodoxcraft.virtue.Title;
+import com.orthodoxcraft.virtue.VirtueBalance;
 import com.orthodoxcraft.virtue.VirtueRules;
 import java.time.Duration;
 import java.time.ZoneId;
@@ -36,16 +37,21 @@ public record Settings(
         Set<Material> dairy,
         Set<Material> fish,
         Optional<Pattern> profanity,
+        VirtueBalance balance,
+        Duration selfDefence,
         List<Title> titles) {
 
     public static final List<Title> DEFAULT_TITLES = List.of(
-            new Title(500, "Venerable"),
-            new Title(200, "Righteous"),
-            new Title(50, "Pious"),
-            new Title(0, "Faithful"),
-            new Title(-50, "Lukewarm"),
-            new Title(-200, "Sinner"),
-            new Title(Integer.MIN_VALUE, "Prodigal"));
+            new Title(90, "Venerable", 2, 1),
+            new Title(60, "Righteous", 1, 1),
+            new Title(25, "Pious", 0, 1),
+            new Title(-24, "Faithful", 0, 0),
+            new Title(-59, "Lukewarm", 0, -1),
+            new Title(-89, "Sinner", -1, -1),
+            new Title(Integer.MIN_VALUE, "Prodigal", -2, -2));
+
+    /** Hearts a title may add or take. Base health is 10 hearts, so at least one is always left. */
+    static final int MAX_HEARTS = 10;
 
     public boolean enabled(Feature f) {
         return features.contains(f);
@@ -73,6 +79,7 @@ public record Settings(
     }
 
     public static Settings load(ConfigurationSection c, Logger log) {
+        VirtueBalance balance = balance(c, log);
         return new Settings(
                 zone(c.getString("timezone", "UTC"), log),
                 features(c),
@@ -83,7 +90,9 @@ public record Settings(
                 materials(c, "fasting-foods.dairy", log),
                 materials(c, "fasting-foods.fish", log),
                 profanity(c.getStringList("profanity")),
-                titles(c, log));
+                balance,
+                Duration.ofSeconds(Math.max(0, c.getLong("sins.self-defence-seconds", 30))),
+                titles(c, balance, log));
     }
 
     private static ZoneId zone(String id, Logger log) {
@@ -135,11 +144,39 @@ public record Settings(
                 Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
     }
 
-    private static List<Title> titles(ConfigurationSection c, Logger log) {
+    private static VirtueBalance balance(ConfigurationSection c, Logger log) {
+        VirtueBalance d = VirtueBalance.DEFAULT;
+        int min = c.getInt("virtue.min", d.min());
+        int max = c.getInt("virtue.max", d.max());
+        if (min >= 0 || max <= 0) {
+            log.warning(
+                    "virtue.min must be below 0 and virtue.max above 0; using " + d.min() + " and " + d.max() + ".");
+            min = d.min();
+            max = d.max();
+        }
+        return new VirtueBalance(
+                min,
+                max,
+                Math.max(0, c.getInt("virtue.daily-gain-cap", d.dailyGainCap())),
+                c.getInt("virtue.halve-gains-from", d.halveGainsFrom()),
+                Math.clamp(c.getInt("confession.recover-percent", d.confessPercent()), 1, 100),
+                Math.max(1, c.getInt("confession.recover-max", d.confessMax())));
+    }
+
+    private static List<Title> titles(ConfigurationSection c, VirtueBalance balance, Logger log) {
         List<Title> titles = new ArrayList<>();
         for (Map<?, ?> m : c.getMapList("titles")) {
             if (m.get("min") instanceof Number min && m.get("name") != null) {
-                titles.add(new Title(min.intValue(), String.valueOf(m.get("name"))));
+                String name = String.valueOf(m.get("name"));
+                if (min.intValue() > balance.max()) {
+                    log.warning("Title '" + name + "' needs " + min + " but virtue.max is " + balance.max()
+                            + "; no one can reach it.");
+                }
+                titles.add(new Title(
+                        min.intValue(),
+                        name,
+                        Math.clamp(number(m.get("hearts")), -(MAX_HEARTS - 1), MAX_HEARTS),
+                        Math.clamp(number(m.get("luck")), -1024, 1024)));
             } else {
                 log.warning("Skipping malformed title in config.yml: " + m);
             }
@@ -150,5 +187,9 @@ public record Settings(
         }
         titles.sort(Comparator.comparingInt(Title::min).reversed());
         return List.copyOf(titles);
+    }
+
+    private static int number(Object o) {
+        return o instanceof Number n ? n.intValue() : 0;
     }
 }

@@ -11,6 +11,10 @@ public sealed interface ConfessResult {
 
     record Wait(long seconds) implements ConfessResult {}
 
-    /** @param previousScore the score that was cleared */
-    record Confessed(int previousScore) implements ConfessResult {}
+    record Confessed(int before, int after) implements ConfessResult {
+
+        public int recovered() {
+            return after - before;
+        }
+    }
 }

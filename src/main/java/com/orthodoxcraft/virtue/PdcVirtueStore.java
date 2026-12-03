@@ -11,10 +11,14 @@ import org.bukkit.plugin.Plugin;
 public final class PdcVirtueStore implements VirtueStore {
 
     private final NamespacedKey scoreKey;
+    private final NamespacedKey gainDayKey;
+    private final NamespacedKey gainedKey;
     private final Map<Cooldown, NamespacedKey> cooldownKeys = new EnumMap<>(Cooldown.class);
 
     public PdcVirtueStore(Plugin plugin) {
         scoreKey = new NamespacedKey(plugin, "virtue");
+        gainDayKey = new NamespacedKey(plugin, "gain-day");
+        gainedKey = new NamespacedKey(plugin, "gained");
         for (Cooldown c : Cooldown.values()) cooldownKeys.put(c, new NamespacedKey(plugin, "cooldown-" + c.key()));
     }
 
@@ -26,6 +30,21 @@ public final class PdcVirtueStore implements VirtueStore {
     @Override
     public void setScore(Player p, int score) {
         p.getPersistentDataContainer().set(scoreKey, PersistentDataType.INTEGER, score);
+    }
+
+    @Override
+    public DailyGain dailyGain(Player p) {
+        var pdc = p.getPersistentDataContainer();
+        return new DailyGain(
+                pdc.getOrDefault(gainDayKey, PersistentDataType.LONG, 0L),
+                pdc.getOrDefault(gainedKey, PersistentDataType.INTEGER, 0));
+    }
+
+    @Override
+    public void setDailyGain(Player p, DailyGain gain) {
+        var pdc = p.getPersistentDataContainer();
+        pdc.set(gainDayKey, PersistentDataType.LONG, gain.day());
+        pdc.set(gainedKey, PersistentDataType.INTEGER, gain.gained());
     }
 
     @Override

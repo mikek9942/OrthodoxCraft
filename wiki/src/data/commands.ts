@@ -22,7 +22,7 @@ export interface Command {
 
 export const commands: Command[] = [
   { name: '/pray', anchor: 'pray', summary: 'Pray; virtue and a short heal', cooldown: 'pray', who: 'Players', main: true },
-  { name: '/confess', anchor: 'confess', summary: 'Reset a negative score to 0, near a lectern', cooldown: 'confess', who: 'Players', main: true },
+  { name: '/confess', anchor: 'confess', summary: 'Recover part of a negative score, near a lectern', cooldown: 'confess', who: 'Players', main: true },
   {
     name: '/virtue',
     anchor: 'virtue',

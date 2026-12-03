@@ -1,4 +1,7 @@
 package com.orthodoxcraft.virtue;
 
-/** A player's virtue as any view shows it: chat today, a client mod later. */
-public record VirtueSnapshot(int score, String title) {}
+import org.jspecify.annotations.Nullable;
+
+/** A player's standing: score, title, and the next title up ({@code null} at the top). */
+public record VirtueSnapshot(
+        int score, Title title, @Nullable Title next) {}
