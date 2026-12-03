@@ -1,7 +1,26 @@
 import type { ReactNode } from 'react';
+import { FAST_LEVELS, FOOD_CLASSES, type FastLevel, type FoodClass } from '../data/fasting';
+import { PASCHA_YEARS, addDays, shownPascha, shownYear } from '../data/pascha';
 import { config, describeFoods } from '../data/plugin';
 import { site } from '../site';
-import { Cmd, DataTable, Details, FastBadge, Infobox, Lead, SeeAlso, Section, Toc, definePage, num, sections } from '../kit';
+import {
+  Cmd,
+  DataTable,
+  Details,
+  FastBadge,
+  Infobox,
+  Lead,
+  PageLink,
+  Points,
+  SeeAlso,
+  Section,
+  Toc,
+  dateRange,
+  dayMonth,
+  definePage,
+  num,
+  sections,
+} from '../kit';
 
 const s = sections({
   weekly: 'Wednesdays and Fridays',
@@ -12,6 +31,63 @@ const s = sections({
   paschal: 'Paschal season',
   sources: 'Sources',
 });
+
+/* ---------- Fast-level matrix, from data/fasting.ts ---------- */
+
+const levelRows = (Object.keys(FAST_LEVELS) as FastLevel[]).map((level) => [
+  level === 'free' ? (
+    <>
+      <FastBadge level="free" /> / no fast
+    </>
+  ) : (
+    <FastBadge level={level} />
+  ),
+  ...(Object.keys(FOOD_CLASSES) as FoodClass[]).map((food) => (FAST_LEVELS[level].allows[food] ? 'Yes' : 'No')),
+]);
+
+/* ---------- Movable periods: days from Pascha; dates computed for the next Pascha ---------- */
+
+interface Movable {
+  period: string;
+  /** Days from Pascha; omitted for fixed-date rows. */
+  days?: [from: number, to: number];
+  rule: ReactNode;
+  /** Show computed dates (false for rows that repeat a range above). */
+  dates?: boolean;
+  /** Fixed date text, for rows not tied to Pascha. */
+  fixed?: string;
+}
+
+const movable: Movable[] = [
+  { period: 'Week of the Publican and Pharisee', days: [-70, -64], rule: <FastBadge level="free" /> },
+  { period: 'Cheesefare Week', days: [-55, -49], rule: <FastBadge level="dairy" /> },
+  { period: 'Great Lent, weekdays', days: [-48, -9], rule: <FastBadge level="strict" /> },
+  { period: 'Great Lent, Sat and Sun', days: [-48, -9], rule: <FastBadge level="wine" />, dates: false },
+  { period: 'Annunciation in Lent', rule: <FastBadge level="fish" />, fixed: '25 Mar' },
+  { period: 'Lazarus Saturday', days: [-8, -8], rule: <FastBadge level="wine" /> },
+  { period: 'Palm Sunday', days: [-7, -7], rule: <FastBadge level="fish" /> },
+  {
+    period: 'Holy Week',
+    days: [-6, -1],
+    rule: (
+      <>
+        <FastBadge level="strict" />; Holy Thursday <FastBadge level="wine" />
+      </>
+    ),
+  },
+  { period: 'Pascha and Bright Week', days: [0, 6], rule: <FastBadge level="free" /> },
+  { period: 'Ascension', days: [39, 39], rule: 'No fast' },
+  { period: 'Pentecost and the week after', days: [49, 55], rule: <FastBadge level="free" /> },
+];
+
+const movableRows = movable.map((m) => [
+  m.period,
+  m.days ? (m.days[0] === m.days[1] ? num(m.days[0]) : `${num(m.days[0])} to ${num(m.days[1])}`) : '',
+  m.rule,
+  m.fixed ?? (m.days && m.dates !== false ? dateRange(addDays(shownPascha, m.days[0]), addDays(shownPascha, m.days[1])) : ''),
+]);
+
+/* ---------- Forbidden foods, from config.yml ---------- */
 
 /** Labels for config.yml's fasting-foods groups. A new group in config.yml must be added here. */
 const foodGroups: Record<string, { label: string; forbiddenOn: ReactNode }> = {
@@ -40,9 +116,6 @@ const foodRows = Object.entries(config['fasting-foods']).map(([group, items]) =>
   return [info.label, info.forbiddenOn, describeFoods(items)];
 });
 
-const yes = 'Yes';
-const no = 'No';
-
 export default definePage({
   slug: 'calendar',
   title: 'Fasting & Feasts',
@@ -54,10 +127,10 @@ export default definePage({
         caption="Church calendar"
         rows={[
           ['Date used', 'Real-world date, server timezone'],
-          ['Pascha', 'Every year 1900–2099'],
-          ['Pascha 2027', '2 May'],
+          ['Pascha', `Every year ${PASCHA_YEARS.from}–${PASCHA_YEARS.to}`],
+          [`Pascha ${shownYear}`, dayMonth(shownPascha)],
           ['Check today', <Cmd>/fast</Cmd>],
-          ['Penalty', { className: 'neg', content: `${num(config.points['break-fast'])} per forbidden item` }],
+          ['Penalty', <Points value={config.points['break-fast']} suffix="per forbidden item" />],
         ]}
       />
 
@@ -68,24 +141,7 @@ export default definePage({
       <p>
         Levels follow the <a href={site.links.goarchCalendar}>GOARCH calendar</a>. Bread, vegetables and fruit are always allowed.
       </p>
-      <DataTable
-        columns={['Level', 'Meat', 'Dairy, eggs', 'Fish', 'Wine, oil']}
-        rows={[
-          [<FastBadge level="strict" />, no, no, no, no],
-          [<FastBadge level="wine" />, no, no, no, yes],
-          [<FastBadge level="fish" />, no, no, yes, yes],
-          [<FastBadge level="dairy" />, no, yes, yes, yes],
-          [
-            <>
-              <FastBadge level="free" /> / no fast
-            </>,
-            yes,
-            yes,
-            yes,
-            yes,
-          ],
-        ]}
-      />
+      <DataTable columns={['Level', ...Object.values(FOOD_CLASSES)]} rows={levelRows} />
       <p>
         Shellfish are allowed on every fast day. Minecraft has no wine or oil, so in game <FastBadge level="strict" /> and <FastBadge level="wine" /> forbid
         the same food.
@@ -108,29 +164,7 @@ export default definePage({
       </Section>
 
       <Section {...s.movable}>
-        <DataTable
-          columns={['Period', { label: 'Days from Pascha', num: true }, 'Rule', '2027 dates']}
-          rows={[
-            ['Week of the Publican and Pharisee', '−70 to −64', <FastBadge level="free" />, '21–27 Feb'],
-            ['Cheesefare Week', '−55 to −49', <FastBadge level="dairy" />, '8–14 Mar'],
-            ['Great Lent, weekdays', '−48 to −9', <FastBadge level="strict" />, '15 Mar – 23 Apr'],
-            ['Great Lent, Sat and Sun', '−48 to −9', <FastBadge level="wine" />, ''],
-            ['Annunciation in Lent', '', <FastBadge level="fish" />, '25 Mar'],
-            ['Lazarus Saturday', '−8', <FastBadge level="wine" />, '24 Apr'],
-            ['Palm Sunday', '−7', <FastBadge level="fish" />, '25 Apr'],
-            [
-              'Holy Week',
-              '−6 to −1',
-              <>
-                <FastBadge level="strict" />; Holy Thursday <FastBadge level="wine" />
-              </>,
-              '26 Apr – 1 May',
-            ],
-            ['Pascha and Bright Week', '0 to 6', <FastBadge level="free" />, '2–8 May'],
-            ['Ascension', '39', 'No fast', '10 Jun'],
-            ['Pentecost and the week after', '49 to 55', <FastBadge level="free" />, '20–26 Jun'],
-          ]}
-        />
+        <DataTable columns={['Period', { label: 'Days from Pascha', num: true }, 'Rule', `${shownYear} dates`]} rows={movableRows} />
       </Section>
 
       <Section {...s.fixed}>
@@ -216,7 +250,7 @@ export default definePage({
       <Section {...s.paschal}>
         <p>
           Pascha to the eve of Ascension. Players are greeted with <strong>“Christ is Risen!”</strong> on join, and{' '}
-          <a href="virtue.html#paschal">answering it</a> in chat earns virtue.
+          <PageLink to="virtue#paschal">answering it</PageLink> in chat earns virtue.
         </p>
       </Section>
 
@@ -229,13 +263,8 @@ export default definePage({
 
       <SeeAlso
         links={[
-          [
-            'commands.html#fast',
-            <>
-              <Cmd>/fast</Cmd>
-            </>,
-          ],
-          ['admin.html#config', 'Calendar and food settings'],
+          { to: 'commands#fast', label: <Cmd>/fast</Cmd> },
+          { to: 'admin#config', label: 'Calendar and food settings' },
         ]}
       />
     </>

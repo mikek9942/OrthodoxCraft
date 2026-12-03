@@ -1,5 +1,21 @@
 import { config, titleFor } from '../data/plugin';
-import { Cmd, CodeList, DataTable, Details, Infobox, Lead, Points, SeeAlso, Section, Toc, definePage, duration, num, signed, sections } from '../kit';
+import {
+  Cmd,
+  CodeList,
+  DataTable,
+  Details,
+  Infobox,
+  Lead,
+  PageLink,
+  Points,
+  SeeAlso,
+  Section,
+  Toc,
+  definePage,
+  duration,
+  num,
+  sections,
+} from '../kit';
 
 const { points, cooldowns } = config;
 const radius = config.confession['lectern-radius'];
@@ -15,8 +31,6 @@ const s = sections({
 
 /** Titles from config.yml; the last one is the floor, shown as "below <previous min>". */
 const titleRows = config.titles.map((t, i, all) => [t.name, i === all.length - 1 ? `below ${num(all[i - 1].min)}` : num(t.min)]);
-
-const pts = (n: number) => ({ className: n < 0 ? 'neg' : 'pos', content: signed(n) });
 
 export default definePage({
   slug: 'virtue',
@@ -63,33 +77,40 @@ export default definePage({
 
       <Section {...s.deeds}>
         <p>
-          Defaults; admins can change them in <a href="admin.html#config">config.yml</a>.
+          Defaults; admins can change them in <PageLink to="admin#config">config.yml</PageLink>.
         </p>
         <DataTable
           columns={['Deed', { label: 'Points', num: true }, 'Limit', 'Trigger']}
           rows={[
-            ['Prayer', pts(points.pray), `Once per ${duration(cooldowns.pray)}`, <a href="commands.html#pray"><Cmd>/pray</Cmd></a>],
+            [
+              'Prayer',
+              <Points value={points.pray} />,
+              `Once per ${duration(cooldowns.pray)}`,
+              <PageLink to="commands#pray">
+                <Cmd>/pray</Cmd>
+              </PageLink>,
+            ],
             [
               'Paschal reply',
-              pts(points['paschal-reply']),
+              <Points value={points['paschal-reply']} />,
               'Once per greeting',
               <>
-                Answering “Christ is Risen!” in chat during the <a href="calendar.html#paschal">Paschal season</a>
+                Answering “Christ is Risen!” in chat during the <PageLink to="calendar#paschal">Paschal season</PageLink>
               </>,
             ],
-            ['Almsgiving', pts(points.alms), `Once per ${duration(cooldowns.alms)}`, 'Another player picks up an item you dropped'],
-            ['Foul language', pts(points.profanity), 'Once per message', 'A listed word in chat'],
+            ['Almsgiving', <Points value={points.alms} />, `Once per ${duration(cooldowns.alms)}`, 'Another player picks up an item you dropped'],
+            ['Foul language', <Points value={points.profanity} />, 'Once per message', 'A listed word in chat'],
             [
               'Breaking the fast',
-              pts(points['break-fast']),
+              <Points value={points['break-fast']} />,
               'Every item eaten',
               <>
-                Eating forbidden food on a <a href="calendar.html">fast day</a>
+                Eating forbidden food on a <PageLink to="calendar">fast day</PageLink>
               </>,
             ],
-            ['Slaying a villager', pts(points['kill-villager']), 'Every kill', 'Killing a villager'],
-            ['Slaying a tamed animal', pts(points['kill-pet']), 'Every kill', 'Killing any tamed animal'],
-            ['Murder', pts(points['kill-player']), 'Every kill', 'Killing another player'],
+            ['Slaying a villager', <Points value={points['kill-villager']} />, 'Every kill', 'Killing a villager'],
+            ['Slaying a tamed animal', <Points value={points['kill-pet']} />, 'Every kill', 'Killing any tamed animal'],
+            ['Murder', <Points value={points['kill-player']} />, 'Every kill', 'Killing another player'],
           ]}
         />
       </Section>
@@ -142,13 +163,12 @@ export default definePage({
         </Details>
         <Details summary="Breaking the fast">
           <p>
-            Applied per forbidden item eaten; the food isn't blocked. See <a href="calendar.html#foods">forbidden foods</a>.
+            Applied per forbidden item eaten; the food isn't blocked. See <PageLink to="calendar#foods">forbidden foods</PageLink>.
           </p>
         </Details>
         <Details summary="Foul language">
           <p>
-            Whole words from the server's list (default{' '}
-            <CodeList items={config.profanity} />
+            Whole words from the server's list (default <CodeList items={config.profanity} />
             ), once per message.
           </p>
         </Details>
@@ -156,17 +176,11 @@ export default definePage({
 
       <Section {...s.confession}>
         <p>
-          <Cmd>/confess</Cmd> within {radius} blocks of a lectern resets a negative score to 0. <a href="commands.html#confess">Details</a>
+          <Cmd>/confess</Cmd> within {radius} blocks of a lectern resets a negative score to 0. <PageLink to="commands#confess">Details</PageLink>
         </p>
       </Section>
 
-      <SeeAlso
-        links={[
-          ['commands.html', 'Commands'],
-          ['calendar.html', 'Fasting & feasts'],
-          ['admin.html#config', 'Changing point values'],
-        ]}
-      />
+      <SeeAlso links={[{ to: 'commands' }, { to: 'calendar' }, { to: 'admin#config', label: 'Changing point values' }]} />
     </>
   ),
 });

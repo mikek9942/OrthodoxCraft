@@ -59,8 +59,8 @@ SemVer from git tags: `git tag v0.3.0 && git push --tags` builds and publishes a
 
 ## Wiki
 
-React + Vite in `wiki/`, prerendered to static HTML per page and deployed to GitHub Pages on every push to `main` that touches `wiki/` or `src/main/resources/`.
+React + Vite in `wiki/`, rendered at build time to static HTML + CSS (no client JS). Deploys to GitHub Pages on every push to `main` touching `wiki/` or `src/main/resources/`, and weekly (keeps computed Pascha dates current). PRs build and test only.
 
 - `wiki/src/kit/`: reusable components and `wiki.css`. Change chrome or styling here, never in a page.
 - `wiki/src/content/`: one file per page, content only, composed from kit components. Register new pages in `registry.ts`.
-- `wiki/src/data/`: changelog and build-time imports of the plugin's YAML. Render config values, food lists and commands from these; don't retype them.
+- `wiki/src/data/`: changelog, commands, roadmap, Pascha computus, build constants, and build-time imports of the plugin YAML. Render facts from these; don't retype them.

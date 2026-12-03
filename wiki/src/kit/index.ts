@@ -10,11 +10,12 @@ export {
   CodeStack,
   DataTable,
   Details,
-  FAST_LEVELS,
   FastBadge,
   Infobox,
   Inline,
   Lead,
+  Num,
+  PageLink,
   Points,
   Portal,
   SeeAlso,
@@ -23,8 +24,8 @@ export {
   Toc,
   sections,
 } from './components';
-export type { BadgeVariant, Cell, ChangelogItem, Column, FastLevel, SectionInfo } from './components';
-export { renderDocument, type Assets } from './document';
-export { date, duration, num, signed } from './format';
+export type { BadgeVariant, ChangelogItem, Column, SectionInfo } from './components';
+export { STYLESHEET, renderDocument } from './document';
+export { date, dateRange, dayMonth, duration, num, signed } from './format';
 export { useSite, type SiteState } from './SiteContext';
 export { definePage, type Page, type PageNav } from './types';

@@ -1,20 +1,21 @@
-import { renderToString } from 'react-dom/server';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { pages } from './content/registry';
-import { Layout, documentTitle, renderDocument, type Assets } from './kit';
+import { Layout, documentTitle, renderDocument } from './kit';
 
 export { pages };
+export { STYLESHEET } from './kit';
 
 export const hasPage = (slug: string) => pages.some((p) => p.slug === slug);
 
-/** Just the page markup (what the client hydrates). */
+/** Just the page markup (header, sidebar, article, footer). */
 export function renderBody(slug: string): string {
   const page = pages.find((p) => p.slug === slug);
   if (!page) throw new Error(`No page ${slug}`);
-  return renderToString(<Layout page={page} pages={pages} />);
+  return renderToStaticMarkup(<Layout page={page} pages={pages} />);
 }
 
 /** The complete static HTML file for a page. */
-export function renderPage(slug: string, assets: Assets): string {
+export function renderPage(slug: string): string {
   const page = pages.find((p) => p.slug === slug)!;
-  return renderDocument({ title: documentTitle(page), slug, body: renderBody(slug), assets });
+  return renderDocument({ title: documentTitle(page), body: renderBody(slug) });
 }

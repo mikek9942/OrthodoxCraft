@@ -1,8 +1,10 @@
 import type { ReactNode } from 'react';
 import { pluginVersion } from '../data/changelog';
+import { usagesFor } from '../data/commands';
+import { JAVA_VERSION, LECTERN_RADIUS } from '../data/constants';
 import { adminPermission, config, pluginMeta } from '../data/plugin';
 import { site } from '../site';
-import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, SeeAlso, Section, Toc, definePage, num, sections, type Cell } from '../kit';
+import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, Num, SeeAlso, Section, Toc, definePage, sections } from '../kit';
 
 const jar = `${pluginMeta.name}-${pluginVersion}.jar`;
 
@@ -45,7 +47,7 @@ const meanings: Record<string, ReactNode> = {
   'cooldowns.paschal-reply': 'Seconds between Paschal reply rewards, per player',
   'confession.lectern-radius': (
     <>
-      Blocks from a lectern for <Cmd>/confess</Cmd>, 1–8
+      Blocks from a lectern for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
     </>
   ),
   'fasting-foods.meat': (
@@ -64,8 +66,8 @@ const meanings: Record<string, ReactNode> = {
 };
 
 /** Default value cell for a config value. */
-function defaultCell(key: string, value: unknown): Cell {
-  if (typeof value === 'number') return { className: 'num', content: num(value) };
+function defaultCell(key: string, value: unknown): ReactNode {
+  if (typeof value === 'number') return <Num value={value} />;
   if (typeof value === 'string' || typeof value === 'boolean') return <Cmd>{String(value)}</Cmd>;
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === 'string')) return value.length <= 2 ? <CodeList items={value} /> : `${value.length} items`;
@@ -75,8 +77,8 @@ function defaultCell(key: string, value: unknown): Cell {
 }
 
 /** One row per config.yml setting, in file order. `features` collapses to a single `features.*` row. */
-function configRows(): Cell[][] {
-  const rows: Cell[][] = [];
+function configRows(): ReactNode[][] {
+  const rows: ReactNode[][] = [];
   const add = (key: string, label: string, value: unknown) => {
     if (!(key in meanings)) throw new Error(`admin.tsx: config.yml key ${key} has no description`);
     rows.push([<Cmd>{label}</Cmd>, defaultCell(key, value), meanings[key]]);
@@ -107,7 +109,7 @@ export default definePage({
         caption="Requirements"
         rows={[
           ['Server', `Paper ${site.paperVersion}`],
-          ['Java', '25 or newer'],
+          ['Java', `${JAVA_VERSION} or newer`],
           ['Plugin file', <Cmd>{jar}</Cmd>],
           ['Dependencies', 'None'],
           [
@@ -127,7 +129,7 @@ export default definePage({
       <Section {...s.install}>
         <ol>
           <li>
-            Run a <strong>Paper {site.paperVersion}</strong> server on <strong>Java 25</strong> or newer.
+            Run a <strong>Paper {site.paperVersion}</strong> server on <strong>Java {JAVA_VERSION}</strong> or newer.
           </li>
           <li>
             Copy <Cmd>{jar}</Cmd> into the server's <Cmd>plugins/</Cmd> folder.
@@ -142,7 +144,7 @@ export default definePage({
       </Section>
 
       <Section {...s.build}>
-        <p>Gradle fetches Java 25 if needed.</p>
+        <p>Gradle fetches Java {JAVA_VERSION} if needed.</p>
         <CodeBlock>
           {`gradlew build       # compile, format check, tests; jar in build/libs/
 gradlew runServer   # starts a local Paper ${site.paperVersion} test server with the plugin loaded`}
@@ -159,7 +161,7 @@ gradlew runServer   # starts a local Paper ${site.paperVersion} test server with
   chat/                profanity, Paschal greeting
 src/main/resources/    plugin.yml, config.yml, messages.yml
 src/test/              JUnit + MockBukkit tests
-docs/wiki/             this wiki`}
+wiki/                  this wiki (React)`}
           </CodeBlock>
         </Details>
       </Section>
@@ -192,7 +194,7 @@ docs/wiki/             this wiki`}
           rows={Object.entries(pluginMeta.permissions).map(([node, p]) => [
             <Cmd>{node}</Cmd>,
             permissionDefault(String(p.default)),
-            { className: 'stack', content: <CodeStack items={['/virtue set <player> <score>', '/oc reload', '/oc version']} /> },
+            <CodeStack items={usagesFor(node)} />,
           ])}
         />
       </Section>
@@ -209,12 +211,7 @@ docs/wiki/             this wiki`}
         </ul>
       </Section>
 
-      <SeeAlso
-        links={[
-          ['roadmap.html', 'Current & future'],
-          ['virtue.html#deeds', 'Deeds and point values'],
-        ]}
-      />
+      <SeeAlso links={[{ to: 'roadmap' }, { to: 'virtue#deeds', label: 'Deeds and point values' }]} />
     </>
   ),
 });

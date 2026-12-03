@@ -20,6 +20,18 @@ export function duration(seconds: number, style: 'short' | 'long' = 'short'): st
   return style === 'short' ? `${seconds} s` : plural(seconds, 'second');
 }
 
+/** UTC date -> "2 May" */
+export function dayMonth(d: Date): string {
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()].slice(0, 3)}`;
+}
+
+/** UTC dates -> "21–27 Feb", "15 Mar – 23 Apr", or "24 Apr" when from = to. */
+export function dateRange(from: Date, to: Date): string {
+  if (from.getTime() === to.getTime()) return dayMonth(from);
+  if (from.getUTCMonth() === to.getUTCMonth()) return `${from.getUTCDate()}–${dayMonth(to)}`;
+  return `${dayMonth(from)} – ${dayMonth(to)}`;
+}
+
 /** "2026-12-01" -> "1 December 2026" (long) or "1 Dec 2026" (short) */
 export function date(iso: string, style: 'short' | 'long' = 'long'): string {
   const [y, m, d] = iso.split('-').map(Number);

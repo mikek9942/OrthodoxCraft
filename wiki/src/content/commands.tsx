@@ -1,41 +1,44 @@
+import { command, commands, mainCommands, permissionCommands, usageBlock } from '../data/commands';
+import { PRAY_EFFECT } from '../data/constants';
+import { isoDate, pascha } from '../data/pascha';
 import { adminPermission, config, message, titleFor } from '../data/plugin';
-import { Cmd, CodeBlock, DataTable, Details, Lead, Points, SeeAlso, Section, definePage, duration } from '../kit';
+import { Cmd, CodeBlock, CodeList, DataTable, Details, Lead, PageLink, Points, SeeAlso, Section, definePage, duration } from '../kit';
 
 const { cooldowns } = config;
 const radius = config.confession['lectern-radius'];
+const cooldownOf = (name: string) => cooldowns[command(name).cooldown!];
 
 // Sample output, built from messages.yml so it matches what players see.
 const virtueSample = message('virtue.show', { player: 'Seraphim', title: titleFor(64), score: 64 });
+const sampleDay = '2026-11-30';
 const fastSample = [
-  message('fast-command.date-reason', { date: '2026-11-30', reason: 'Nativity Fast' }),
+  message('fast-command.date-reason', { date: sampleDay, reason: 'Nativity Fast' }),
   message('fast-command.rule', { rule: message('fast.fish') }),
-  message('fast-command.pascha', { date: '2026-04-12' }),
+  message('fast-command.pascha', { date: isoDate(pascha(Number(sampleDay.slice(0, 4)))) }),
 ].join('\n');
-
-const perm = <Cmd>{adminPermission}</Cmd>;
 
 export default definePage({
   slug: 'commands',
   title: 'Commands',
   nav: { group: 'Guide', label: 'Commands', order: 2 },
-  description: '/pray, /confess, /virtue, /fast',
+  description: mainCommands.map((c) => c.name).join(', '),
   Body: () => (
     <>
       <h1>Commands</h1>
       <Lead>
-        Only <Cmd>/virtue set</Cmd> and <Cmd>/oc</Cmd> need a permission.
+        Only <CodeList items={permissionCommands.map((c) => c.name)} conjunction="and" /> need a permission.
       </Lead>
 
       <DataTable
         columns={['Command', 'What it does', 'Cooldown', 'Who']}
-        rows={[
-          [<a href="#pray"><Cmd>/pray</Cmd></a>, 'Pray; virtue and a short heal', duration(cooldowns.pray), 'Players'],
-          [<a href="#confess"><Cmd>/confess</Cmd></a>, 'Reset a negative score to 0, near a lectern', duration(cooldowns.confess), 'Players'],
-          [<a href="#virtue"><Cmd>/virtue</Cmd></a>, "Show your or another player's score and title", 'None', 'Everyone'],
-          [<a href="#virtue"><Cmd>/virtue set</Cmd></a>, "Set a player's score", 'None', perm],
-          [<a href="#fast"><Cmd>/fast</Cmd></a>, "Show today's fasting rule and feast", 'None', 'Everyone'],
-          [<a href="#oc"><Cmd>/oc</Cmd></a>, 'Reload config and messages; show version', 'None', perm],
-        ]}
+        rows={commands.map((c) => [
+          <a href={`#${c.anchor}`}>
+            <Cmd>{c.name}</Cmd>
+          </a>,
+          c.summary,
+          c.cooldown ? duration(cooldowns[c.cooldown]) : 'None',
+          c.permission ? <Cmd>{c.permission}</Cmd> : c.who,
+        ])}
       />
 
       <Section id="pray" title="/pray">
@@ -43,23 +46,23 @@ export default definePage({
           <em>“{message('pray.prayer')}”</em>
         </p>
         <p>
-          A bell rings: <Points value={config.points.pray} /> virtue and Regeneration I for 10 s.
+          A bell rings: <Points value={config.points.pray} /> virtue and {PRAY_EFFECT.name} for {duration(PRAY_EFFECT.seconds)}.
         </p>
         <Details summary="Cooldown behaviour">
           <p>
-            {duration(cooldowns.pray, 'long')}. During it, <Cmd>/pray</Cmd> only shows the time left. Survives logouts and restarts.
+            {duration(cooldownOf('/pray'), 'long')}. During it, <Cmd>/pray</Cmd> only shows the time left. Survives logouts and restarts.
           </p>
         </Details>
       </Section>
 
       <Section id="confess" title="/confess">
-        <p>Near a lectern, resets a negative score to 0. Once per {duration(cooldowns.confess, 'long').replace(/^1 /, '')}.</p>
+        <p>Near a lectern, resets a negative score to 0. Once per {duration(cooldownOf('/confess'), 'long').replace(/^1 /, '')}.</p>
         <Details summary="Mechanics">
           <ul>
             <li>The lectern must be within {radius} blocks in any direction.</li>
             <li>At 0 or above, nothing happens and no cooldown starts.</li>
             <li>
-              Any lectern works; a priest requirement is <a href="roadmap.html#planned">planned</a>.
+              Any lectern works; a priest requirement is <PageLink to="roadmap#planned">planned</PageLink>.
             </li>
           </ul>
         </Details>
@@ -69,16 +72,12 @@ export default definePage({
         <p>
           e.g. <Cmd>{virtueSample}</Cmd>
         </p>
-        <CodeBlock>
-          {`/virtue                       your own score
-/virtue <player>              another online player's score
-/virtue set <player> <score>  set a score (admins)`}
-        </CodeBlock>
+        <CodeBlock>{usageBlock('virtue')}</CodeBlock>
         <Details summary="Notes">
           <ul>
             <li>The player must be online.</li>
             <li>
-              <Cmd>set</Cmd> needs {perm} (ops by default).
+              <Cmd>set</Cmd> needs <Cmd>{adminPermission}</Cmd> (ops by default).
             </li>
           </ul>
         </Details>
@@ -97,12 +96,7 @@ export default definePage({
         </p>
       </Section>
 
-      <SeeAlso
-        links={[
-          ['virtue.html', 'Virtue system'],
-          ['admin.html#config', 'Changing cooldowns and points'],
-        ]}
-      />
+      <SeeAlso links={[{ to: 'virtue' }, { to: 'admin#config', label: 'Changing cooldowns and points' }]} />
     </>
   ),
 });

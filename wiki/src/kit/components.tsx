@@ -1,7 +1,32 @@
-import { Fragment, isValidElement, type ReactNode } from 'react';
-import { date, signed } from './format';
+import { Fragment, isValidElement, type FC, type ReactElement, type ReactNode } from 'react';
+import { FAST_LEVELS, type FastLevel } from '../data/fasting';
+import { date, num, signed } from './format';
 import { useSite } from './SiteContext';
 import { href, navGroups } from './Layout';
+
+/* ---------- Table-cell awareness ----------
+   Some components style the table cell they sit in (e.g. <Points> makes it green or red).
+   They carry a `cell` function; Infobox and DataTable call it instead of rendering the element. */
+
+interface CellRender {
+  className?: string;
+  content: ReactNode;
+}
+type CellAware<P> = FC<P> & { cell: (props: P) => CellRender };
+
+function cellAware<P>(component: FC<P>, cell: (props: P) => CellRender): CellAware<P> {
+  return Object.assign(component, { cell });
+}
+
+function renderCell(node: ReactNode, columnClass?: string) {
+  let cell: CellRender = { content: node };
+  if (isValidElement(node) && typeof node.type === 'function' && 'cell' in node.type) {
+    const el = node as ReactElement<unknown, CellAware<unknown>>;
+    cell = el.type.cell(el.props);
+  }
+  const className = [columnClass, cell.className].filter(Boolean).join(' ') || undefined;
+  return { className, children: cell.content };
+}
 
 /* ---------- Text ---------- */
 
@@ -15,13 +40,16 @@ export const CodeBlock = ({ children }: { children: string }) => (
   </pre>
 );
 
-/** Several <code>s stacked one per line (needs a `stack` table cell). */
-export const CodeStack = ({ items }: { items: ReactNode[] }) => (
-  <>
-    {items.map((item, i) => (
-      <code key={i}>{item}</code>
-    ))}
-  </>
+/** <code>s stacked one per line. In a table cell, the cell gets the `stack` style. */
+export const CodeStack = cellAware(
+  ({ items }: { items: ReactNode[] }) => (
+    <>
+      {items.map((item, i) => (
+        <code key={i}>{item}</code>
+      ))}
+    </>
+  ),
+  (props) => ({ className: 'stack', content: <CodeStack {...props} /> }),
 );
 
 /** Comma-separated <code>s: "`damn`, `hell`", or with a conjunction: "`a`, `b` or `c`". */
@@ -39,19 +67,24 @@ export const CodeList = ({ items, conjunction }: { items: ReactNode[]; conjuncti
 /** Opening paragraph under the page title. */
 export const Lead = ({ children }: { children: ReactNode }) => <p className="lead">{children}</p>;
 
-/** A virtue change, coloured by sign: "+2", "−5". `suffix` is appended inside the colour. */
-export function Points({ value, suffix }: { value: number; suffix?: string }) {
-  return (
-    <span className={value < 0 ? 'neg' : 'pos'}>
-      {signed(value)}
-      {suffix && ` ${suffix}`}
-    </span>
-  );
-}
+/**
+ * A virtue change coloured by sign: "+2", "−5", plus optional suffix ("virtue", "per forbidden item").
+ * In a table cell the whole cell is coloured.
+ */
+export const Points = cellAware(
+  ({ value, suffix }: { value: number; suffix?: string }) => <span className={value < 0 ? 'neg' : 'pos'}>{signed(value) + (suffix ? ` ${suffix}` : '')}</span>,
+  ({ value, suffix }) => ({ className: value < 0 ? 'neg' : 'pos', content: signed(value) + (suffix ? ` ${suffix}` : '') }),
+);
+
+/** A number with a true minus sign. In a table cell it is right-aligned. */
+export const Num = cellAware(
+  ({ value }: { value: number }) => <>{num(value)}</>,
+  ({ value }) => ({ className: 'num', content: num(value) }),
+);
 
 /**
  * Renders a data string with light inline markup: `code` and [label](href).
- * Used for changelog items and other text kept in data files.
+ * Used for changelog, roadmap and other text kept in data files.
  */
 export function Inline({ text }: { text: string }) {
   const parts = text.split(/(`[^`]+`|\[[^\]]+\]\([^)]+\))/g);
@@ -60,12 +93,45 @@ export function Inline({ text }: { text: string }) {
       {parts.map((part, i) => {
         if (part.startsWith('`') && part.endsWith('`')) return <code key={i}>{part.slice(1, -1)}</code>;
         const link = /^\[([^\]]+)\]\(([^)]+)\)$/.exec(part);
-        if (link) return <a key={i} href={link[2]}>{link[1]}</a>;
+        if (link)
+          return (
+            <a key={i} href={link[2]}>
+              {link[1]}
+            </a>
+          );
         return <Fragment key={i}>{part}</Fragment>;
       })}
     </>
   );
 }
+
+/* ---------- Links ---------- */
+
+/**
+ * Link to a registered page: to="virtue" or to="virtue#deeds". Text defaults to the page's nav label.
+ * Throws on an unknown page, so a broken link fails the build.
+ */
+export function PageLink({ to, children }: { to: string; children?: ReactNode }) {
+  const { pages } = useSite();
+  const [slug, anchor] = to.split('#');
+  const page = pages.find((p) => p.slug === slug);
+  if (!page) throw new Error(`PageLink to unknown page "${slug}"`);
+  return <a href={href(page) + (anchor ? `#${anchor}` : '')}>{children ?? page.nav.label}</a>;
+}
+
+/** "See also" links at the end of a page; `to` as for PageLink. */
+export const SeeAlso = ({ links }: { links: { to: string; label?: ReactNode }[] }) => (
+  <section className="see-also">
+    <h2>See also</h2>
+    <ul>
+      {links.map(({ to, label }) => (
+        <li key={to}>
+          <PageLink to={to}>{label}</PageLink>
+        </li>
+      ))}
+    </ul>
+  </section>
+);
 
 /* ---------- Badges ---------- */
 
@@ -75,21 +141,11 @@ export const Badge = ({ variant, children }: { variant: BadgeVariant; children: 
   <span className={`badge ${variant}`}>{children}</span>
 );
 
-/** The GOARCH fast levels, strictest first. */
-export const FAST_LEVELS = {
-  strict: 'Strict',
-  wine: 'Wine & oil',
-  fish: 'Fish',
-  dairy: 'Dairy',
-  free: 'Fast-free',
-} as const;
-export type FastLevel = keyof typeof FAST_LEVELS;
-
 /** Badge for a fast level, e.g. <FastBadge level="wine" /> -> WINE & OIL. */
-export const FastBadge = ({ level }: { level: FastLevel }) => <Badge variant={level}>{FAST_LEVELS[level]}</Badge>;
+export const FastBadge = ({ level }: { level: FastLevel }) => <Badge variant={level}>{FAST_LEVELS[level].label}</Badge>;
 
 /** "Shipped 0.1.0" badge. */
-export const ShippedBadge = ({ since }: { since: string }) => <Badge variant="shipped">Shipped {since}</Badge>;
+export const ShippedBadge = ({ since }: { since: string }) => <Badge variant="shipped">{`Shipped ${since}`}</Badge>;
 
 /* ---------- Blocks ---------- */
 
@@ -131,9 +187,9 @@ export interface SectionInfo {
  * Usage: const s = sections({ titles: 'Titles', deeds: 'Deeds and point values' });
  */
 export function sections<K extends string>(map: Record<K, string>): Record<K, SectionInfo> & { list: SectionInfo[] } {
-  const entries = Object.entries(map) as [K, string][];
-  const out = Object.fromEntries(entries.map(([id, title]) => [id, { id, title }])) as unknown as Record<K, SectionInfo>;
-  return Object.assign(out, { list: entries.map(([id, title]) => ({ id, title })) });
+  const list = (Object.entries(map) as [K, string][]).map(([id, title]) => ({ id, title }));
+  const byId = Object.fromEntries(list.map((s) => [s.id, s])) as unknown as Record<K, SectionInfo>;
+  return Object.assign(byId, { list });
 }
 
 /** "Contents" box linking to the page's sections. */
@@ -150,37 +206,10 @@ export const Toc = ({ items }: { items: SectionInfo[] }) => (
   </nav>
 );
 
-/** "See also" links at the end of a page. */
-export const SeeAlso = ({ links }: { links: [href: string, label: ReactNode][] }) => (
-  <section className="see-also">
-    <h2>See also</h2>
-    <ul>
-      {links.map(([to, label]) => (
-        <li key={to}>
-          <a href={to}>{label}</a>
-        </li>
-      ))}
-    </ul>
-  </section>
-);
-
 /* ---------- Tables ---------- */
 
-/** A table cell: plain content, or content with a class (e.g. "pos", "neg", "stack"). */
-export type Cell = ReactNode | { content: ReactNode; className?: string };
-
-function isStyledCell(cell: Cell): cell is { content: ReactNode; className?: string } {
-  return typeof cell === 'object' && cell !== null && !isValidElement(cell) && 'content' in cell;
-}
-
-function cellProps(cell: Cell, extraClass?: string) {
-  const styled = isStyledCell(cell);
-  const className = [extraClass, styled ? cell.className : undefined].filter(Boolean).join(' ') || undefined;
-  return { className, children: styled ? cell.content : cell };
-}
-
 /** Infobox floated right: caption, optional emblem, label/value rows. */
-export function Infobox({ caption, emblem, rows }: { caption: string; emblem?: string; rows: [label: ReactNode, value: Cell][] }) {
+export function Infobox({ caption, emblem, rows }: { caption: string; emblem?: string; rows: [label: ReactNode, value: ReactNode][] }) {
   return (
     <table className="infobox">
       <caption>{caption}</caption>
@@ -195,7 +224,7 @@ export function Infobox({ caption, emblem, rows }: { caption: string; emblem?: s
         {rows.map(([label, value], i) => (
           <tr key={i}>
             <th scope="row">{label}</th>
-            <td {...cellProps(value)} />
+            <td {...renderCell(value)} />
           </tr>
         ))}
       </tbody>
@@ -203,18 +232,18 @@ export function Infobox({ caption, emblem, rows }: { caption: string; emblem?: s
   );
 }
 
-export type Column = string | { label: string; num?: boolean };
+export type Column = string | { label: ReactNode; num?: boolean };
 
 /** Data table in a horizontal-scroll wrapper. `num` columns are right-aligned. */
-export function DataTable({ columns, rows }: { columns: Column[]; rows: Cell[][] }) {
+export function DataTable({ columns, rows }: { columns: Column[]; rows: ReactNode[][] }) {
   const cols = columns.map((c) => (typeof c === 'string' ? { label: c, num: false } : c));
   return (
     <div className="table-wrap">
       <table className="data">
         <thead>
           <tr>
-            {cols.map((c) => (
-              <th key={c.label} className={c.num ? 'num' : undefined}>
+            {cols.map((c, i) => (
+              <th key={i} className={c.num ? 'num' : undefined}>
                 {c.label}
               </th>
             ))}
@@ -224,7 +253,7 @@ export function DataTable({ columns, rows }: { columns: Column[]; rows: Cell[][]
           {rows.map((row, r) => (
             <tr key={r}>
               {row.map((cell, i) => (
-                <td key={i} {...cellProps(cell, cols[i]?.num ? 'num' : undefined)} />
+                <td key={i} {...renderCell(cell, cols[i]?.num ? 'num' : undefined)} />
               ))}
             </tr>
           ))}
@@ -265,9 +294,7 @@ export const Changelog = ({ entries }: { entries: ChangelogItem[] }) => (
   <>
     {entries.map((e) => (
       <Fragment key={e.version}>
-        <h3>
-          {e.version} · {date(e.date)}
-        </h3>
+        <h3>{`${e.version} · ${date(e.date)}`}</h3>
         <ul>
           {e.items.map((item, i) => (
             <li key={i}>

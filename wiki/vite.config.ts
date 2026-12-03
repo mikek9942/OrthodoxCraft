@@ -1,8 +1,10 @@
 /// <reference types="vitest/config" />
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { defineConfig, type Plugin, type ViteDevServer } from 'vite';
-import react from '@vitejs/plugin-react';
+import { defineConfig, type Plugin } from 'vite';
 import { parse } from 'yaml';
+
+const stylesheet = resolve(__dirname, 'src/kit/wiki.css');
 
 /** Imports *.yml files as parsed JSON at build time (used for the plugin's resources). */
 function yamlPlugin(): Plugin {
@@ -15,21 +17,24 @@ function yamlPlugin(): Plugin {
   };
 }
 
-/** Dev only: serves /, /<slug>.html by server-rendering the page, like the prerender does. */
+/** Dev only: serves /, /<slug>.html (rendered fresh per request) and /wiki.css, like the static build. Reload to see changes. */
 function devPages(): Plugin {
   return {
     name: 'oc-dev-pages',
-    configureServer(server: ViteDevServer) {
+    configureServer(server) {
       server.middlewares.use(async (req, res, next) => {
         const path = (req.url ?? '/').split('?')[0];
-        const m = path === '/' ? ['', 'index'] : /^\/([\w-]+)\.html$/.exec(path);
-        if (!m) return next();
         try {
+          if (path === '/wiki.css') {
+            res.setHeader('Content-Type', 'text/css');
+            return res.end(await readFile(stylesheet));
+          }
+          const m = path === '/' ? ['', 'index'] : /^\/([\w-]+)\.html$/.exec(path);
+          if (!m) return next();
           const mod = await server.ssrLoadModule('/src/entry-server.tsx');
           if (!mod.hasPage(m[1])) return next();
-          const html = mod.renderPage(m[1], { scripts: ['/src/entry-client.tsx'], styles: [] });
           res.setHeader('Content-Type', 'text/html');
-          res.end(await server.transformIndexHtml(path, html));
+          res.end(mod.renderPage(m[1]));
         } catch (e) {
           server.ssrFixStacktrace(e as Error);
           next(e);
@@ -40,12 +45,7 @@ function devPages(): Plugin {
 }
 
 export default defineConfig({
-  base: './',
-  plugins: [react(), yamlPlugin(), devPages()],
+  plugins: [yamlPlugin(), devPages()],
   server: { fs: { allow: [resolve(__dirname, '..')] } },
-  build: {
-    manifest: true,
-    rollupOptions: { input: 'src/entry-client.tsx' },
-  },
   test: { environment: 'node' },
 });
