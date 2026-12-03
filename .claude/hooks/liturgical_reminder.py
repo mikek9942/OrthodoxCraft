@@ -4,7 +4,7 @@ import sys
 
 data = json.load(sys.stdin)
 path = (data.get("tool_input") or {}).get("file_path", "").replace("\\", "/")
-watched = ("/com/orthodoxcraft/calendar/", "/resources/messages.yml", "/docs/wiki/calendar.html")
+watched = ("/com/orthodoxcraft/calendar/", "/resources/messages.yml", "/wiki/src/content/calendar.tsx")
 if any(w in path for w in watched):
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext":
           "Liturgical content edited. Every fast, feast or term must be backed by a source in "

@@ -1,0 +1,64 @@
+// Release notes, newest first. The newest entry sets the plugin version shown across the wiki.
+// Items use inline markup: `code` and [label](href).
+
+export interface ChangelogEntry {
+  version: string;
+  /** ISO date, e.g. 2026-12-01 */
+  date: string;
+  items: string[];
+}
+
+export const changelog: ChangelogEntry[] = [
+  {
+    version: '0.3.0',
+    date: '2026-12-01',
+    items: [
+      'Fast days now use the five GOARCH levels: strict, wine & oil, fish, dairy, fast-free. Fish is forbidden on strict and wine & oil days (`fasting-foods.fish`).',
+      'Weekends in Lent and the Dormition Fast are wine & oil; Nativity Fast weekdays allow fish until St Spyridon (12 Dec).',
+      'A great feast on a Wednesday or Friday allows fish.',
+      'Feast names follow GOARCH: Presentation of Christ, Entrance of the Theotokos.',
+      '`/confess` just resets your score and points to your priest.',
+      'GOARCH is the reference for all rules and dates. The `calendar` option is gone; feasts follow the civil calendar.',
+    ],
+  },
+  {
+    version: '0.2.0',
+    date: '2026-12-01',
+    items: [
+      '`/oc reload` applies config and message changes without a restart; `/oc version`.',
+      'All player-facing text moved to `messages.yml`.',
+      'Each feature can be switched off under `features:`.',
+      'Cooldowns survive restarts.',
+      '`/confess` no longer says your sins are absolved; it resets your score.',
+      'Source on [GitHub](https://github.com/mikek9942/OrthodoxCraft) with automated builds, tests and releases.',
+    ],
+  },
+  {
+    version: '0.1.1',
+    date: '2026-12-01',
+    items: [
+      'Feasts inside fasts are now announced (e.g. Entry of the Theotokos, Annunciation).',
+      'Palm Sunday shows as its own day, fish allowed.',
+      'Paschal reply reward limited to once per 10 minutes per player.',
+      'Actions cancelled by other plugins (protection, mutes) no longer change virtue.',
+      '`/pray` and `/confess` work from command blocks and NPCs via `/execute as`.',
+      'Bad config values fall back to defaults instead of disabling the plugin; lectern radius capped at 8.',
+      '`/virtue set` shows usage on wrong arguments.',
+    ],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-11-30',
+    items: [
+      'First release for Paper 26.3.',
+      'Virtue score, titles, sins and good deeds.',
+      'Commands `/pray`, `/confess`, `/virtue`, `/fast`.',
+      'Orthodox calendar with Old and New Calendar support.',
+      'Fasting penalties, feast notices and the Paschal greeting.',
+    ],
+  },
+];
+
+/** The newest release; its version is the plugin version the wiki documents. */
+export const latest = changelog[0];
+export const pluginVersion = latest.version;
