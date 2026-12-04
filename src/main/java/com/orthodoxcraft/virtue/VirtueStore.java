@@ -13,10 +13,10 @@ public interface VirtueStore {
 
     void setDailyGain(Player p, DailyGain gain);
 
-    /** Whether the player turned the virtue sidebar on. */
-    boolean sidebar(Player p);
+    /** The HUD the player chose with {@code /virtue hud}. */
+    HudMode hud(Player p);
 
-    void setSidebar(Player p, boolean on);
+    void setHud(Player p, HudMode mode);
 
     /** Epoch millis when the cooldown ends; 0 if never started. */
     long readyAt(Player p, Cooldown c);

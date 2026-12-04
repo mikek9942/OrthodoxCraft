@@ -14,7 +14,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** {@code /virtue [player]}, {@code /virtue hud} and {@code /virtue set <player> <score>}. */
+/** {@code /virtue [player]}, {@code /virtue hud [sidebar|bar|off]} and {@code /virtue set <player> <score>}. */
 public final class VirtueCommand implements BasicCommand {
 
     private static final String ADMIN = "orthodoxcraft.admin";
@@ -30,14 +30,8 @@ public final class VirtueCommand implements BasicCommand {
         CommandSender sender = source.getSender();
         var msg = plugin.messages();
 
-        if (args.length == 1 && args[0].equalsIgnoreCase("hud")) {
-            if (!(sender instanceof Player p)) {
-                msg.send(sender, "general.players-only");
-            } else if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
-                msg.send(sender, "general.feature-disabled");
-            } else {
-                msg.send(p, plugin.virtue().toggleSidebar(p) ? "virtue.hud-on" : "virtue.hud-off");
-            }
+        if (args.length >= 1 && args[0].equalsIgnoreCase("hud")) {
+            hud(sender, args);
             return;
         }
 
@@ -81,6 +75,34 @@ public final class VirtueCommand implements BasicCommand {
         show(sender, target);
     }
 
+    private void hud(CommandSender sender, String[] args) {
+        var msg = plugin.messages();
+        if (args.length > 2) {
+            msg.send(sender, "virtue.usage-hud");
+            return;
+        }
+        if (!(sender instanceof Player p)) {
+            msg.send(sender, "general.players-only");
+            return;
+        }
+        if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
+            msg.send(p, "general.feature-disabled");
+            return;
+        }
+        HudMode mode;
+        if (args.length == 1) {
+            mode = plugin.virtue().toggleHud(p);
+        } else {
+            mode = HudMode.parse(args[1]);
+            if (mode == null) {
+                msg.send(p, "virtue.usage-hud");
+                return;
+            }
+            plugin.virtue().setHud(p, mode);
+        }
+        msg.send(p, "virtue.hud-" + mode.key());
+    }
+
     private void show(CommandSender to, Player target) {
         var msg = plugin.messages();
         VirtueSnapshot v = plugin.virtue().snapshot(target);
@@ -120,6 +142,8 @@ public final class VirtueCommand implements BasicCommand {
             out.add("hud");
             if (admin) out.add("set");
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("hud")) {
+            for (HudMode m : HudMode.values()) out.add(m.key());
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("set")) {
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
         }

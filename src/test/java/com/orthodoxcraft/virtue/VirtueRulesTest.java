@@ -119,4 +119,22 @@ class VirtueRulesTest {
     void secondsLeftRoundsUpAndStopsAtZero(long now, long readyAt, long left) {
         assertEquals(left, VirtueRules.secondsLeft(now, readyAt));
     }
+
+    @ParameterizedTest
+    @CsvSource({
+        "-100, 0.0", // lowest band starts at the range minimum
+        "-95, 0.4545454545",
+        "-24, 0.0",
+        "0, 0.4897959183",
+        "24, 0.9795918367",
+        "25, 0.0",
+        "30, 0.1428571428",
+        "89, 0.9666666667",
+        "90, 1.0", // top title
+        "100, 1.0",
+        "500, 1.0"
+    })
+    void progressRunsThroughEachTitleBand(int score, double expected) {
+        assertEquals(expected, VirtueRules.progress(TITLES, B, score), 1e-6);
+    }
 }
