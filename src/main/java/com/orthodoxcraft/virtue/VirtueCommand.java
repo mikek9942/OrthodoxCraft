@@ -14,7 +14,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** {@code /virtue [player]} and {@code /virtue set <player> <score>}. */
+/** {@code /virtue [player]}, {@code /virtue hud} and {@code /virtue set <player> <score>}. */
 public final class VirtueCommand implements BasicCommand {
 
     private static final String ADMIN = "orthodoxcraft.admin";
@@ -29,6 +29,17 @@ public final class VirtueCommand implements BasicCommand {
     public void execute(CommandSourceStack source, String[] args) {
         CommandSender sender = source.getSender();
         var msg = plugin.messages();
+
+        if (args.length == 1 && args[0].equalsIgnoreCase("hud")) {
+            if (!(sender instanceof Player p)) {
+                msg.send(sender, "general.players-only");
+            } else if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
+                msg.send(sender, "general.feature-disabled");
+            } else {
+                msg.send(p, plugin.virtue().toggleSidebar(p) ? "virtue.hud-on" : "virtue.hud-off");
+            }
+            return;
+        }
 
         if (args.length >= 1 && args[0].equalsIgnoreCase("set")) {
             if (args.length != 3) {
@@ -106,6 +117,7 @@ public final class VirtueCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         boolean admin = source.getSender().hasPermission(ADMIN);
         if (args.length <= 1) {
+            out.add("hud");
             if (admin) out.add("set");
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("set")) {

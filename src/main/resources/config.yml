@@ -8,6 +8,7 @@ features:
   alms: true
   sins: true              # killing villagers, pets, players
   virtue-effects: true    # title buffs and debuffs (hearts, luck)
+  virtue-display: true    # title in the tab list, /virtue hud sidebar
   fasting: true           # penalties for breaking the fast, fast notice on join
   profanity: true
   paschal-greeting: true

@@ -83,6 +83,9 @@ export default definePage({
           <ul>
             <li>The player must be online.</li>
             <li>
+              <Cmd>hud</Cmd> is remembered across restarts.
+            </li>
+            <li>
               <Cmd>set</Cmd> needs <Cmd>{adminPermission}</Cmd> (ops by default).
             </li>
           </ul>

@@ -7,6 +7,7 @@ public enum Feature {
     ALMS("alms"),
     SINS("sins"),
     VIRTUE_EFFECTS("virtue-effects"),
+    VIRTUE_DISPLAY("virtue-display"),
     FASTING("fasting"),
     PROFANITY("profanity"),
     PASCHAL_GREETING("paschal-greeting");

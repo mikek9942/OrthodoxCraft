@@ -1,6 +1,10 @@
 package com.orthodoxcraft.virtue;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNotSame;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.orthodoxcraft.OrthodoxCraft;
@@ -11,8 +15,10 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.function.Supplier;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.scoreboard.DisplaySlot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -41,6 +47,7 @@ class VirtueServiceTest {
                 messages(),
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
+                new TabVirtueDisplay(messages()),
                 clock);
     }
 
@@ -96,6 +103,37 @@ class VirtueServiceTest {
         assertEquals(100, virtue.score(player));
     }
 
+    @Test
+    void tabListNameShowsTheTitle() {
+        // MockBukkit doesn't keep the tab footer; that's checked in game.
+        virtue.setScore(player, 30);
+        assertTrue(plain(player.playerListName()).endsWith("[Pious]"), plain(player.playerListName()));
+        virtue.setScore(player, 60);
+        assertTrue(plain(player.playerListName()).endsWith("[Righteous]"), plain(player.playerListName()));
+    }
+
+    @Test
+    void sidebarTogglesAPerPlayerScoreboard() {
+        var main = server.getScoreboardManager().getMainScoreboard();
+        assertTrue(virtue.toggleSidebar(player));
+        assertNotSame(main, player.getScoreboard());
+        assertNotNull(player.getScoreboard().getObjective(DisplaySlot.SIDEBAR));
+        assertFalse(virtue.toggleSidebar(player));
+        assertSame(main, player.getScoreboard());
+    }
+
+    @Test
+    void clearRemovesTheDisplay() {
+        virtue.toggleSidebar(player);
+        virtue.clearDisplay(player);
+        assertFalse(plain(player.playerListName()).contains("["));
+        assertSame(server.getScoreboardManager().getMainScoreboard(), player.getScoreboard());
+    }
+
+    private static String plain(net.kyori.adventure.text.Component c) {
+        return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
+    }
+
     private double maxHealth() {
         return player.getAttribute(Attribute.MAX_HEALTH).getValue();
     }
@@ -118,6 +156,7 @@ class VirtueServiceTest {
                 messages(),
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
+                new TabVirtueDisplay(messages()),
                 clock);
         assertTrue(fresh.tryCooldown(player, Cooldown.CONFESS) > 0);
     }

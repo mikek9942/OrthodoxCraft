@@ -24,6 +24,7 @@ const selfDefence = config.sins['self-defence-seconds'];
 
 const s = sections({
   titles: 'Titles and effects',
+  display: 'Seeing your score',
   pace: 'Gaining and losing',
   deeds: 'Deeds and point values',
   alms: 'Almsgiving',
@@ -69,7 +70,7 @@ export default definePage({
               <Cmd>/confess</Cmd> at a lectern, daily
             </>,
           ],
-          ['Shown as', 'Action-bar message on each change'],
+          ['Shown in', 'Tab list; sidebar with /virtue hud'],
         ]}
       />
 
@@ -87,6 +88,20 @@ export default definePage({
       <Section {...s.titles}>
         <DataTable columns={['Title', 'Score', 'Effects']} rows={titleRows} />
         <p>♥ is extra or lost hearts of health. Luck improves fishing catches and loot chests. Effects change as soon as your title does.</p>
+      </Section>
+
+      <Section {...s.display}>
+        <ul>
+          <li>
+            <strong>Tab list:</strong> your title and score at the bottom, everyone's title after their name.
+          </li>
+          <li>
+            <strong>Sidebar:</strong> <Cmd>/virtue hud</Cmd> shows title, score, today's gain and the next title. Run it again to hide it.
+          </li>
+          <li>
+            <strong>Above the hotbar:</strong> each change as it happens.
+          </li>
+        </ul>
       </Section>
 
       <Section {...s.pace}>

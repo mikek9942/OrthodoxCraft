@@ -17,6 +17,7 @@ import com.orthodoxcraft.virtue.AttributeVirtueEffects;
 import com.orthodoxcraft.virtue.ChatVirtueView;
 import com.orthodoxcraft.virtue.PdcVirtueStore;
 import com.orthodoxcraft.virtue.SinListener;
+import com.orthodoxcraft.virtue.TabVirtueDisplay;
 import com.orthodoxcraft.virtue.VirtueCommand;
 import com.orthodoxcraft.virtue.VirtueJoinListener;
 import com.orthodoxcraft.virtue.VirtueService;
@@ -31,6 +32,8 @@ import org.bukkit.plugin.java.JavaPlugin;
  */
 // Not final: MockBukkit subclasses the plugin in tests.
 public class OrthodoxCraft extends JavaPlugin {
+
+    private static final long DISPLAY_REFRESH_TICKS = 20L * 60;
 
     private volatile Settings settings;
     private volatile OrthodoxCalendar calendar;
@@ -50,13 +53,18 @@ public class OrthodoxCraft extends JavaPlugin {
                 messages,
                 new ChatVirtueView(messages),
                 new AttributeVirtueEffects(this),
+                new TabVirtueDisplay(messages),
                 clock);
         devotion = new DevotionService(this::settings, virtue);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
-        getServer().getOnlinePlayers().forEach(virtue::refreshEffects);
+        getServer().getOnlinePlayers().forEach(virtue::refresh);
+        // Keeps "today" on the sidebar right across midnight.
+        getServer()
+                .getScheduler()
+                .runTaskTimer(this, this::refreshDisplays, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this), this);
         pm.registerEvents(new ProfanityListener(this), this);
@@ -80,7 +88,11 @@ public class OrthodoxCraft extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        if (virtue != null) getServer().getOnlinePlayers().forEach(virtue::clearEffects);
+        if (virtue == null) return;
+        for (var p : getServer().getOnlinePlayers()) {
+            virtue.clearEffects(p);
+            virtue.clearDisplay(p);
+        }
     }
 
     /** Re-reads config.yml and messages.yml. Main thread only. */
@@ -88,7 +100,11 @@ public class OrthodoxCraft extends JavaPlugin {
         reloadConfig();
         messages.reload();
         loadSettings();
-        getServer().getOnlinePlayers().forEach(virtue::refreshEffects);
+        getServer().getOnlinePlayers().forEach(virtue::refresh);
+    }
+
+    private void refreshDisplays() {
+        getServer().getOnlinePlayers().forEach(virtue::refreshDisplay);
     }
 
     private void loadSettings() {

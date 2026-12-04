@@ -220,7 +220,8 @@ wiki/                  this wiki (React)`}
             <strong>Cooldowns</strong> and the day's virtue gains are stored the same way and survive restarts.
           </li>
           <li>
-            <strong>Title effects</strong> are not saved; they're applied on join and removed when the plugin stops.
+            <strong>Title effects</strong> and the tab-list title are not saved; they're applied on join and removed when the plugin
+            stops. The <Cmd>/virtue hud</Cmd> choice is saved with the player.
           </li>
         </ul>
       </Section>

@@ -9,8 +9,8 @@ import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 
 /**
- * Paper glue for {@link VirtueRules}: loads and saves through the store, keeps title effects current, reports through
- * the view. Main thread only.
+ * Paper glue for {@link VirtueRules}: loads and saves through the store, keeps title effects and the display current,
+ * reports through the view. Main thread only.
  */
 public final class VirtueService {
 
@@ -19,6 +19,7 @@ public final class VirtueService {
     private final Messages messages;
     private final VirtueView view;
     private final VirtueEffects effects;
+    private final VirtueDisplay display;
     private final Clock clock;
 
     public VirtueService(
@@ -27,12 +28,14 @@ public final class VirtueService {
             Messages messages,
             VirtueView view,
             VirtueEffects effects,
+            VirtueDisplay display,
             Clock clock) {
         this.settings = settings;
         this.store = store;
         this.messages = messages;
         this.view = view;
         this.effects = effects;
+        this.display = display;
         this.clock = clock;
     }
 
@@ -43,11 +46,18 @@ public final class VirtueService {
 
     public void setScore(Player p, int score) {
         store.setScore(p, VirtueRules.clamp(settings.get().balance(), score));
-        refreshEffects(p);
+        refresh(p);
     }
 
     public VirtueSnapshot snapshot(Player p) {
         return VirtueRules.snapshot(settings.get().titles(), score(p));
+    }
+
+    /** Snapshot plus today's gain, for displays. */
+    public VirtueStatus status(Player p) {
+        Settings s = settings.get();
+        return new VirtueStatus(
+                snapshot(p), store.dailyGain(p).on(today(s)), s.balance().dailyGainCap());
     }
 
     /**
@@ -58,13 +68,38 @@ public final class VirtueService {
         Settings s = settings.get();
         int points = s.points(deed);
         if (points == 0) return;
-        long today = clock.instant().atZone(s.zone()).toLocalDate().toEpochDay();
+        long today = today(s);
         int gainedToday = store.dailyGain(p).on(today);
         DeedOutcome outcome = VirtueRules.apply(s.titles(), s.balance(), store.score(p), gainedToday, points);
         store.setScore(p, outcome.after());
         if (outcome.points() > 0) store.setDailyGain(p, new DailyGain(today, gainedToday + outcome.points()));
         if (outcome.titleChanged()) refreshEffects(p);
+        refreshDisplay(p);
         view.deedApplied(p, outcome, messages.get("reasons." + deed.key(), reasonArgs));
+    }
+
+    /** Effects and display, after a score change, join or reload. */
+    public void refresh(Player p) {
+        refreshEffects(p);
+        refreshDisplay(p);
+    }
+
+    /** Shows the player's virtue in the tab list (and sidebar), or removes it if the feature is off. */
+    public void refreshDisplay(Player p) {
+        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.sidebar(p));
+        else display.clear(p);
+    }
+
+    /** Flips the player's sidebar and returns the new state. */
+    public boolean toggleSidebar(Player p) {
+        boolean on = !store.sidebar(p);
+        store.setSidebar(p, on);
+        refreshDisplay(p);
+        return on;
+    }
+
+    public void clearDisplay(Player p) {
+        display.clear(p);
     }
 
     /** Puts the player's title effects in place, or removes them if the feature is off. */
@@ -76,6 +111,10 @@ public final class VirtueService {
 
     public void clearEffects(Player p) {
         effects.clear(p);
+    }
+
+    private long today(Settings s) {
+        return clock.instant().atZone(s.zone()).toLocalDate().toEpochDay();
     }
 
     /** Starts the cooldown and returns 0 if it has expired; otherwise returns the whole seconds left. */
