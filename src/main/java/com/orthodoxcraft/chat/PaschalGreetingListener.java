@@ -14,7 +14,8 @@ import org.bukkit.event.Listener;
 /** Rewards answering the Paschal greeting during Paschal season. Async chat; score changes hop to the main thread. */
 public final class PaschalGreetingListener implements Listener {
 
-    private static final long REPLY_WINDOW_MS = 60_000;
+    /** How long after a greeting a reply counts. */
+    public static final long REPLY_WINDOW_MS = 60_000;
 
     private final OrthodoxCraft plugin;
     private final PaschalGreeting greeting = new PaschalGreeting(REPLY_WINDOW_MS);

@@ -22,7 +22,8 @@ import org.bukkit.entity.Player;
 public final class VirtueCommand implements BasicCommand {
 
     private static final String ADMIN = "orthodoxcraft.admin";
-    private static final int TOP = 10;
+    /** Players listed by {@code /virtue top}. */
+    public static final int TOP = 10;
 
     private final VirtueService virtue;
     private final ScoreLookup scores;

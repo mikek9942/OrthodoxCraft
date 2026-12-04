@@ -207,33 +207,128 @@
     }
   },
   "movable": [
-    { "period": "publican-and-pharisee", "from": -70, "to": -64, "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" } },
-    { "period": "cheesefare-week", "from": -55, "to": -49, "fast": { "mon": "dairy", "tue": "dairy", "wed": "dairy", "thu": "dairy", "fri": "dairy", "sat": "dairy", "sun": "dairy" } },
-    { "period": "great-lent", "from": -48, "to": -9, "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" } },
-    { "period": "lazarus-saturday", "from": -8, "to": -8, "fast": { "sat": "wine-oil" } },
-    { "period": "palm-sunday", "from": -7, "to": -7, "fast": { "sun": "fish" } },
-    { "period": "holy-week", "from": -6, "to": -1, "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "wine-oil", "fri": "strict", "sat": "strict" } },
-    { "period": "bright-week", "from": 0, "to": 6, "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" } },
-    { "period": "after-pentecost", "from": 49, "to": 55, "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" } }
+    {
+      "period": "publican-and-pharisee",
+      "from": -70,
+      "to": -64,
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+    },
+    {
+      "period": "cheesefare-week",
+      "from": -55,
+      "to": -49,
+      "fast": { "mon": "dairy", "tue": "dairy", "wed": "dairy", "thu": "dairy", "fri": "dairy", "sat": "dairy", "sun": "dairy" }
+    },
+    {
+      "period": "great-lent",
+      "from": -48,
+      "to": -9,
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
+    },
+    {
+      "period": "lazarus-saturday",
+      "from": -8,
+      "to": -8,
+      "fast": { "sat": "wine-oil" }
+    },
+    {
+      "period": "palm-sunday",
+      "from": -7,
+      "to": -7,
+      "fast": { "sun": "fish" }
+    },
+    {
+      "period": "holy-week",
+      "from": -6,
+      "to": -1,
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "wine-oil", "fri": "strict", "sat": "strict" }
+    },
+    {
+      "period": "bright-week",
+      "from": 0,
+      "to": 6,
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+    },
+    {
+      "period": "after-pentecost",
+      "from": 49,
+      "to": 55,
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+    }
   ],
   "movableExceptions": [
     { "date": "03-25", "period": "great-lent", "fast": "fish" }
   ],
   "fixed": [
-    { "period": "elevation", "from": "09-14", "to": "09-14", "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" } },
-    { "period": "nativity-fast", "from": "11-15", "to": "12-12", "fast": { "mon": "fish", "tue": "fish", "wed": "strict", "thu": "fish", "fri": "strict", "sat": "fish", "sun": "fish" } },
-    { "period": "nativity-fast", "from": "12-13", "to": "12-24", "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" } },
-    { "period": "after-nativity", "from": "12-25", "to": "01-04", "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" } },
-    { "period": "theophany-eve", "from": "01-05", "to": "01-05", "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" } },
-    { "period": "theophany", "from": "01-06", "to": "01-06", "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" } },
-    { "period": "dormition-fast", "from": "08-01", "to": "08-14", "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" } },
-    { "period": "beheading", "from": "08-29", "to": "08-29", "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" } }
+    {
+      "period": "elevation",
+      "from": "09-14",
+      "to": "09-14",
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+    },
+    {
+      "period": "nativity-fast",
+      "from": "11-15",
+      "to": "12-12",
+      "fast": { "mon": "fish", "tue": "fish", "wed": "strict", "thu": "fish", "fri": "strict", "sat": "fish", "sun": "fish" }
+    },
+    {
+      "period": "nativity-fast",
+      "from": "12-13",
+      "to": "12-24",
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
+    },
+    {
+      "period": "after-nativity",
+      "from": "12-25",
+      "to": "01-04",
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+    },
+    {
+      "period": "theophany-eve",
+      "from": "01-05",
+      "to": "01-05",
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+    },
+    {
+      "period": "theophany",
+      "from": "01-06",
+      "to": "01-06",
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+    },
+    {
+      "period": "dormition-fast",
+      "from": "08-01",
+      "to": "08-14",
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
+    },
+    {
+      "period": "beheading",
+      "from": "08-29",
+      "to": "08-29",
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+    }
   ],
   "fixedExceptions": [
     { "date": "11-21", "period": "nativity-fast", "days": "all", "fast": "fish" },
-    { "date": "11-25", "period": "nativity-fast", "days": ["wed", "fri"], "fast": "wine-oil" },
-    { "date": "12-04", "period": "nativity-fast", "days": ["wed", "fri"], "fast": "wine-oil" },
-    { "date": "12-06", "period": "nativity-fast", "days": ["wed", "fri"], "fast": "wine-oil" },
+    {
+      "date": "11-25",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
+    {
+      "date": "12-04",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
+    {
+      "date": "12-06",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
     { "date": "08-06", "period": "dormition-fast", "days": "all", "fast": "fish" }
   ],
   "weekly": [

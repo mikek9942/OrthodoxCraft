@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { pluginVersion } from '../data/changelog';
 import { usagesFor } from '../data/commands';
-import { JAVA_VERSION, LECTERN_RADIUS, PLACEHOLDERS } from '../data/constants';
+import { JAVA_VERSION, LECTERN_RADIUS, PLACEHOLDERS, RANGES, rangeText } from '../data/constants';
 import { adminPermission, config, permissionDefault, pluginMeta, type SoundConfig } from '../data/plugin';
 import { site } from '../site';
 import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, Num, SeeAlso, Section, Toc, definePage, sections } from '../kit';
@@ -56,12 +56,12 @@ const meanings: Record<string, ReactNode> = {
   'cooldowns.paschal-reply': 'Seconds between Paschal reply rewards, per player',
   'prayer.regen-seconds': (
     <>
-      Regeneration after <Cmd>/pray</Cmd>, 0–300. <Cmd>0</Cmd> turns the heal off.
+      Regeneration after <Cmd>/pray</Cmd>, {rangeText(RANGES.prayerRegenSeconds)}. <Cmd>0</Cmd> turns the heal off.
     </>
   ),
   'confession.lectern-radius': (
     <>
-      Blocks from a lectern or priest for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
+      Blocks from a lectern or priest for <Cmd>/confess</Cmd>, {rangeText(LECTERN_RADIUS)}
     </>
   ),
   'confession.recover-percent': 'Share of a negative score recovered per confession',
@@ -85,7 +85,7 @@ const meanings: Record<string, ReactNode> = {
   titles: (
     <>
       List of <Cmd>{'{ min, name, hearts, luck }'}</Cmd>. A player gets the highest title whose <Cmd>min</Cmd> their score reaches.{' '}
-      <Cmd>hearts</Cmd> (−9 to 10) and <Cmd>luck</Cmd> are its effects.
+      <Cmd>hearts</Cmd> ({rangeText(RANGES.titleHearts)}) and <Cmd>luck</Cmd> are its effects.
     </>
   ),
 };
@@ -231,7 +231,7 @@ wiki/                  this wiki (React)`}
             </li>
             <li>
               Each <Cmd>sounds</Cmd> entry takes a <Cmd>key</Cmd> (any sound ID, including a resource pack's), a <Cmd>source</Cmd> (the client volume
-              slider: <Cmd>master</Cmd>, <Cmd>block</Cmd>, <Cmd>player</Cmd>, …), <Cmd>volume</Cmd> 0–10 and <Cmd>pitch</Cmd> 0.5–2.
+              slider: <Cmd>master</Cmd>, <Cmd>block</Cmd>, <Cmd>player</Cmd>, …), <Cmd>volume</Cmd> {rangeText(RANGES.soundVolume)} and <Cmd>pitch</Cmd> {rangeText(RANGES.soundPitch)}.
             </li>
           </ul>
         </Details>

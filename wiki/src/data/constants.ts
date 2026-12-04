@@ -6,8 +6,17 @@ import generated from './generated/constants.json';
 /** build.gradle.kts: java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) } */
 export const JAVA_VERSION = 25;
 
+/** Validation bounds for config.yml values: DevotionSettings, SoundSettings, VirtueSettings. */
+export const RANGES: Readonly<Record<keyof typeof generated.ranges, { min: number; max: number }>> = generated.ranges;
+
 /** devotion/DevotionSettings.java: MIN_RADIUS, MAX_RADIUS for confession.lectern-radius */
-export const LECTERN_RADIUS = { min: 1, max: 8 } as const;
+export const LECTERN_RADIUS = RANGES.lecternRadius;
+
+/** "0–300", or "−9 to 10" when the range starts below zero. */
+export function rangeText(r: { min: number; max: number }): string {
+  const n = (x: number) => (x < 0 ? `−${-x}` : String(x));
+  return r.min < 0 ? `${n(r.min)} to ${n(r.max)}` : `${n(r.min)}–${n(r.max)}`;
+}
 
 const ROMAN = ['', 'I', 'II', 'III', 'IV', 'V'];
 

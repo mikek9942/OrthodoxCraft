@@ -8,11 +8,11 @@ import com.orthodoxcraft.core.ConfigReader;
  */
 public record DevotionSettings(int confessRadius, int regenTicks) {
 
-    static final int MIN_RADIUS = 1;
-    static final int MAX_RADIUS = 8;
+    public static final int MIN_RADIUS = 1;
+    public static final int MAX_RADIUS = 8;
     static final int DEFAULT_RADIUS = 5;
     static final int DEFAULT_REGEN_SECONDS = 10;
-    static final int MAX_REGEN_SECONDS = 300;
+    public static final int MAX_REGEN_SECONDS = 300;
 
     public static DevotionSettings load(ConfigReader r) {
         return new DevotionSettings(
