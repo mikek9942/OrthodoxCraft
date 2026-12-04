@@ -54,7 +54,7 @@ public final class TabVirtueDisplay implements VirtueDisplay {
 
     @Override
     public void hideHud(Player p) {
-        huds.values().forEach(r -> r.hide(p));
+        huds.values().forEach(r -> r.restart(p));
     }
 
     @Override
@@ -63,6 +63,6 @@ public final class TabVirtueDisplay implements VirtueDisplay {
             p.sendPlayerListFooter(Component.empty());
             p.playerListName(null);
         }
-        hideHud(p);
+        huds.values().forEach(r -> r.hide(p));
     }
 }

@@ -10,4 +10,9 @@ interface HudRenderer {
 
     /** Removes what {@link #show} put on screen, if anything, and forgets the player. */
     void hide(Player p);
+
+    /** The player asked for this HUD again: hide it, and let the next {@link #show} start it afresh. */
+    default void restart(Player p) {
+        hide(p);
+    }
 }

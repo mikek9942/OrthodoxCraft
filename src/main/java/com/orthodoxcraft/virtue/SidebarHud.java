@@ -24,13 +24,17 @@ import org.bukkit.scoreboard.Team;
 
 /**
  * A sidebar on a private scoreboard. The player is moved to it on the first show; later shows update the lines in
- * place. If another plugin then gives the player a different scoreboard, the sidebar is suspended rather than taken
- * back, until {@link #hide} (a new {@code /virtue hud} or a rejoin). Teams from the player's previous scoreboard are
- * copied on every show so name colours and nametag rules keep working.
+ * place. If the player is on another plugin's scoreboard at the first show, or is moved to one later, the sidebar is
+ * suspended rather than taking the screen, until {@link #hide} (a rejoin). {@link #restart} (a new {@code /virtue hud})
+ * takes the screen regardless. Only teams are copied from the player's previous scoreboard, so name colours and nametag
+ * rules keep working; its other objectives are not shown while the sidebar is.
  */
 final class SidebarHud implements HudRenderer {
 
-    /** The Paper-only scoreboard calls, which MockBukkit lacks; tests record them instead. */
+    /**
+     * Test seam: the Paper-only scoreboard calls, which MockBukkit lacks. Production uses {@link #PAPER}; tests pass an
+     * implementation that records the line text instead.
+     */
     interface ScoreText {
         /** Hides the red score numbers. */
         void hideNumbers(Objective o);
@@ -59,6 +63,7 @@ final class SidebarHud implements HudRenderer {
     private final ScoreText text;
     private final Map<UUID, Claim> claims = new HashMap<>();
     private final Set<UUID> suspended = new HashSet<>();
+    private final Set<UUID> forced = new HashSet<>();
 
     SidebarHud(Messages messages, ScoreText text) {
         this.messages = messages;
@@ -76,6 +81,12 @@ final class SidebarHud implements HudRenderer {
             return;
         }
         boolean fresh = c == null;
+        if (fresh
+                && !forced.remove(id)
+                && p.getScoreboard() != Bukkit.getScoreboardManager().getMainScoreboard()) {
+            suspended.add(id);
+            return;
+        }
         if (fresh) {
             Scoreboard board = Bukkit.getScoreboardManager().getNewScoreboard();
             Objective o = board.registerNewObjective(OBJECTIVE, Criteria.DUMMY, messages.get("display.sidebar-title"));
@@ -92,9 +103,17 @@ final class SidebarHud implements HudRenderer {
 
     @Override
     public void hide(Player p) {
+        forced.remove(p.getUniqueId());
         suspended.remove(p.getUniqueId());
         Claim c = claims.remove(p.getUniqueId());
         if (c != null && p.getScoreboard() == c.board()) p.setScoreboard(c.previous());
+    }
+
+    /** Hides, then takes the screen on the next show even from another plugin's scoreboard. */
+    @Override
+    public void restart(Player p) {
+        hide(p);
+        forced.add(p.getUniqueId());
     }
 
     private void writeLines(Objective o, List<Component> lines) {
@@ -123,7 +142,10 @@ final class SidebarHud implements HudRenderer {
         return out;
     }
 
-    /** Makes {@code to}'s teams match {@code from}'s: names, prefixes, colours, options and entries. */
+    /**
+     * Makes {@code to}'s teams match {@code from}'s: names, prefixes, colours, options and entries. Only what differs is
+     * set, since every setter is sent to the client.
+     */
     static void copyTeams(Scoreboard from, Scoreboard to) {
         for (Team old : Set.copyOf(to.getTeams())) {
             if (from.getTeam(old.getName()) == null) old.unregister();
@@ -131,15 +153,19 @@ final class SidebarHud implements HudRenderer {
         for (Team src : from.getTeams()) {
             Team dst = to.getTeam(src.getName());
             if (dst == null) dst = to.registerNewTeam(src.getName());
-            dst.displayName(src.displayName());
-            dst.prefix(src.prefix());
-            dst.suffix(src.suffix());
-            if (src.hasColor() && src.color() instanceof NamedTextColor color) dst.color(color);
-            dst.setAllowFriendlyFire(src.allowFriendlyFire());
-            dst.setCanSeeFriendlyInvisibles(src.canSeeFriendlyInvisibles());
+            if (!src.displayName().equals(dst.displayName())) dst.displayName(src.displayName());
+            if (!src.prefix().equals(dst.prefix())) dst.prefix(src.prefix());
+            if (!src.suffix().equals(dst.suffix())) dst.suffix(src.suffix());
+            if (src.hasColor() && src.color() instanceof NamedTextColor color) {
+                if (!dst.hasColor() || !color.equals(dst.color())) dst.color(color);
+            }
+            if (dst.allowFriendlyFire() != src.allowFriendlyFire()) dst.setAllowFriendlyFire(src.allowFriendlyFire());
+            if (dst.canSeeFriendlyInvisibles() != src.canSeeFriendlyInvisibles()) {
+                dst.setCanSeeFriendlyInvisibles(src.canSeeFriendlyInvisibles());
+            }
             for (Team.Option option : Team.Option.values()) {
                 Team.OptionStatus status = src.getOption(option);
-                if (status != null) dst.setOption(option, status);
+                if (status != null && status != dst.getOption(option)) dst.setOption(option, status);
             }
             Set<String> entries = src.getEntries();
             for (String e : Set.copyOf(dst.getEntries())) {
