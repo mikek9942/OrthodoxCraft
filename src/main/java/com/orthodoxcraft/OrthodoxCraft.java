@@ -2,6 +2,7 @@ package com.orthodoxcraft;
 
 import com.orthodoxcraft.calendar.CalendarJoinListener;
 import com.orthodoxcraft.calendar.FastCommand;
+import com.orthodoxcraft.calendar.FeastAnnouncer;
 import com.orthodoxcraft.calendar.OrthodoxCalendar;
 import com.orthodoxcraft.chat.PaschalGreetingListener;
 import com.orthodoxcraft.chat.ProfanityListener;
@@ -23,6 +24,7 @@ import com.orthodoxcraft.virtue.VirtueJoinListener;
 import com.orthodoxcraft.virtue.VirtueService;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -34,6 +36,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 public class OrthodoxCraft extends JavaPlugin {
 
     private static final long DISPLAY_REFRESH_TICKS = 20L * 60;
+    private static final long FEAST_CHECK_TICKS = 20L * 30;
 
     private volatile Settings settings;
     private volatile OrthodoxCalendar calendar;
@@ -54,7 +57,8 @@ public class OrthodoxCraft extends JavaPlugin {
                 new ChatVirtueView(messages),
                 new AttributeVirtueEffects(this),
                 new TabVirtueDisplay(messages),
-                clock);
+                clock,
+                this::isGreatFeast);
         devotion = new DevotionService(this::settings, virtue);
 
         var pm = getServer().getPluginManager();
@@ -65,6 +69,13 @@ public class OrthodoxCraft extends JavaPlugin {
         getServer()
                 .getScheduler()
                 .runTaskTimer(this, this::refreshDisplays, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
+        getServer()
+                .getScheduler()
+                .runTaskTimer(
+                        this,
+                        new FeastAnnouncer(this::calendar, this::settings, messages, getServer()),
+                        FEAST_CHECK_TICKS,
+                        FEAST_CHECK_TICKS);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this), this);
         pm.registerEvents(new ProfanityListener(this), this);
@@ -101,6 +112,11 @@ public class OrthodoxCraft extends JavaPlugin {
         messages.reload();
         loadSettings();
         getServer().getOnlinePlayers().forEach(virtue::refresh);
+    }
+
+    private boolean isGreatFeast(LocalDate date) {
+        var feast = calendar.of(date).feast();
+        return feast != null && feast.isGreat();
     }
 
     private void refreshDisplays() {

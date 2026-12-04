@@ -44,7 +44,6 @@ export const planned: { feature: string; notes: string }[] = [
   { feature: 'Church bell and chant sounds', notes: 'Part of the resource pack; used by `/pray`, `/confess` and feasts.' },
   { feature: 'Priest NPC for confession', notes: 'Uses the Citizens plugin, as an alternative to the lectern.' },
   { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
-  { feature: 'Feast-day server events', notes: 'Broadcasts, bells and small bonuses on great feasts.' },
   { feature: 'Offline player lookup', notes: "`/virtue` for players who aren't online, and a leaderboard." },
 ];
 

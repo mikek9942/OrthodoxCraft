@@ -118,6 +118,11 @@ fast-command:
   feast: "<gold>Feast: <yellow><feast>"
   pascha: "<gray>Pascha this year: <date>"
 
+# When a great feast begins at midnight (features.feast-events), and on join during one.
+feast-events:
+  begins: "<gold>☦ <yellow><feast>"
+  cap: "<gray>Feast day: gain up to <cap> virtue today."
+
 join:
   paschal-title: "<gold>Christ is Risen!"
   paschal-subtitle: "<yellow>Χριστὸς ἀνέστη! Христос воскресе!"

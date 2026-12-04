@@ -1,12 +1,25 @@
 package com.orthodoxcraft.virtue;
 
 /**
- * How fast virtue moves. Scores stay within {@code min..max}; gains are capped per day and halved from
- * {@code halveGainsFrom} up; confession recovers {@code confessPercent} of a negative score, at most
- * {@code confessMax}.
+ * How fast virtue moves. Scores stay within {@code min..max}; gains are capped per day ({@code feastDailyGainCap} on
+ * great feasts) and halved from {@code halveGainsFrom} up; confession recovers {@code confessPercent} of a negative
+ * score, at most {@code confessMax}.
  */
 public record VirtueBalance(
-        int min, int max, int dailyGainCap, int halveGainsFrom, int confessPercent, int confessMax) {
+        int min,
+        int max,
+        int dailyGainCap,
+        int feastDailyGainCap,
+        int halveGainsFrom,
+        int confessPercent,
+        int confessMax) {
 
-    public static final VirtueBalance DEFAULT = new VirtueBalance(-100, 100, 10, 60, 50, 25);
+    public static final VirtueBalance DEFAULT = new VirtueBalance(-100, 100, 10, 15, 60, 50, 25);
+
+    /** This balance for a given day: on a feast, the feast cap replaces the daily cap. */
+    public VirtueBalance forDay(boolean feast) {
+        if (!feast || feastDailyGainCap == dailyGainCap) return this;
+        return new VirtueBalance(
+                min, max, feastDailyGainCap, feastDailyGainCap, halveGainsFrom, confessPercent, confessMax);
+    }
 }

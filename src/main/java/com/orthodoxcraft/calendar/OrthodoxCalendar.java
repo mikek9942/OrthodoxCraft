@@ -88,6 +88,12 @@ public final class OrthodoxCalendar {
         public String key() {
             return name().toLowerCase().replace('_', '-');
         }
+
+        /** Pascha or one of the Twelve Great Feasts; Holy Friday and Clean Monday are fast days, not feasts. */
+        // src: goarch-major-feasts
+        public boolean isGreat() {
+            return this != HOLY_FRIDAY && this != CLEAN_MONDAY;
+        }
     }
 
     /**

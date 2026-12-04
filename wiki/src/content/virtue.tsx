@@ -110,6 +110,9 @@ export default definePage({
           <li>
             You can gain at most <strong>{virtue['daily-gain-cap']} virtue a day</strong>. Losses have no cap.
           </li>
+          <li>
+            On Pascha and the <PageLink to="calendar#feasts">great feasts</PageLink>, the cap is {virtue['feast-daily-gain-cap']}.
+          </li>
           <li>From {num(virtue['halve-gains-from'])} up, every gain is halved (rounded up).</li>
           <li>Your score only changes through what you do. It never drifts on its own.</li>
         </ul>
