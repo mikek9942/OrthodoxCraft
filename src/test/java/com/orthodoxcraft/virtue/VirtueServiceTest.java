@@ -16,10 +16,14 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.function.Supplier;
 import net.kyori.adventure.bossbar.BossBar;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.format.NamedTextColor;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Score;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -34,6 +38,8 @@ class VirtueServiceTest {
     private PlayerMock player;
     private MutableClock clock;
     private VirtueService virtue;
+    private final YamlConfiguration config = new YamlConfiguration();
+    private final java.util.Map<String, Component> lines = new java.util.HashMap<>();
 
     @org.junit.jupiter.api.io.TempDir
     java.io.File dataDir;
@@ -44,14 +50,14 @@ class VirtueServiceTest {
         plugin = MockBukkit.load(OrthodoxCraft.class);
         player = server.addPlayer();
         clock = new MutableClock();
-        Supplier<Settings> settings = () -> Settings.load(new YamlConfiguration(), plugin.getLogger());
+        Supplier<Settings> settings = () -> Settings.load(config, plugin.getLogger());
         virtue = new VirtueService(
                 settings,
                 new PdcVirtueStore(plugin),
                 messages(),
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
-                new TabVirtueDisplay(messages()),
+                display(),
                 index(),
                 clock,
                 day -> false);
@@ -99,7 +105,7 @@ class VirtueServiceTest {
                 messages(),
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
-                new TabVirtueDisplay(messages()),
+                display(),
                 index(),
                 clock,
                 day -> day.equals(java.time.LocalDate.of(2026, 12, 1)));
@@ -140,11 +146,104 @@ class VirtueServiceTest {
     @Test
     void hudTogglesBetweenOffAndTheSidebar() {
         var main = server.getScoreboardManager().getMainScoreboard();
-        assertEquals(HudMode.SIDEBAR, virtue.toggleHud(player));
+        assertEquals(new HudResult.Changed(HudMode.SIDEBAR), virtue.toggleHud(player));
         assertNotSame(main, player.getScoreboard());
         assertNotNull(player.getScoreboard().getObjective(DisplaySlot.SIDEBAR));
-        assertEquals(HudMode.OFF, virtue.toggleHud(player));
+        assertEquals(new HudResult.Changed(HudMode.OFF), virtue.toggleHud(player));
         assertSame(main, player.getScoreboard());
+    }
+
+    @Test
+    void displayOffLeavesOtherPluginsTabNamesAlone() {
+        config.set("features.virtue-display", false);
+        Component nick = Component.text("~Nick");
+        player.playerListName(nick);
+        virtue.refreshDisplay(player);
+        virtue.clearDisplay(player);
+        assertEquals(nick, player.playerListName());
+    }
+
+    @Test
+    void turningTheDisplayOffClearsItOnceThenLeavesTheTabAlone() {
+        virtue.setScore(player, 30);
+        config.set("features.virtue-display", false);
+        virtue.refreshDisplay(player);
+        assertFalse(plain(player.playerListName()).contains("["));
+        Component nick = Component.text("~Nick");
+        player.playerListName(nick);
+        virtue.refreshDisplay(player);
+        assertEquals(nick, player.playerListName());
+    }
+
+    @Test
+    void hudIsAPlayerActionThatHonoursTheToggle() {
+        config.set("features.virtue-display", false);
+        assertEquals(new HudResult.Disabled(), virtue.setHud(player, HudMode.SIDEBAR));
+        assertEquals(new HudResult.Disabled(), virtue.toggleHud(player));
+        assertEquals(HudMode.OFF, virtue.hud(player));
+        assertSame(server.getScoreboardManager().getMainScoreboard(), player.getScoreboard());
+    }
+
+    @Test
+    void sidebarUpdatesInPlace() {
+        virtue.setHud(player, HudMode.SIDEBAR);
+        var board = player.getScoreboard();
+        var objective = board.getObjective(DisplaySlot.SIDEBAR);
+        virtue.setScore(player, 30);
+        virtue.refreshDisplay(player);
+        assertSame(board, player.getScoreboard());
+        assertSame(objective, board.getObjective(DisplaySlot.SIDEBAR));
+        assertTrue(plain(lines.get("line0")).contains("Pious"), plain(lines.get("line0")));
+    }
+
+    @Test
+    void sidebarDoesNotTakeBackAnotherPluginsScoreboard() {
+        virtue.setHud(player, HudMode.SIDEBAR);
+        var other = server.getScoreboardManager().getNewScoreboard();
+        player.setScoreboard(other);
+        virtue.refreshDisplay(player);
+        assertSame(other, player.getScoreboard());
+        virtue.setHud(player, HudMode.OFF);
+        assertSame(other, player.getScoreboard());
+        virtue.setHud(player, HudMode.SIDEBAR); // asked again: comes back
+        assertNotSame(other, player.getScoreboard());
+        virtue.setHud(player, HudMode.OFF);
+        assertSame(other, player.getScoreboard());
+    }
+
+    @Test
+    void sidebarKeepsTheMainScoreboardsTeams() {
+        var red = server.getScoreboardManager().getMainScoreboard().registerNewTeam("red");
+        red.color(NamedTextColor.RED);
+        red.prefix(Component.text("[R] "));
+        red.addEntry(player.getName());
+        virtue.setHud(player, HudMode.SIDEBAR);
+        var copy = player.getScoreboard().getTeam("red");
+        assertNotNull(copy);
+        assertEquals(NamedTextColor.RED, copy.color());
+        assertEquals(Component.text("[R] "), copy.prefix());
+        assertTrue(copy.hasEntry(player.getName()));
+
+        red.removeEntry(player.getName());
+        virtue.refreshDisplay(player);
+        assertFalse(copy.hasEntry(player.getName()));
+    }
+
+    @Test
+    void barColourFollowsTheTitlesEffectsNotJustLuck() {
+        assertEquals(BossBar.Color.GREEN, BossBarHud.color(new Title(0, "Hale", 1, 0)));
+        assertEquals(BossBar.Color.RED, BossBarHud.color(new Title(0, "Frail", -1, 0)));
+        assertEquals(BossBar.Color.WHITE, BossBarHud.color(new Title(0, "Plain")));
+        for (Title t : VirtueSettings.DEFAULT_TITLES) {
+            var expected = t.luck() > 0 ? BossBar.Color.GREEN : t.luck() < 0 ? BossBar.Color.RED : BossBar.Color.WHITE;
+            assertEquals(expected, BossBarHud.color(t), t.name());
+        }
+    }
+
+    @Test
+    void usageListsEveryHudMode() {
+        String usage = HudMode.usage();
+        for (HudMode m : HudMode.values()) assertTrue(usage.contains(m.key()), usage);
     }
 
     @Test
@@ -164,7 +263,7 @@ class VirtueServiceTest {
         assertEquals(1, player.getBossBars().size());
         assertEquals(BossBar.Color.RED, bar.color());
 
-        assertEquals(HudMode.OFF, virtue.toggleHud(player));
+        assertEquals(new HudResult.Changed(HudMode.OFF), virtue.toggleHud(player));
         assertTrue(player.getBossBars().isEmpty());
     }
 
@@ -208,6 +307,19 @@ class VirtueServiceTest {
 
     private double maxHealth() {
         return player.getAttribute(Attribute.MAX_HEALTH).getValue();
+    }
+
+    /** MockBukkit lacks number formats and score names; line text is recorded here, the rest checked in game. */
+    private TabVirtueDisplay display() {
+        return new TabVirtueDisplay(messages(), new SidebarHud.ScoreText() {
+            @Override
+            public void hideNumbers(Objective o) {}
+
+            @Override
+            public void name(Score score, Component text) {
+                lines.put(score.getEntry(), text);
+            }
+        });
     }
 
     private Messages messages() {
