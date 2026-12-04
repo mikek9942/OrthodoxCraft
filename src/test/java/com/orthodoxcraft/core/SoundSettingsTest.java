@@ -13,6 +13,14 @@ import org.junit.jupiter.api.Test;
 
 class SoundSettingsTest {
 
+    /** These name config.yml entries; servers' settings would stop applying if one changed. */
+    @Test
+    void cueKeysNeverChange() {
+        assertEquals(
+                List.of("pray", "confess", "feast-begins"),
+                java.util.Arrays.stream(Cue.values()).map(Cue::key).toList());
+    }
+
     @Test
     void defaultsAreTodaysBells() {
         var s = SoundSettings.load(new ConfigReader(new YamlConfiguration(), Logger.getLogger("test")));

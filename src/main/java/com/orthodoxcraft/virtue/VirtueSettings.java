@@ -8,8 +8,6 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Logger;
-import org.bukkit.configuration.ConfigurationSection;
 
 /** The virtue part of config.yml: {@code virtue}, {@code points}, {@code confession.recover-*}, {@code sins}, titles. */
 public record VirtueSettings(
@@ -31,10 +29,6 @@ public record VirtueSettings(
 
     public int points(Deed d) {
         return points.get(d);
-    }
-
-    public static VirtueSettings load(ConfigurationSection c, Logger log) {
-        return load(new ConfigReader(c, log));
     }
 
     public static VirtueSettings load(ConfigReader r) {

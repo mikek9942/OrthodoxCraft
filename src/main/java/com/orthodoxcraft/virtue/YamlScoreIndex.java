@@ -24,7 +24,8 @@ import org.bukkit.configuration.file.YamlConfiguration;
 /**
  * {@link ScoreIndex} in a YAML file. Changes are held in memory until written; a write goes to a temporary file that
  * then replaces scores.yml, so a crash mid-write never leaves it half written. If scores.yml can't be read, it's
- * copied aside and never overwritten.
+ * copied aside and never overwritten. A name passing to another UUID deletes the old holder's entry by design: names
+ * are unique, and that player shows up again under their new name when they next join.
  */
 public final class YamlScoreIndex implements ScoreIndex {
 

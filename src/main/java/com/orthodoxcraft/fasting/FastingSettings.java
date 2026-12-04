@@ -5,9 +5,7 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
-import java.util.logging.Logger;
 import org.bukkit.Material;
-import org.bukkit.configuration.ConfigurationSection;
 
 /** {@code fasting-foods} in config.yml: which items count as meat, dairy and fish. */
 public record FastingSettings(Set<Material> meat, Set<Material> dairy, Set<Material> fish) {
@@ -39,10 +37,6 @@ public record FastingSettings(Set<Material> meat, Set<Material> dairy, Set<Mater
         if (dairy.contains(m)) return FoodKind.DAIRY;
         if (fish.contains(m)) return FoodKind.FISH;
         return FoodKind.OTHER;
-    }
-
-    public static FastingSettings load(ConfigurationSection c, Logger log) {
-        return load(new ConfigReader(c, log));
     }
 
     public static FastingSettings load(ConfigReader r) {

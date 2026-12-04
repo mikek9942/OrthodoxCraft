@@ -3,10 +3,8 @@ package com.orthodoxcraft.chat;
 import com.orthodoxcraft.core.ConfigReader;
 import java.util.List;
 import java.util.Optional;
-import java.util.logging.Logger;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-import org.bukkit.configuration.ConfigurationSection;
 
 /**
  * {@code profanity} in config.yml. {@code pattern} is compiled once from {@code profanity}; equality compares the
@@ -18,10 +16,6 @@ public record ChatSettings(List<String> profanity, Optional<Pattern> pattern) {
 
     public ChatSettings(List<String> profanity) {
         this(List.copyOf(profanity), compile(profanity));
-    }
-
-    public static ChatSettings load(ConfigurationSection c, Logger log) {
-        return load(new ConfigReader(c, log));
     }
 
     public static ChatSettings load(ConfigReader r) {
