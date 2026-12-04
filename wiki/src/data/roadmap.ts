@@ -31,6 +31,7 @@ export const shipped: ShippedFeature[] = [
   { feature: 'Title buffs and debuffs: hearts and luck', since: '0.4.0', link: 'virtue#titles', label: 'Titles' },
   { feature: 'Confession recovers part of a negative score, daily', since: '0.4.0', link: 'virtue#confession', label: 'Confession' },
   { feature: 'Self-defence: no penalty for killing your attacker', since: '0.4.0', link: 'virtue#sins', label: 'Sins' },
+  { feature: 'Title and score in the tab list, `/virtue hud` sidebar', since: '0.5.0', link: 'virtue#display', label: 'Display' },
 ];
 
 export const nextFocus = 'Resource pack, priest NPC';
@@ -42,7 +43,7 @@ export const planned: { feature: string; notes: string }[] = [
   },
   { feature: 'Church bell and chant sounds', notes: 'Part of the resource pack; used by `/pray`, `/confess` and feasts.' },
   { feature: 'Priest NPC for confession', notes: 'Uses the Citizens plugin, as an alternative to the lectern.' },
-  { feature: 'Score display', notes: 'Sidebar or tab-list title, and PlaceholderAPI placeholders for other plugins.' },
+  { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
   { feature: 'Feast-day server events', notes: 'Broadcasts, bells and small bonuses on great feasts.' },
   { feature: 'Offline player lookup', notes: "`/virtue` for players who aren't online, and a leaderboard." },
 ];

@@ -17,7 +17,7 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 |---|---|
 | `core` | `Settings` (parsed config), `Messages` (messages.yml), `Feature` toggles, `/oc` |
 | `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, join announcements |
-| `virtue` | `VirtueRules` + `VirtueBalance` (pure: range, daily cap, confession), `Deed`, `Cooldown`, `VirtueService`, `VirtueStore` (PDC now), title effects, `/virtue`, kill sins |
+| `virtue` | `VirtueRules` + `VirtueBalance` (pure: range, daily cap, confession), `Deed`, `Cooldown`, `VirtueService`, `VirtueStore` (PDC now), title effects, `VirtueDisplay` (tab list, sidebar), `/virtue`, kill sins |
 | `devotion` | `DevotionService` (pray/confess actions), `/pray`, `/confess`, alms |
 | `fasting` | `FastRules` (pure), breaking-the-fast penalty |
 | `chat` | profanity, Paschal greeting |

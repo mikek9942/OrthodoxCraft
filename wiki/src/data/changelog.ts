@@ -10,6 +10,15 @@ export interface ChangelogEntry {
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: '0.5.0',
+    date: '2026-12-03',
+    items: [
+      "The tab list shows your title and score, and every player's title after their name.",
+      "`/virtue hud` toggles a sidebar with your title, score, today's gain and the next title. The choice is saved.",
+      'Switch both off with `features.virtue-display`.',
+    ],
+  },
+  {
     version: '0.4.0',
     date: '2026-12-02',
     items: [

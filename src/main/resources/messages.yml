@@ -20,9 +20,21 @@ virtue:
   show: "<gold>☦ <player></gold> <gray>—</gray> <yellow><title></yellow> <gray>(<score> virtue)"
   show-effects: "<gray>Effects: <effects>"
   show-next: "<gray><points> to <yellow><title>"
-  usage: "Usage: /virtue <player> | /virtue set <player> <score>"
+  hud-on: "<gray>Virtue sidebar on. <dark_gray>/virtue hud to hide"
+  hud-off: "<gray>Virtue sidebar off."
+  usage: "Usage: /virtue <player> | /virtue hud | /virtue set <player> <score>"
   usage-set: "<red>Usage: /virtue set <player> <score>"
   not-a-number: "<red>Not a number: <value>"
+
+# Tab list and the /virtue hud sidebar.
+display:
+  footer: "<gold>☦</gold> <yellow><title></yellow> <gray>· <score> virtue"
+  list-name: "<player> <dark_gray>[<gray><title></gray>]"
+  sidebar-title: "<gold>☦ Virtue"
+  sidebar-name: "<yellow><title>"
+  sidebar-score: "<gray>Score <white><score>"
+  sidebar-today: "<gray>Today <white>+<gained></white>/<cap>"
+  sidebar-next: "<gray>Next <white><title></white> at <min>"
 
 # Title effects, listed by /virtue.
 effect:

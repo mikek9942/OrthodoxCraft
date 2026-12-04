@@ -13,6 +13,11 @@ public interface VirtueStore {
 
     void setDailyGain(Player p, DailyGain gain);
 
+    /** Whether the player turned the virtue sidebar on. */
+    boolean sidebar(Player p);
+
+    void setSidebar(Player p, boolean on);
+
     /** Epoch millis when the cooldown ends; 0 if never started. */
     long readyAt(Player p, Cooldown c);
 
