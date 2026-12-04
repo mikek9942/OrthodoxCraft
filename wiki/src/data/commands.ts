@@ -34,6 +34,8 @@ export const commands: Command[] = [
       ['/virtue <player>', "another player's score, online or not"],
       ['/virtue top', 'the 10 highest scores'],
       ['/virtue hud', 'show or hide the virtue sidebar'],
+      ['/virtue hud bar', 'show a virtue bar at the top instead'],
+      ['/virtue hud off', 'hide the sidebar or bar'],
     ],
   },
   {

@@ -64,7 +64,7 @@ public class OrthodoxCraft extends JavaPlugin {
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
         getServer().getOnlinePlayers().forEach(virtue::refresh);
-        // Keeps "today" on the sidebar right across midnight, and saves the score index.
+        // Keeps "today" on the HUD right across midnight, and saves the score index.
         getServer().getScheduler().runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this), this);

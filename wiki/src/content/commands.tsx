@@ -83,7 +83,7 @@ export default definePage({
           <ul>
             <li>For offline players, shows their score when they last played.</li>
             <li>
-              <Cmd>hud</Cmd> is remembered across restarts.
+              The <Cmd>hud</Cmd> choice is remembered across restarts.
             </li>
             <li>
               <Cmd>set</Cmd> needs <Cmd>{adminPermission}</Cmd> (ops by default).

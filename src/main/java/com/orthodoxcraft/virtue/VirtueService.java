@@ -82,8 +82,12 @@ public final class VirtueService {
     /** Snapshot plus today's gain, for displays. */
     public VirtueStatus status(Player p) {
         Settings s = settings.get();
+        int score = score(p);
         return new VirtueStatus(
-                snapshot(p), store.dailyGain(p).on(today(s)), s.balance().dailyGainCap());
+                VirtueRules.snapshot(s.titles(), score),
+                store.dailyGain(p).on(today(s)),
+                s.balance().dailyGainCap(),
+                VirtueRules.progress(s.titles(), s.balance(), score));
     }
 
     /**
@@ -116,18 +120,26 @@ public final class VirtueService {
         index.put(new IndexEntry(p.getUniqueId(), p.getName(), score(p)));
     }
 
-    /** Shows the player's virtue in the tab list (and sidebar), or removes it if the feature is off. */
+    /** Shows the player's virtue in the tab list (and HUD), or removes it if the feature is off. */
     public void refreshDisplay(Player p) {
-        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.sidebar(p));
+        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.hud(p));
         else display.clear(p);
     }
 
-    /** Flips the player's sidebar and returns the new state. */
-    public boolean toggleSidebar(Player p) {
-        boolean on = !store.sidebar(p);
-        store.setSidebar(p, on);
+    public HudMode hud(Player p) {
+        return store.hud(p);
+    }
+
+    public void setHud(Player p, HudMode mode) {
+        store.setHud(p, mode);
         refreshDisplay(p);
-        return on;
+    }
+
+    /** Off becomes the sidebar; anything else turns off. Returns the new mode. */
+    public HudMode toggleHud(Player p) {
+        HudMode mode = store.hud(p) == HudMode.OFF ? HudMode.SIDEBAR : HudMode.OFF;
+        setHud(p, mode);
+        return mode;
     }
 
     public void clearDisplay(Player p) {
