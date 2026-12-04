@@ -1,7 +1,9 @@
 #!/bin/sh
 # Enforces Conventional Commits: type(scope)!: subject
-# and a "Source: <id>" line (from docs/REFERENCES.md) when calendar code changes.
-first=$(head -n 1 "$1")
+# and a "Source: <id>" line (from docs/REFERENCES.md) when liturgical content changes.
+# CI runs this per PR commit with OC_COMMIT=<sha>; locally it checks the staged changes.
+msg=$(tr -d '\r' < "$1")
+first=$(printf '%s\n' "$msg" | head -n 1)
 case "$first" in Merge*|Revert*|fixup!*|squash!*) exit 0 ;; esac
 if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|chore|refactor|test|build|ci|perf|style)(\([a-z0-9-]+\))?!?: .+'; then
     echo "commit-msg: use Conventional Commits, e.g. 'feat(fasting): add fish rules'" >&2
@@ -9,10 +11,26 @@ if ! printf '%s' "$first" | grep -Eq '^(feat|fix|docs|chore|refactor|test|build|
     exit 1
 fi
 
-if git diff --cached --name-only | grep -q '^src/main/java/com/orthodoxcraft/calendar/'; then
-    ids=$(grep -E '^Source: ' "$1" | sed 's/^Source: //' | tr ',' ' ')
+if [ -n "$OC_COMMIT" ]; then
+    changed=$(git diff-tree --root --no-commit-id -r --name-only "$OC_COMMIT")
+    messages_diff=$(git show -W --format= "$OC_COMMIT" -- src/main/resources/messages.yml)
+else
+    changed=$(git diff --cached --name-only)
+    messages_diff=$(git diff --cached -W -- src/main/resources/messages.yml)
+fi
+
+# Liturgical content: calendar and fasting code, the Paschal greeting, the wiki's fasting and Pascha data,
+# and the prayer, fast, period, feast and join sections of messages.yml (-W shows the whole section).
+liturgical=$(printf '%s\n' "$changed" | grep -E '^(src/main/java/com/orthodoxcraft/(calendar/|fasting/|chat/PaschalGreeting\.java)|wiki/src/data/(fasting|pascha)\.ts|wiki/src/data/generated/calendar\.json)')
+if printf '%s\n' "$messages_diff" | grep -Eq '^[ +-](pray|fast|period|feast|join):'; then
+    liturgical="$liturgical src/main/resources/messages.yml"
+fi
+
+if [ -n "$(printf '%s' "$liturgical" | tr -d ' \n')" ]; then
+    ids=$(printf '%s\n' "$msg" | grep -E '^Source: ' | sed 's/^Source: //' | tr ',' ' ')
     if [ -z "$ids" ]; then
-        echo "commit-msg: calendar code changed; add a line 'Source: <id>' citing docs/REFERENCES.md" >&2
+        echo "commit-msg: liturgical content changed; add a line 'Source: <id>' citing docs/REFERENCES.md" >&2
+        printf '  %s\n' $liturgical >&2
         exit 1
     fi
     root=$(git rev-parse --show-toplevel)

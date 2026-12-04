@@ -49,7 +49,7 @@ cooldowns:                # in seconds
 prayer:
   regen-seconds: 10       # Regeneration I after /pray, 0-300. 0 = no heal.
 
-# Confession requires standing near a lectern (an analogion).
+# /confess works within lectern-radius blocks of a lectern (an analogion) or a priest.
 confession:
   lectern-radius: 5       # blocks from a lectern or priest, 1-8
   recover-percent: 50     # share of a negative score recovered per confession

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { changelog } from '../src/data/changelog';
+import { changelog, isReleased, pluginVersion, releases } from '../src/data/changelog';
 import { pages, renderBody } from '../src/entry-server';
 import { site } from '../src/site';
 
@@ -45,12 +45,20 @@ describe.each(pages.map((p) => p.slug))('%s.html', (slug) => {
 });
 
 describe('changelog', () => {
-  it('is newest first and the version shows on every page', () => {
-    const versions = changelog.map((e) => e.version.split('.').map(Number));
+  it('has at most one unreleased entry, at the top, without a date', () => {
+    const unreleased = changelog.filter((e) => !isReleased(e));
+    expect(unreleased.length).toBeLessThanOrEqual(1);
+    if (unreleased.length) expect(changelog[0]).toBe(unreleased[0]);
+    for (const e of unreleased) expect(e.date).toBeUndefined();
+    for (const e of releases) expect(e.version).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+
+  it('is newest first and the newest release shows on every page', () => {
+    const versions = releases.map((e) => e.version.split('.').map(Number));
     for (let i = 1; i < versions.length; i++) {
       const [a, b] = [versions[i - 1], versions[i]];
       expect(a[0] * 1e6 + a[1] * 1e3 + a[2]).toBeGreaterThan(b[0] * 1e6 + b[1] * 1e3 + b[2]);
     }
-    for (const html of rendered.values()) expect(html.replace(/<!-- -->/g, '')).toContain(`Plugin v${changelog[0].version}`);
+    for (const html of rendered.values()) expect(html.replace(/<!-- -->/g, '')).toContain(`Plugin v${pluginVersion}`);
   });
 });

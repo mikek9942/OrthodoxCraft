@@ -1,7 +1,7 @@
 name: Wiki
 
 # Builds the React wiki in wiki/ (prerendered static HTML) and publishes it to GitHub Pages.
-# Pull requests only build and test. The weekly run keeps the computed Pascha dates current.
+# Pull requests (all of them) only build and test. The weekly run keeps the computed Pascha dates current.
 # One-time setup: Settings > Pages > Source: GitHub Actions.
 on:
   push:
@@ -10,11 +10,7 @@ on:
       - "wiki/**"
       - "src/main/resources/**"
       - ".github/workflows/wiki.yml"
-  pull_request:
-    paths:
-      - "wiki/**"
-      - "src/main/resources/**"
-      - ".github/workflows/wiki.yml"
+  pull_request: # every PR, so "Wiki" can be a required check
   schedule:
     - cron: "17 4 * * 1"
   workflow_dispatch:

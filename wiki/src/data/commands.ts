@@ -1,5 +1,6 @@
 // The plugin's commands. plugin.yml declares none (they're registered in code), so they're listed here once.
 // The main page, commands page and permissions table all render from this list.
+import { PRIEST_REMOVE_RADIUS, VIRTUE_TOP } from './constants';
 import { adminPermission, config } from './plugin';
 
 export interface Command {
@@ -26,13 +27,13 @@ export const commands: Command[] = [
   {
     name: '/virtue',
     anchor: 'virtue',
-    summary: "Show your or another player's score and title; the top 10",
+    summary: `Show your or another player's score and title; the top ${VIRTUE_TOP}`,
     who: 'Everyone',
     main: true,
     usages: [
       ['/virtue', 'your own score'],
       ['/virtue <player>', "another player's score, online or not"],
-      ['/virtue top', 'the 10 highest scores'],
+      ['/virtue top', `the ${VIRTUE_TOP} highest scores`],
       ['/virtue hud', 'show or hide the virtue sidebar'],
       ['/virtue hud bar', 'show a virtue bar at the top instead'],
       ['/virtue hud off', 'hide the sidebar or bar'],
@@ -55,7 +56,7 @@ export const commands: Command[] = [
       ['/oc reload', 'apply config.yml and messages.yml changes'],
       ['/oc version', 'show the plugin version'],
       ['/oc priest', 'place a priest where you stand'],
-      ['/oc priest remove', 'remove the nearest priest within 5 blocks'],
+      ['/oc priest remove', `remove the nearest priest within ${PRIEST_REMOVE_RADIUS} blocks`],
     ],
   },
 ];

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { pluginVersion } from '../data/changelog';
 import { usagesFor } from '../data/commands';
-import { JAVA_VERSION, LECTERN_RADIUS } from '../data/constants';
-import { adminPermission, config, pluginMeta } from '../data/plugin';
+import { JAVA_VERSION, LECTERN_RADIUS, PLACEHOLDERS } from '../data/constants';
+import { adminPermission, config, permissionDefault, pluginMeta } from '../data/plugin';
 import { site } from '../site';
 import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, Num, SeeAlso, Section, Toc, definePage, sections } from '../kit';
 
@@ -19,7 +19,7 @@ const s = sections({
   data: 'Data storage',
 });
 
-/** What each config.yml key does. Every key in config.yml needs an entry, or the build fails. */
+/** What each config.yml key does. Every key in config.yml needs an entry, and every entry a key, or the build fails. */
 const meanings: Record<string, ReactNode> = {
   'config-version': "Layout version of the file. Don't edit; see Upgrading.",
   features: (
@@ -96,8 +96,10 @@ function defaultCell(key: string, value: unknown): ReactNode {
 /** One row per config.yml setting, in file order. `features` collapses to a single `features.*` row. */
 function configRows(): ReactNode[][] {
   const rows: ReactNode[][] = [];
+  const used = new Set<string>();
   const add = (key: string, label: string, value: unknown) => {
     if (!(key in meanings)) throw new Error(`admin.tsx: config.yml key ${key} has no description`);
+    used.add(key);
     rows.push([<Cmd>{label}</Cmd>, defaultCell(key, value), meanings[key]]);
   };
   for (const [key, value] of Object.entries(config)) {
@@ -110,10 +112,24 @@ function configRows(): ReactNode[][] {
       add(key, key, value);
     }
   }
+  for (const key of Object.keys(meanings)) if (!used.has(key)) throw new Error(`admin.tsx: description for ${key}, which config.yml no longer has`);
   return rows;
 }
 
-const permissionDefault = (d: string) => (d === 'op' ? 'Operators' : d === 'true' ? 'Everyone' : d);
+/** What each PlaceholderValues.NAMES entry shows. Must match the Java list both ways, or the build fails. */
+const placeholderMeanings: Record<string, string> = {
+  score: 'Virtue score',
+  title: 'Title',
+  next: 'Next title; empty at the top',
+  next_points: 'Points to the next title',
+  today: 'Virtue gained today (online only)',
+  cap: "Today's gain cap (online only)",
+  fast: "Today's fasting rule",
+};
+for (const name of PLACEHOLDERS) if (!(name in placeholderMeanings)) throw new Error(`admin.tsx: placeholder ${name} has no description`);
+for (const name of Object.keys(placeholderMeanings)) if (!PLACEHOLDERS.includes(name)) throw new Error(`admin.tsx: placeholder ${name} no longer exists`);
+
+const softDepends = pluginMeta.softdepend ?? [];
 
 export default definePage({
   slug: 'admin',
@@ -128,11 +144,12 @@ export default definePage({
           ['Server', `Paper ${site.paperVersion}`],
           ['Java', `${JAVA_VERSION} or newer`],
           ['Plugin file', <Cmd>{jar}</Cmd>],
-          ['Dependencies', 'None'],
+          ['Dependencies', pluginMeta.depend?.length ? <CodeList items={pluginMeta.depend} /> : 'None'],
+          ...(softDepends.length ? [['Optional', <CodeList items={softDepends} />] as [string, ReactNode]] : []),
           [
             'Permission',
             <>
-              <Cmd>{adminPermission}</Cmd> (ops)
+              <Cmd>{adminPermission}</Cmd> ({permissionDefault(adminPermission)})
             </>,
           ],
         ]}
@@ -177,6 +194,7 @@ gradlew runServer   # starts a local Paper ${site.paperVersion} test server with
   devotion/            /pray, /confess, alms
   fasting/             breaking-the-fast penalty
   chat/                profanity, Paschal greeting
+  integrations/        optional hooks: PlaceholderAPI
 src/main/resources/    plugin.yml, config.yml, messages.yml
 src/test/              JUnit + MockBukkit tests
 wiki/                  this wiki (React)`}
@@ -232,9 +250,9 @@ wiki/                  this wiki (React)`}
       <Section {...s.permissions}>
         <DataTable
           columns={['Permission', 'Default', 'Allows']}
-          rows={Object.entries(pluginMeta.permissions).map(([node, p]) => [
+          rows={Object.keys(pluginMeta.permissions).map((node) => [
             <Cmd>{node}</Cmd>,
-            permissionDefault(String(p.default)),
+            permissionDefault(node),
             <CodeStack items={usagesFor(node)} />,
           ])}
         />
@@ -246,15 +264,7 @@ wiki/                  this wiki (React)`}
         </p>
         <DataTable
           columns={['Placeholder', 'Value']}
-          rows={[
-            ['score', 'Virtue score'],
-            ['title', 'Title'],
-            ['next', 'Next title; empty at the top'],
-            ['next_points', 'Points to the next title'],
-            ['today', 'Virtue gained today (online only)'],
-            ['cap', "Today's gain cap (online only)"],
-            ['fast', "Today's fasting rule"],
-          ].map(([name, value]) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, value])}
+          rows={PLACEHOLDERS.map((name) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, placeholderMeanings[name]])}
         />
         <p>Offline players show their last known score, title and next title.</p>
       </Section>
