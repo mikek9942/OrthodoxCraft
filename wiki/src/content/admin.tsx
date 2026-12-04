@@ -270,13 +270,14 @@ wiki/                  this wiki (React)`}
           </li>
           <li>
             <Cmd>plugins/OrthodoxCraft/scores.yml</Cmd> keeps each player's last name and score, for <Cmd>/virtue top</Cmd> and offline lookups.
-            Saved every minute and on shutdown. It's a copy; the player data is the original.
+            Saved every minute and on shutdown. It's a copy; the player data is the original. If it can't be read, it's copied to{' '}
+            <Cmd>scores.yml.broken-&lt;time&gt;</Cmd> and not written again until it's fixed and the server restarts.
           </li>
           <li>
             <strong>Priests</strong> are vanilla mannequins saved with the world. Remove one with <Cmd>/oc priest remove</Cmd>.
           </li>
           <li>
-            <strong>Title effects</strong> and the tab-list title are not saved; they're applied on join and removed when the plugin
+            <strong>Title effects</strong> and the tab-list title are not saved; they're applied on join and respawn, and removed when the plugin
             stops. The <Cmd>/virtue hud</Cmd> choice is saved with the player.
           </li>
         </ul>
