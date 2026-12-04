@@ -5,7 +5,8 @@ plugins {
 }
 
 group = "com.orthodoxcraft"
-// Version comes from the latest git tag (v1.2.3 -> 1.2.3); untagged commits get a -dev suffix.
+// Version comes from the latest git tag (v1.2.3 -> 1.2.3). Commits after it (or uncommitted changes) are the next
+// patch with a -dev suffix (1.2.4-dev), so a dev build always sorts above the release it follows.
 version = providers.exec {
     commandLine("git", "describe", "--tags", "--match", "v*", "--dirty")
     isIgnoreExitValue = true
@@ -14,7 +15,10 @@ version = providers.exec {
     when {
         d.isEmpty() -> "0.0.0-dev"
         Regex("""^\d+\.\d+\.\d+$""").matches(d) -> d
-        else -> d.substringBefore('-') + "-dev"
+        else -> {
+            val (major, minor, patch) = d.substringBefore('-').split('.').map(String::toInt)
+            "$major.$minor.${patch + 1}-dev"
+        }
     }
 }.get()
 
@@ -44,7 +48,7 @@ spotless {
         endWithNewline()
     }
     format("misc") {
-        target("*.md", "*.kts", ".gitignore", ".gitattributes", "src/**/*.yml", ".github/**/*.yml", "docs/**/*.css")
+        target("*.md", "*.kts", ".gitignore", ".gitattributes", "src/**/*.yml", ".github/**/*.yml", "docs/**/*.md")
         trimTrailingWhitespace()
         endWithNewline()
     }
@@ -57,7 +61,23 @@ tasks {
         options.compilerArgs.addAll(listOf("-Xlint:all,-processing,-classfile", "-Werror"))
     }
     compileTestJava { options.encoding = "UTF-8" }
-    test { useJUnitPlatform() }
+    test {
+        useJUnitPlatform()
+        testLogging.exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+        // ReferencesTest and GeneratedWikiDataTest read these files, not just classes.
+        inputs.file("docs/REFERENCES.md").withPropertyName("references").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.dir("src/main/java").withPropertyName("javaSources").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.dir("src/main/resources").withPropertyName("resources").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.dir("wiki/src/data").withPropertyName("wikiData").withPathSensitivity(PathSensitivity.RELATIVE)
+        // ./gradlew test --tests '*GeneratedWikiDataTest' -Pregenerate rewrites wiki/src/data/generated/*.json
+        val regenerate = providers.gradleProperty("regenerate").isPresent
+        inputs.property("regenerate", regenerate)
+        if (regenerate) systemProperty("oc.regenerate", "true")
+        // ReferencesTest's warning about unverified sources, shown on every test run.
+        addTestOutputListener { _, event ->
+            if (event.message.startsWith("WARNING: cited sources")) logger.warn(event.message.trimEnd())
+        }
+    }
     processResources {
         val props = mapOf("version" to project.version)
         inputs.properties(props)
