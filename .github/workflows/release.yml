@@ -1,26 +1,66 @@
 name: Release
 
+# A vX.Y.Z tag builds the jar and publishes a GitHub Release.
+# The tag must match the newest released entry in wiki/src/data/changelog.ts; the notes come from that entry.
+# Only the highest version tag becomes "Latest", so re-tagging an old release never demotes a newer one.
 on:
   push:
     tags: ["v*"]
 
 permissions:
-  contents: write
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
 
 jobs:
-  release:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      latest: ${{ steps.latest.outputs.latest }}
     steps:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: wiki/package-lock.json
+      - run: npm ci
+        working-directory: wiki
+      - name: Release notes from the changelog
+        run: node wiki/scripts/release-notes.mjs "${GITHUB_REF_NAME#v}" > "$RUNNER_TEMP/notes.md"
+      - name: Is this the highest version tag?
+        id: latest
+        run: |
+          highest=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
+          if [ "$highest" = "$GITHUB_REF_NAME" ]; then echo "latest=true" >> "$GITHUB_OUTPUT"; else echo "latest=false" >> "$GITHUB_OUTPUT"; fi
+          echo "Highest tag: $highest"
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: 25
-      - uses: gradle/actions/setup-gradle@v6
+      - uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
       - run: ./gradlew build
-      - uses: softprops/action-gh-release@v3
+      - run: cp "$RUNNER_TEMP/notes.md" build/libs/
+      - uses: actions/upload-artifact@v7
         with:
-          files: build/libs/*.jar
-          generate_release_notes: true
+          name: release
+          path: build/libs/
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: release
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          files: "*.jar"
+          body_path: notes.md
+          make_latest: ${{ needs.build.outputs.latest }}
