@@ -14,10 +14,11 @@ import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** {@code /virtue [player]}, {@code /virtue hud} and {@code /virtue set <player> <score>}. */
+/** {@code /virtue [player]}, {@code /virtue top}, {@code /virtue hud [sidebar|bar|off]} and {@code /virtue set <player> <score>}. */
 public final class VirtueCommand implements BasicCommand {
 
     private static final String ADMIN = "orthodoxcraft.admin";
+    private static final int TOP = 10;
 
     private final OrthodoxCraft plugin;
 
@@ -30,14 +31,13 @@ public final class VirtueCommand implements BasicCommand {
         CommandSender sender = source.getSender();
         var msg = plugin.messages();
 
-        if (args.length == 1 && args[0].equalsIgnoreCase("hud")) {
-            if (!(sender instanceof Player p)) {
-                msg.send(sender, "general.players-only");
-            } else if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
-                msg.send(sender, "general.feature-disabled");
-            } else {
-                msg.send(p, plugin.virtue().toggleSidebar(p) ? "virtue.hud-on" : "virtue.hud-off");
-            }
+        if (args.length == 1 && args[0].equalsIgnoreCase("top")) {
+            top(sender);
+            return;
+        }
+
+        if (args.length >= 1 && args[0].equalsIgnoreCase("hud")) {
+            hud(sender, args);
             return;
         }
 
@@ -69,7 +69,7 @@ public final class VirtueCommand implements BasicCommand {
         if (args.length >= 1) {
             target = plugin.getServer().getPlayerExact(args[0]);
             if (target == null) {
-                msg.send(sender, "general.player-not-online");
+                showOffline(sender, args[0]);
                 return;
             }
         } else if (sender instanceof Player p) {
@@ -79,6 +79,34 @@ public final class VirtueCommand implements BasicCommand {
             return;
         }
         show(sender, target);
+    }
+
+    private void hud(CommandSender sender, String[] args) {
+        var msg = plugin.messages();
+        if (args.length > 2) {
+            msg.send(sender, "virtue.usage-hud");
+            return;
+        }
+        if (!(sender instanceof Player p)) {
+            msg.send(sender, "general.players-only");
+            return;
+        }
+        if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
+            msg.send(p, "general.feature-disabled");
+            return;
+        }
+        HudMode mode;
+        if (args.length == 1) {
+            mode = plugin.virtue().toggleHud(p);
+        } else {
+            mode = HudMode.parse(args[1]);
+            if (mode == null) {
+                msg.send(p, "virtue.usage-hud");
+                return;
+            }
+            plugin.virtue().setHud(p, mode);
+        }
+        msg.send(p, "virtue.hud-" + mode.key());
     }
 
     private void show(CommandSender to, Player target) {
@@ -96,6 +124,43 @@ public final class VirtueCommand implements BasicCommand {
         Title next = v.next();
         if (next != null) {
             msg.send(to, "virtue.show-next", arg("points", next.min() - v.score()), arg("title", next.name()));
+        }
+    }
+
+    /** From the score index: score and title only, since effects apply to online players. */
+    private void showOffline(CommandSender to, String name) {
+        var msg = plugin.messages();
+        var entry = plugin.virtue().find(name);
+        if (entry.isEmpty()) {
+            msg.send(to, "virtue.unknown-player", arg("player", name));
+            return;
+        }
+        VirtueSnapshot v = plugin.virtue().snapshot(entry.get().score());
+        msg.send(
+                to,
+                "virtue.show",
+                arg("player", entry.get().name()),
+                arg("title", v.title().name()),
+                arg("score", v.score()));
+    }
+
+    private void top(CommandSender to) {
+        var msg = plugin.messages();
+        List<IndexEntry> top = plugin.virtue().top(TOP);
+        if (top.isEmpty()) {
+            msg.send(to, "virtue.top-empty");
+            return;
+        }
+        msg.send(to, "virtue.top-header");
+        for (int i = 0; i < top.size(); i++) {
+            VirtueSnapshot v = plugin.virtue().snapshot(top.get(i).score());
+            msg.send(
+                    to,
+                    "virtue.top-line",
+                    arg("rank", i + 1),
+                    arg("player", top.get(i).name()),
+                    arg("title", v.title().name()),
+                    arg("score", v.score()));
         }
     }
 
@@ -117,9 +182,12 @@ public final class VirtueCommand implements BasicCommand {
         List<String> out = new ArrayList<>();
         boolean admin = source.getSender().hasPermission(ADMIN);
         if (args.length <= 1) {
+            out.add("top");
             out.add("hud");
             if (admin) out.add("set");
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
+        } else if (args.length == 2 && args[0].equalsIgnoreCase("hud")) {
+            for (HudMode m : HudMode.values()) out.add(m.key());
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("set")) {
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
         }

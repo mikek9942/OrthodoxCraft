@@ -26,13 +26,16 @@ export const commands: Command[] = [
   {
     name: '/virtue',
     anchor: 'virtue',
-    summary: "Show your or another player's score and title",
+    summary: "Show your or another player's score and title; the top 10",
     who: 'Everyone',
     main: true,
     usages: [
       ['/virtue', 'your own score'],
-      ['/virtue <player>', "another online player's score"],
+      ['/virtue <player>', "another player's score, online or not"],
+      ['/virtue top', 'the 10 highest scores'],
       ['/virtue hud', 'show or hide the virtue sidebar'],
+      ['/virtue hud bar', 'show a virtue bar at the top instead'],
+      ['/virtue hud off', 'hide the sidebar or bar'],
     ],
   },
   {
