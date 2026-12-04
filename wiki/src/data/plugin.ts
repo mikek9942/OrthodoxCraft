@@ -16,7 +16,7 @@ export interface PluginConfig {
   timezone: string;
   points: Record<string, number>;
   cooldowns: Record<string, number>;
-  virtue: { min: number; max: number; 'daily-gain-cap': number; 'halve-gains-from': number };
+  virtue: { min: number; max: number; 'daily-gain-cap': number; 'feast-daily-gain-cap': number; 'halve-gains-from': number };
   confession: { 'lectern-radius': number; 'recover-percent': number; 'recover-max': number };
   sins: { 'self-defence-seconds': number };
   'fasting-foods': Record<string, string[]>;

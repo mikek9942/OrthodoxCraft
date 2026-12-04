@@ -154,10 +154,17 @@ public record Settings(
             min = d.min();
             max = d.max();
         }
+        int cap = Math.max(0, c.getInt("virtue.daily-gain-cap", d.dailyGainCap()));
+        int feastCap = c.getInt("virtue.feast-daily-gain-cap", Math.max(cap, d.feastDailyGainCap()));
+        if (feastCap < cap) {
+            log.warning("virtue.feast-daily-gain-cap is below virtue.daily-gain-cap; using " + cap + ".");
+            feastCap = cap;
+        }
         return new VirtueBalance(
                 min,
                 max,
-                Math.max(0, c.getInt("virtue.daily-gain-cap", d.dailyGainCap())),
+                cap,
+                feastCap,
                 c.getInt("virtue.halve-gains-from", d.halveGainsFrom()),
                 Math.clamp(c.getInt("confession.recover-percent", d.confessPercent()), 1, 100),
                 Math.max(1, c.getInt("confession.recover-max", d.confessMax())));

@@ -10,6 +10,7 @@ features:
   virtue-effects: true    # title buffs and debuffs (hearts, luck)
   virtue-display: true    # title in the tab list, /virtue hud sidebar
   fasting: true           # penalties for breaking the fast, fast notice on join
+  feast-events: true      # bell and announcement when a great feast begins
   profanity: true
   paschal-greeting: true
 
@@ -21,6 +22,7 @@ virtue:
   min: -100
   max: 100
   daily-gain-cap: 10      # most virtue gained per day (server timezone). Losses are never capped.
+  feast-daily-gain-cap: 15  # the cap on Pascha and the Twelve Great Feasts
   halve-gains-from: 60    # at or above this score, gains are halved (rounded up)
 
 # Virtue points awarded (+) or taken (-) for each deed.

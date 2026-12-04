@@ -91,6 +91,25 @@ class VirtueServiceTest {
     }
 
     @Test
+    void greatFeastsRaiseTheDailyCap() {
+        var feast = new VirtueService(
+                () -> Settings.load(new YamlConfiguration(), plugin.getLogger()),
+                new PdcVirtueStore(plugin),
+                messages(),
+                new ChatVirtueView(messages()),
+                new AttributeVirtueEffects(plugin),
+                new TabVirtueDisplay(messages()),
+                index(),
+                clock,
+                day -> day.equals(java.time.LocalDate.of(2026, 12, 1)));
+        for (int i = 0; i < 10; i++) feast.deed(player, Deed.PRAY);
+        assertEquals(15, feast.score(player));
+        assertEquals(15, feast.status(player).dailyCap());
+        clock.advance(Duration.ofDays(1));
+        assertEquals(10, feast.status(player).dailyCap());
+    }
+
+    @Test
     void titleEffectsFollowTheScore() {
         double base = maxHealth();
         virtue.setScore(player, 95);

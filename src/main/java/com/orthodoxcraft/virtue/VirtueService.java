@@ -4,8 +4,10 @@ import com.orthodoxcraft.core.Feature;
 import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Settings;
 import java.time.Clock;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
@@ -24,6 +26,7 @@ public final class VirtueService {
     private final VirtueDisplay display;
     private final ScoreIndex index;
     private final Clock clock;
+    private final Predicate<LocalDate> feastDay;
 
     public VirtueService(
             Supplier<Settings> settings,
@@ -34,6 +37,20 @@ public final class VirtueService {
             VirtueDisplay display,
             ScoreIndex index,
             Clock clock) {
+        this(settings, store, messages, view, effects, display, index, clock, day -> false);
+    }
+
+    /** {@code feastDay} says whether a date (in the config timezone) is a great feast, which raises the daily cap. */
+    public VirtueService(
+            Supplier<Settings> settings,
+            VirtueStore store,
+            Messages messages,
+            VirtueView view,
+            VirtueEffects effects,
+            VirtueDisplay display,
+            ScoreIndex index,
+            Clock clock,
+            Predicate<LocalDate> feastDay) {
         this.settings = settings;
         this.store = store;
         this.messages = messages;
@@ -42,6 +59,7 @@ public final class VirtueService {
         this.display = display;
         this.index = index;
         this.clock = clock;
+        this.feastDay = feastDay;
     }
 
     /** The stored score, clamped to the configured range. */
@@ -86,7 +104,7 @@ public final class VirtueService {
         return new VirtueStatus(
                 VirtueRules.snapshot(s.titles(), score),
                 store.dailyGain(p).on(today(s)),
-                s.balance().dailyGainCap(),
+                balanceToday(s).dailyGainCap(),
                 VirtueRules.progress(s.titles(), s.balance(), score));
     }
 
@@ -100,7 +118,7 @@ public final class VirtueService {
         if (points == 0) return;
         long today = today(s);
         int gainedToday = store.dailyGain(p).on(today);
-        DeedOutcome outcome = VirtueRules.apply(s.titles(), s.balance(), store.score(p), gainedToday, points);
+        DeedOutcome outcome = VirtueRules.apply(s.titles(), balanceToday(s), store.score(p), gainedToday, points);
         store.setScore(p, outcome.after());
         if (outcome.points() > 0) store.setDailyGain(p, new DailyGain(today, gainedToday + outcome.points()));
         if (outcome.titleChanged()) refreshEffects(p);
@@ -158,7 +176,16 @@ public final class VirtueService {
     }
 
     private long today(Settings s) {
-        return clock.instant().atZone(s.zone()).toLocalDate().toEpochDay();
+        return date(s).toEpochDay();
+    }
+
+    private LocalDate date(Settings s) {
+        return clock.instant().atZone(s.zone()).toLocalDate();
+    }
+
+    /** The balance with today's cap: higher on a great feast. */
+    private VirtueBalance balanceToday(Settings s) {
+        return s.balance().forDay(feastDay.test(date(s)));
     }
 
     /** Starts the cooldown and returns 0 if it has expired; otherwise returns the whole seconds left. */

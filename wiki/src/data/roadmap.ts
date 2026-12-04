@@ -43,7 +43,6 @@ export const planned: { feature: string; notes: string }[] = [
   },
   { feature: 'Church bell and chant sounds', notes: 'Part of the resource pack; used by `/pray`, `/confess` and feasts.' },
   { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
-  { feature: 'Feast-day server events', notes: 'Broadcasts, bells and small bonuses on great feasts.' },
 ];
 
 export const ideas: string[] = [

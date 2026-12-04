@@ -11,7 +11,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 
-/** On join: the Paschal greeting, today's feast and today's fast. */
+/** On join: the Paschal greeting, today's feast (and its virtue cap) and today's fast. */
 public final class CalendarJoinListener implements Listener {
 
     private static final long DELAY_TICKS = 40;
@@ -36,11 +36,13 @@ public final class CalendarJoinListener implements Listener {
         if (cal.isPaschalSeason(cal.today())) {
             p.showTitle(Title.title(msg.get("join.paschal-title"), msg.get("join.paschal-subtitle")));
         }
-        if (today.feast() != null)
+        if (today.feast() != null) {
             msg.send(
                     p,
                     "join.feast",
                     arg("feast", msg.get("feast." + today.feast().key())));
+            if (today.feast().isGreat()) FeastAnnouncer.sendCap(msg, plugin.settings(), p);
+        }
         if (plugin.settings().enabled(Feature.FASTING) && today.fast().isFast() && today.period() != null) {
             msg.send(
                     p,

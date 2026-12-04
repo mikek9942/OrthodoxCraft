@@ -32,6 +32,7 @@ const meanings: Record<string, ReactNode> = {
   'virtue.min': 'Lowest possible score',
   'virtue.max': 'Highest possible score',
   'virtue.daily-gain-cap': 'Most virtue a player can gain per day. Losses are never capped.',
+  'virtue.feast-daily-gain-cap': 'The daily cap on Pascha and the great feasts. Never below daily-gain-cap.',
   'virtue.halve-gains-from': 'At or above this score, gains are halved (rounded up)',
   'points.pray': (
     <>
