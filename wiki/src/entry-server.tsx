@@ -1,5 +1,6 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { pages } from './content/registry';
+import { pluginVersion } from './data/changelog';
 import { Layout, documentTitle, renderDocument } from './kit';
 
 export { pages };
@@ -11,7 +12,7 @@ export const hasPage = (slug: string) => pages.some((p) => p.slug === slug);
 export function renderBody(slug: string): string {
   const page = pages.find((p) => p.slug === slug);
   if (!page) throw new Error(`No page ${slug}`);
-  return renderToStaticMarkup(<Layout page={page} pages={pages} />);
+  return renderToStaticMarkup(<Layout page={page} pages={pages} version={pluginVersion} />);
 }
 
 /** The complete static HTML file for a page. */

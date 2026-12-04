@@ -1,7 +1,7 @@
 import { command, commands, mainCommands, permissionCommands, usageBlock } from '../data/commands';
 import { PRAY_EFFECT } from '../data/constants';
-import { isoDate, pascha } from '../data/pascha';
-import { adminPermission, config, effects, message, titleFor, titleOf } from '../data/plugin';
+import { calendar } from '../data/calendar';
+import { adminPermission, config, effects, message, permissionDefault, titleFor, titleOf } from '../data/plugin';
 import { Cmd, CodeBlock, CodeList, DataTable, Details, Lead, Points, SeeAlso, Section, definePage, duration } from '../kit';
 
 const { cooldowns } = config;
@@ -14,11 +14,15 @@ const virtueSample = [
   message('virtue.show-effects', { effects: effects(titleOf(64)) }),
   message('virtue.show-next', { points: config.titles[0].min - 64, title: config.titles[0].name }),
 ].join('\n');
-const sampleDay = '2026-11-30';
+// One day as FastCommand prints it, from OrthodoxCalendar via generated/calendar.json.
+const day = calendar.fastSample;
 const fastSample = [
-  message('fast-command.date-reason', { date: sampleDay, reason: 'Nativity Fast' }),
-  message('fast-command.rule', { rule: message('fast.fish') }),
-  message('fast-command.pascha', { date: isoDate(pascha(Number(sampleDay.slice(0, 4)))) }),
+  day.period
+    ? message('fast-command.date-reason', { date: day.date, reason: message(`period.${day.period}`) })
+    : message('fast-command.date', { date: day.date }),
+  message('fast-command.rule', { rule: message(`fast.${day.fast}`) }),
+  ...(day.feast ? [message('fast-command.feast', { feast: message(`feast.${day.feast}`) })] : []),
+  message('fast-command.pascha', { date: day.pascha }),
 ].join('\n');
 
 export default definePage({
@@ -87,7 +91,7 @@ export default definePage({
               The <Cmd>hud</Cmd> choice is remembered across restarts.
             </li>
             <li>
-              <Cmd>set</Cmd> needs <Cmd>{adminPermission}</Cmd> (ops by default).
+              <Cmd>set</Cmd> needs <Cmd>{adminPermission}</Cmd> ({permissionDefault(adminPermission)} by default).
             </li>
           </ul>
         </Details>
@@ -100,9 +104,9 @@ export default definePage({
       </Section>
 
       <Section id="oc" title="/oc">
+        <CodeBlock>{usageBlock('oc')}</CodeBlock>
         <p>
-          <Cmd>/oc reload</Cmd> applies changes to <Cmd>config.yml</Cmd> and <Cmd>messages.yml</Cmd>. <Cmd>/oc version</Cmd> shows the plugin
-          version. Alias of <Cmd>/orthodoxcraft</Cmd>.
+          Alias of <Cmd>/orthodoxcraft</Cmd>.
         </p>
       </Section>
 

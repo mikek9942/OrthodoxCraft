@@ -10,7 +10,6 @@ export {
   CodeStack,
   DataTable,
   Details,
-  FastBadge,
   Infobox,
   Inline,
   Lead,

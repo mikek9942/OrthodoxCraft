@@ -1,4 +1,3 @@
-import { pluginVersion } from '../data/changelog';
 import { site } from '../site';
 import { SiteContext } from './SiteContext';
 import type { Page } from './types';
@@ -25,12 +24,12 @@ export function documentTitle(page: Page): string {
 }
 
 /** The whole page chrome: header, sidebar nav, version line, breadcrumb, article, footer. */
-export function Layout({ page, pages }: { page: Page; pages: Page[] }) {
+export function Layout({ page, pages, version }: { page: Page; pages: Page[]; version: string }) {
   const home = homePage(pages);
   const crumb = page.home || page.breadcrumb === false ? null : (page.breadcrumb ?? page.nav.label);
   const Body = page.Body;
   return (
-    <SiteContext.Provider value={{ page, pages }}>
+    <SiteContext.Provider value={{ page, pages, version }}>
       <header className="site-header">
         <div className="inner">
           <a className="wordmark" href={href(home)}>
@@ -48,7 +47,7 @@ export function Layout({ page, pages }: { page: Page; pages: Page[] }) {
             ))}
           </nav>
           <p className="version">
-            Plugin v{pluginVersion} · Paper {site.paperVersion}
+            Plugin v{version} · Paper {site.paperVersion}
           </p>
         </aside>
         <main className="article">
@@ -61,7 +60,7 @@ export function Layout({ page, pages }: { page: Page; pages: Page[] }) {
         </main>
       </div>
       <footer className="site-footer">
-        {site.name} wiki · documents plugin v{pluginVersion} · updated with every release
+        {site.name} wiki · documents plugin v{version} · updated with every release
       </footer>
     </SiteContext.Provider>
   );

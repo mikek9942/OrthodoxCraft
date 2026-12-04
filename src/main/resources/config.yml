@@ -42,7 +42,7 @@ cooldowns:                # in seconds
   alms: 60
   paschal-reply: 600     # per player, so two players can't trade greetings for endless points
 
-# Confession requires standing near a lectern (an analogion).
+# /confess works within lectern-radius blocks of a lectern (an analogion) or a priest.
 confession:
   lectern-radius: 5       # blocks, clamped to 1-8
   recover-percent: 50     # share of a negative score recovered per confession
