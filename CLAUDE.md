@@ -16,10 +16,10 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 
 | Package | Holds |
 |---|---|
-| `core` | `ConfigReader` (validated reads), `ConfigUpgrade` (missing keys, `config-version`), `Cooldown` + `Cooldowns` (PDC), `Messages` (messages.yml), `Cue` + `Sounds` + `SoundSettings` (config `sounds:`), `Feature` toggles, `Durations`, `/oc` (`AdminCommand`; features register `AdminSubcommand`s in `OrthodoxCraft`). Never imports feature packages (a test enforces it). |
+| `core` | `ConfigReader` (validated reads), `ConfigUpgrade` (missing keys, `config-version`), `Cooldown` + `Cooldowns` (PDC), `Messages` (messages.yml), `Cue` + `Sounds` + `SoundSettings` (config `sounds:`), `Feature` toggles, `Durations`, `/oc` (`AdminCommand`; features register `AdminSubcommand`s in `OrthodoxCraft`). Never refers to another `com.orthodoxcraft` package, root included (`CoreBoundaryTest`). |
 | `calendar` | `OrthodoxCalendar` (pure), `FeastEvents` (the feast-events rule and raised cap), `DayRollover`, `FeastAnnouncer`, `CalendarJoinListener`, `CalendarView` → `ChatCalendarView`, `/fast` |
 | `virtue` | `VirtueRules` + `VirtueBalance` + `Leaderboard` (pure), `Deed`, `Title`, `VirtueSettings`, `VirtueService`, `VirtueStore` → `PdcVirtueStore`, `ScoreIndex` → `YamlScoreIndex` (scores.yml: names and last scores for `/virtue top` and offline lookups), effects, `VirtueView`, `VirtueDisplay` → `TabVirtueDisplay` (tab list) with `HudMode` + `HudRenderer` (`SidebarHud`, `BossBarHud`), `/virtue`, `SinListener` |
-| `devotion` | `DevotionService` (pray/confess, sealed results), `DevotionSettings`, pray/confess views, `/pray`, `/confess`, `Priests` + `PriestListener` + `PriestSubcommand` (`/oc priest`), alms |
+| `devotion` | `DevotionService` (pray/confess, sealed results), `DevotionSettings`, `DevotionView` → `ChatDevotionView`, `/pray`, `/confess`, `Priests` + `PriestListener` + `PriestSubcommand` (`/oc priest`), alms |
 | `fasting` | `FastRules` (pure), `FastingSettings`, `FastingListener` (breaking-the-fast penalty) |
 | `chat` | `ChatSettings`, profanity, Paschal greeting |
 | `integrations` | optional hooks: PlaceholderAPI (`PlaceholderHook` is the only class importing it; values in `PlaceholderValues`) |
@@ -45,7 +45,7 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 - **Paper glue is thin.** Services, listeners and commands load state, call the rules, save, and hand the result to a view.
 - **Take only what you use.** Classes get the services and `Supplier`s they need (`this::settings`, `this::calendar`), not the plugin. Call the Supplier per event; never store its value (`/oc reload` replaces it). `Messages` and `Sounds` are safe to hold: reload updates them in place. Listeners and commands that still take `OrthodoxCraft` are legacy; convert them when you touch them.
 - **One clock.** Take a `java.time.Clock`; never `System.currentTimeMillis()`, `Instant.now()` or `LocalDate.now()`.
-- **Output goes through a view interface per feature** (`VirtueView`, `CalendarView`, the devotion views). Rules and services never send chat, titles or sounds. A dialog, HUD or client-mod view is another implementation.
+- **Output goes through a view interface per feature** (`VirtueView`, `CalendarView`, `DevotionView`). Rules and services never send chat, titles or sounds. A dialog, HUD or client-mod view is another implementation.
 - **Player actions are service methods that return a sealed result** (`DevotionService.confess` → `ConfessResult`). Commands, NPC clicks and dialog buttons call the same method and render the result their own way.
 - **State crosses boundaries as records** (`VirtueSnapshot`, `DeedOutcome`).
 - Don't build a client channel or mod until a feature needs it.
@@ -64,7 +64,9 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 
 - JUnit table tests for pure logic; MockBukkit for anything touching Bukkit.
 - Every bug fix comes with a test that fails without the fix.
-- Calendar changes: add rows to `OrthodoxCalendarTest`, verified against GOARCH.
+- Calendar changes: add rows to `OrthodoxCalendarTest`, verified against GOARCH, and regenerate the wiki data (see Wiki).
+- Plugin-level MockBukkit tests pin the date with `new MutableClock(...).useIn(plugin)`, never the real date. Capture log warnings with `CapturedLog`.
+- Constants the wiki shows are public and referenced directly by `GeneratedWikiDataTest`; config validation bounds go in its `ranges`.
 
 ## Content and tone
 

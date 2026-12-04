@@ -40,7 +40,7 @@ export const changelog: ChangelogEntry[] = [
       'Priest clicks work under spawn protection.',
       '`/virtue set` without permission says so.',
       '`/oc priest remove` shows the radius searched.',
-      'messages.yml: `pray.cooldown` uses `<time>` (`<seconds>` still works); `admin.priest-none` takes `<radius>`, `admin.usage` `<commands>`, `virtue.usage` and `virtue.usage-hud` `<modes>`; `virtue.unknown-player` reworded. See [messages.yml](admin.html#messages).',
+      'messages.yml: `pray.cooldown` uses `<time>` (`<seconds>` still works); `admin.priest-none` takes `<radius>`, `admin.usage` `<commands>` (new `admin.usage-priest`), `admin.version` `<config>`, `virtue.usage` and `virtue.usage-hud` `<modes>`; `virtue.unknown-player` reworded. See [messages.yml](admin.html#messages).',
     ],
   },
   {

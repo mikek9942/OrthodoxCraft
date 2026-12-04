@@ -54,7 +54,7 @@ export const commands: Command[] = [
     permission: adminPermission,
     usages: [
       ['/oc reload', 'apply config.yml and messages.yml changes'],
-      ['/oc version', 'show the plugin version'],
+      ['/oc version', 'show the plugin and config-version'],
       ['/oc priest', 'place a priest where you stand'],
       ['/oc priest remove', `remove the nearest priest within ${PRIEST_REMOVE_RADIUS} blocks`],
     ],
