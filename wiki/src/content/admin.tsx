@@ -73,7 +73,7 @@ const meanings: Record<string, ReactNode> = {
     </>
   ),
   'sounds.confess': 'After a confession',
-  'sounds.feast-begins': 'When a great feast begins',
+  'sounds.feast-begins': 'When Pascha or a great feast begins',
   'fasting-foods.meat': (
     <>
       Forbidden on every fast day. Use Minecraft item names, e.g. <Cmd>COOKED_BEEF</Cmd>.

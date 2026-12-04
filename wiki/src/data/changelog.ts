@@ -18,6 +18,32 @@ export type Release = ChangelogEntry & { date: string };
 
 export const changelog: ChangelogEntry[] = [
   {
+    version: UNRELEASED,
+    items: [
+      'Sounds are configurable under `sounds:`, ready for a resource pack.',
+      '`prayer.regen-seconds` sets the heal after `/pray`.',
+      '`config-version` and a log warning listing missing keys. See [Upgrading](admin.html#upgrading).',
+      '`cooldowns.confess` defaults to 1 day. A missing `timezone` defaults to `America/New_York`.',
+      'Bad config values always log a warning.',
+      'An unreadable `scores.yml` is kept as `scores.yml.broken-<time>`. See [Data storage](admin.html#data).',
+      'Title effects return after death.',
+      '`/virtue top`: tied scores share a rank; scores of 0 are left out.',
+      'The new title is announced after a confession or `/virtue set`.',
+      "With the display off, other plugins' tab list and scoreboards are left alone.",
+      'The sidebar steps aside for other scoreboard plugins, keeps team colours, no longer flickers and restores the previous scoreboard. See [Tab and scoreboard plugins](admin.html#scoreboards).',
+      'The bar colour follows hearts and luck.',
+      '`/virtue hud` usage lists the modes.',
+      '`features.feast-events: false` also removes the higher feast cap.',
+      "A feast isn't announced twice after a timezone change.",
+      'Profanity in Greek and Cyrillic letters is matched.',
+      '`/pray` cooldown reads e.g. "5m".',
+      'Priest clicks work under spawn protection.',
+      '`/virtue set` without permission says so.',
+      '`/oc priest remove` shows the radius searched.',
+      'messages.yml: `pray.cooldown` uses `<time>` (`<seconds>` still works); `admin.priest-none` takes `<radius>`, `admin.usage` `<commands>`, `virtue.usage` and `virtue.usage-hud` `<modes>`; `virtue.unknown-player` reworded. See [messages.yml](admin.html#messages).',
+    ],
+  },
+  {
     version: '0.5.0',
     date: '2026-12-03',
     items: [

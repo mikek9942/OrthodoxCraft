@@ -103,7 +103,7 @@ describe('kit', () => {
   it('imports nothing from data/ or content/', () => {
     const dir = new URL('../src/kit/', import.meta.url);
     for (const file of readdirSync(dir)) {
-      expect(readFileSync(new URL(file, dir), 'utf8'), file).not.toMatch(/from '\.\.\/(data|content)\//);
+      expect(readFileSync(new URL(file, dir), 'utf8'), file).not.toMatch(/from ['"]\.\.\/(data|content)(\/|['"])/);
     }
   });
 });
