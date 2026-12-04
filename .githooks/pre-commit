@@ -6,3 +6,16 @@ if ! ./gradlew spotlessCheck test -q; then
     echo "pre-commit: failed. Run ./gradlew spotlessApply, fix tests, then commit again." >&2
     exit 1
 fi
+
+# Wiki tests when wiki files or the plugin resources it reads are staged.
+if git diff --cached --name-only | grep -Eq '^(wiki/|src/main/resources/)'; then
+    echo "pre-commit: wiki npm test"
+    if [ ! -d wiki/node_modules ]; then
+        echo "pre-commit: run 'cd wiki && npm ci' once, then commit again." >&2
+        exit 1
+    fi
+    if ! (cd wiki && npm test --silent); then
+        echo "pre-commit: wiki tests failed." >&2
+        exit 1
+    fi
+fi
