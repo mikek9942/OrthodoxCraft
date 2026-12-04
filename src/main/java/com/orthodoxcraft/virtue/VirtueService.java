@@ -1,8 +1,8 @@
 package com.orthodoxcraft.virtue;
 
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Feature;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -29,18 +29,6 @@ public final class VirtueService {
     private final Clock clock;
     private final Predicate<LocalDate> feastDay;
 
-    public VirtueService(
-            Supplier<Settings> settings,
-            VirtueStore store,
-            Messages messages,
-            VirtueView view,
-            VirtueEffects effects,
-            VirtueDisplay display,
-            ScoreIndex index,
-            Clock clock) {
-        this(settings, store, messages, view, effects, display, index, clock, day -> false);
-    }
-
     /** {@code feastDay} says whether a date (in the config timezone) is a great feast, which raises the daily cap. */
     public VirtueService(
             Supplier<Settings> settings,
@@ -65,11 +53,11 @@ public final class VirtueService {
 
     /** The stored score, clamped to the configured range. */
     public int score(Player p) {
-        return VirtueRules.clamp(settings.get().balance(), store.score(p));
+        return VirtueRules.clamp(settings.get().virtue().balance(), store.score(p));
     }
 
     public void setScore(Player p, int score) {
-        store.setScore(p, VirtueRules.clamp(settings.get().balance(), score));
+        store.setScore(p, VirtueRules.clamp(settings.get().virtue().balance(), score));
         refresh(p);
     }
 
@@ -80,7 +68,8 @@ public final class VirtueService {
     /** Snapshot for a raw score, e.g. an offline player's from the index. */
     public VirtueSnapshot snapshot(int score) {
         Settings s = settings.get();
-        return VirtueRules.snapshot(s.titles(), VirtueRules.clamp(s.balance(), score));
+        return VirtueRules.snapshot(
+                s.virtue().titles(), VirtueRules.clamp(s.virtue().balance(), score));
     }
 
     /** A player's last known score by name, online or not. */
@@ -108,10 +97,10 @@ public final class VirtueService {
         Settings s = settings.get();
         int score = score(p);
         return new VirtueStatus(
-                VirtueRules.snapshot(s.titles(), score),
+                VirtueRules.snapshot(s.virtue().titles(), score),
                 store.dailyGain(p).on(today(s)),
                 balanceToday(s).dailyGainCap(),
-                VirtueRules.progress(s.titles(), s.balance(), score));
+                VirtueRules.progress(s.virtue().titles(), s.virtue().balance(), score));
     }
 
     /**
@@ -120,11 +109,12 @@ public final class VirtueService {
      */
     public void deed(Player p, Deed deed, TagResolver... reasonArgs) {
         Settings s = settings.get();
-        int points = s.points(deed);
+        int points = s.virtue().points(deed);
         if (points == 0) return;
         long today = today(s);
         int gainedToday = store.dailyGain(p).on(today);
-        DeedOutcome outcome = VirtueRules.apply(s.titles(), balanceToday(s), store.score(p), gainedToday, points);
+        DeedOutcome outcome =
+                VirtueRules.apply(s.virtue().titles(), balanceToday(s), store.score(p), gainedToday, points);
         store.setScore(p, outcome.after());
         if (outcome.points() > 0) store.setDailyGain(p, new DailyGain(today, gainedToday + outcome.points()));
         if (outcome.titleChanged()) refreshEffects(p);
@@ -173,7 +163,8 @@ public final class VirtueService {
     /** Puts the player's title effects in place, or removes them if the feature is off. */
     public void refreshEffects(Player p) {
         Settings s = settings.get();
-        if (s.enabled(Feature.VIRTUE_EFFECTS)) effects.apply(p, VirtueRules.titleFor(s.titles(), score(p)));
+        if (s.enabled(Feature.VIRTUE_EFFECTS))
+            effects.apply(p, VirtueRules.titleFor(s.virtue().titles(), score(p)));
         else effects.clear(p);
     }
 
@@ -191,14 +182,6 @@ public final class VirtueService {
 
     /** The balance with today's cap: higher on a great feast. */
     private VirtueBalance balanceToday(Settings s) {
-        return s.balance().forDay(feastDay.test(date(s)));
-    }
-
-    /** Starts the cooldown and returns 0 if it has expired; otherwise returns the whole seconds left. */
-    public long tryCooldown(Player p, Cooldown c) {
-        long now = clock.millis();
-        long left = VirtueRules.secondsLeft(now, store.readyAt(p, c));
-        if (left == 0) store.setReadyAt(p, c, now + settings.get().cooldown(c).toMillis());
-        return left;
+        return s.virtue().balance().forDay(feastDay.test(date(s)));
     }
 }

@@ -2,10 +2,10 @@ package com.orthodoxcraft.calendar;
 
 import static com.orthodoxcraft.core.Messages.arg;
 
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Feast;
 import com.orthodoxcraft.core.Feature;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
 import java.time.LocalDate;
 import java.util.function.Supplier;
 import org.bukkit.Server;
@@ -48,7 +48,7 @@ public final class FeastAnnouncer implements Runnable {
 
     /** Tells the player today's higher virtue cap, if the feast raises it. */
     static void sendCap(Messages messages, Settings s, Player p) {
-        var b = s.balance();
+        var b = s.virtue().balance();
         if (b.feastDailyGainCap() > b.dailyGainCap()) {
             messages.send(p, "feast-events.cap", arg("cap", b.feastDailyGainCap()));
         }

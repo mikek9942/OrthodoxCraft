@@ -7,8 +7,9 @@ import com.orthodoxcraft.calendar.OrthodoxCalendar;
 import com.orthodoxcraft.chat.PaschalGreetingListener;
 import com.orthodoxcraft.chat.ProfanityListener;
 import com.orthodoxcraft.core.AdminCommand;
+import com.orthodoxcraft.core.ConfigUpgrade;
+import com.orthodoxcraft.core.Cooldowns;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
 import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
@@ -28,9 +29,14 @@ import com.orthodoxcraft.virtue.VirtueService;
 import com.orthodoxcraft.virtue.YamlScoreIndex;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import java.io.File;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
 
@@ -46,7 +52,9 @@ public class OrthodoxCraft extends JavaPlugin {
 
     private volatile Settings settings;
     private volatile OrthodoxCalendar calendar;
+    private volatile int configVersion;
     private Messages messages;
+    private Cooldowns cooldowns;
     private VirtueService virtue;
     private @Nullable Runnable unregisterPlaceholders;
     private DevotionService devotion;
@@ -58,6 +66,7 @@ public class OrthodoxCraft extends JavaPlugin {
         saveDefaultConfig();
         messages = new Messages(this);
         loadSettings();
+        cooldowns = new Cooldowns(this, clock, c -> settings().cooldown(c));
         virtue = new VirtueService(
                 this::settings,
                 new PdcVirtueStore(this),
@@ -69,7 +78,7 @@ public class OrthodoxCraft extends JavaPlugin {
                 clock,
                 this::isGreatFeast);
         priests = new Priests(this);
-        devotion = new DevotionService(this::settings, virtue, priests);
+        devotion = new DevotionService(this::settings, virtue, cooldowns, priests);
 
         var pm = getServer().getPluginManager();
         pm.registerEvents(new PriestListener(this), this);
@@ -137,10 +146,23 @@ public class OrthodoxCraft extends JavaPlugin {
         virtue.saveIndex();
     }
 
+    /** Warns about keys missing from the server's config.yml, then parses it. */
     private void loadSettings() {
+        configVersion = ConfigUpgrade.check(bundledConfig(), getConfig(), getLogger());
         Settings s = Settings.load(getConfig(), getLogger());
         settings = s;
         calendar = new OrthodoxCalendar(s.zone(), clock);
+    }
+
+    /** The config.yml inside the jar. */
+    private YamlConfiguration bundledConfig() {
+        var in = getResource("config.yml");
+        if (in == null) return new YamlConfiguration();
+        try (var reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
+            return YamlConfiguration.loadConfiguration(reader);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
     }
 
     public Settings settings() {
@@ -149,6 +171,15 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public OrthodoxCalendar calendar() {
         return calendar;
+    }
+
+    /** The server's {@code config-version}; below {@link ConfigUpgrade#CURRENT_VERSION}, keys may be missing. */
+    public int configVersion() {
+        return configVersion;
+    }
+
+    public Cooldowns cooldowns() {
+        return cooldowns;
     }
 
     public Messages messages() {

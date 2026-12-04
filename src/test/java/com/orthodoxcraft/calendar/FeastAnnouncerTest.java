@@ -5,8 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -76,11 +76,11 @@ class FeastAnnouncerTest {
 
     @Test
     void feastCapDefaultsAndNeverFallsBelowTheDailyCap() {
-        assertEquals(15, settings().balance().feastDailyGainCap());
+        assertEquals(15, settings().virtue().balance().feastDailyGainCap());
         config.set("virtue.daily-gain-cap", 20);
-        assertEquals(20, settings().balance().feastDailyGainCap());
+        assertEquals(20, settings().virtue().balance().feastDailyGainCap());
         config.set("virtue.feast-daily-gain-cap", 5);
-        assertEquals(20, settings().balance().feastDailyGainCap());
+        assertEquals(20, settings().virtue().balance().feastDailyGainCap());
     }
 
     private FeastAnnouncer announcer() {

@@ -3,9 +3,9 @@ package com.orthodoxcraft.fasting;
 import static com.orthodoxcraft.core.Messages.arg;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.core.Settings;
 import com.orthodoxcraft.virtue.Deed;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
@@ -27,7 +27,8 @@ public final class FastingListener implements Listener {
         if (!s.enabled(Feature.FASTING)) return;
         Day today = plugin.calendar().todayInfo();
         if (today.period() != null
-                && FastRules.breaks(today.fast(), s.foodKind(event.getItem().getType()))) {
+                && FastRules.breaks(
+                        today.fast(), s.fasting().foodKind(event.getItem().getType()))) {
             var reason = plugin.messages().get("period." + today.period().key());
             plugin.virtue().deed(event.getPlayer(), Deed.BREAK_FAST, arg("reason", reason));
         }

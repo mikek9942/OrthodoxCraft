@@ -11,13 +11,13 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 
 ## Layout
 
-`src/main/java/com/orthodoxcraft/`, one package per feature:
+`src/main/java/com/orthodoxcraft/`, one package per feature. The root package holds `OrthodoxCraft` and `Settings` (parsed config.yml: zone, feature toggles, cooldowns, and one record per feature, e.g. `settings.virtue()`).
 
 | Package | Holds |
 |---|---|
-| `core` | `Settings` (parsed config), `Messages` (messages.yml), `Feature` toggles, `/oc` |
+| `core` | `ConfigReader` (validated config reads), `ConfigUpgrade` (missing-key and `config-version` warnings), `Cooldown` + `Cooldowns` (PDC), `Messages` (messages.yml), `Feature` toggles, `/oc`. Never imports feature packages (`/oc` reaches them only through `OrthodoxCraft`). |
 | `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, join announcements |
-| `virtue` | `VirtueRules` + `VirtueBalance` (pure: range, daily cap, confession), `Deed`, `Cooldown`, `VirtueService`, `VirtueStore` (PDC now), title effects, `VirtueDisplay` (tab list, sidebar, boss bar), `/virtue`, kill sins |
+| `virtue` | `VirtueRules` + `VirtueBalance` (pure: range, daily cap, confession), `Deed`, `VirtueSettings`, `VirtueService`, `VirtueStore` (PDC now), title effects, `VirtueDisplay` (tab list, sidebar, boss bar), `/virtue`, kill sins |
 | `devotion` | `DevotionService` (pray/confess actions), `/pray`, `/confess`, alms |
 | `fasting` | `FastRules` (pure), breaking-the-fast penalty |
 | `chat` | profanity, Paschal greeting |
@@ -25,7 +25,9 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 
 ## Code rules
 
-- New config keys go in `Settings` (validated, with a default and a warning on bad input) and in `config.yml` with a comment. Never call `getConfig()` from features.
+- New config keys go in the feature's settings record (`VirtueSettings`, `FastingSettings`, `ChatSettings`, `DevotionSettings`; cross-cutting ones in `Settings`), read through `ConfigReader` so bad input warns, and in `config.yml` with a comment. The code default must equal config.yml (`SettingsTest` checks). Adding, renaming or removing a key raises `config-version` and `ConfigUpgrade.CURRENT_VERSION`. Never call `getConfig()` from features.
+- Persisted keys (PDC names such as `cooldown-<key>`, enum `key()`s) are never renamed; players' saved data would reset.
+- Enum-to-key conversions and case-folding use `Locale.ROOT`.
 - **All player-facing text goes in `messages.yml`**, never inline in Java. Use `Messages.arg` for values; it doesn't parse tags.
 - New deeds and cooldowns are enum constants in `Deed` / `Cooldown`, not strings.
 - Read `plugin.settings()` / `plugin.calendar()` per event; don't cache them (they're replaced by `/oc reload`).

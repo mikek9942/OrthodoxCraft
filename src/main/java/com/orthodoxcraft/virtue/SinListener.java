@@ -63,6 +63,6 @@ public final class SinListener implements Listener {
                 killer.getUniqueId(),
                 victim.getUniqueId(),
                 plugin.clock().millis(),
-                plugin.settings().selfDefence().toMillis());
+                plugin.settings().virtue().selfDefence().toMillis());
     }
 }

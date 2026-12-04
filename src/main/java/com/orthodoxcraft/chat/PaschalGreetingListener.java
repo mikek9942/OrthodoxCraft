@@ -1,8 +1,8 @@
 package com.orthodoxcraft.chat;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.core.Cooldown;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -36,7 +36,7 @@ public final class PaschalGreetingListener implements Listener {
             greeting.greet(p.getUniqueId(), now);
         } else if (PaschalGreeting.isReply(text) && greeting.reply(p.getUniqueId(), now)) {
             plugin.getServer().getScheduler().runTask(plugin, () -> {
-                if (p.isOnline() && plugin.virtue().tryCooldown(p, Cooldown.PASCHAL_REPLY) == 0) {
+                if (p.isOnline() && plugin.cooldowns().tryStart(p, Cooldown.PASCHAL_REPLY) == 0) {
                     plugin.virtue().deed(p, Deed.PASCHAL_REPLY);
                 }
             });

@@ -1,5 +1,9 @@
 # OrthodoxCraft configuration. Apply changes with /oc reload.
 # Player-facing text lives in messages.yml.
+# Missing keys use their defaults; the server log lists them on startup and /oc reload.
+
+# Version of this file's layout. Don't change it; the log warns when it's older than the plugin's.
+config-version: 1
 
 # Turn parts of the plugin on or off.
 features:
@@ -42,9 +46,12 @@ cooldowns:                # in seconds
   alms: 60
   paschal-reply: 600     # per player, so two players can't trade greetings for endless points
 
+prayer:
+  regen-seconds: 10       # Regeneration I after /pray, 0-300. 0 = no heal.
+
 # Confession requires standing near a lectern (an analogion).
 confession:
-  lectern-radius: 5       # blocks, clamped to 1-8
+  lectern-radius: 5       # blocks from a lectern or priest, 1-8
   recover-percent: 50     # share of a negative score recovered per confession
   recover-max: 25         # most recovered per confession. Never goes above 0.
 

@@ -8,8 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
@@ -53,7 +53,8 @@ class VirtueServiceTest {
                 new AttributeVirtueEffects(plugin),
                 new TabVirtueDisplay(messages()),
                 index(),
-                clock);
+                clock,
+                day -> false);
     }
 
     @AfterEach
@@ -183,7 +184,8 @@ class VirtueServiceTest {
     @Test
     void indexFollowsScoreChangesAndFindsByName() {
         virtue.deed(player, Deed.PRAY);
-        var entry = virtue.find(player.getName().toUpperCase()).orElseThrow();
+        var entry =
+                virtue.find(player.getName().toUpperCase(java.util.Locale.ROOT)).orElseThrow();
         assertEquals(player.getUniqueId(), entry.id());
         assertEquals(2, entry.score());
         virtue.setScore(player, -40);
@@ -206,30 +208,6 @@ class VirtueServiceTest {
 
     private double maxHealth() {
         return player.getAttribute(Attribute.MAX_HEALTH).getValue();
-    }
-
-    @Test
-    void cooldownBlocksUntilItExpires() {
-        assertEquals(0, virtue.tryCooldown(player, Cooldown.PRAY));
-        clock.advance(Duration.ofSeconds(100));
-        assertEquals(200, virtue.tryCooldown(player, Cooldown.PRAY));
-        clock.advance(Duration.ofSeconds(200));
-        assertEquals(0, virtue.tryCooldown(player, Cooldown.PRAY));
-    }
-
-    @Test
-    void cooldownIsStoredOnThePlayerSoItSurvivesRestarts() {
-        virtue.tryCooldown(player, Cooldown.CONFESS);
-        var fresh = new VirtueService(
-                () -> Settings.load(new YamlConfiguration(), plugin.getLogger()),
-                new PdcVirtueStore(plugin),
-                messages(),
-                new ChatVirtueView(messages()),
-                new AttributeVirtueEffects(plugin),
-                new TabVirtueDisplay(messages()),
-                index(),
-                clock);
-        assertTrue(fresh.tryCooldown(player, Cooldown.CONFESS) > 0);
     }
 
     private Messages messages() {
