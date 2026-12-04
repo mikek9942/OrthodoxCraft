@@ -30,6 +30,20 @@ class LeaderboardTest {
     }
 
     @Test
+    void zeroIsLeftOut() {
+        var all = List.of(e("a", 0), e("b", 5), e("c", -5));
+        assertEquals(List.of("b", "c"), names(Leaderboard.top(all, 10)));
+    }
+
+    @Test
+    void tiesShareARank() {
+        var top = Leaderboard.top(List.of(e("a", 9), e("b", 9), e("c", 5), e("d", 3), e("e", 3)), 10);
+        assertEquals(
+                List.of(1, 1, 3, 4, 4),
+                Leaderboard.ranked(top).stream().map(Leaderboard.Ranked::rank).toList());
+    }
+
+    @Test
     void emptyIsEmpty() {
         assertEquals(List.of(), Leaderboard.top(List.of(), 10));
     }

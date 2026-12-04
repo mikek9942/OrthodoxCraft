@@ -2,38 +2,38 @@ package com.orthodoxcraft.virtue;
 
 import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.core.Messages;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
-import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.entity.Player;
 
 /**
- * Paper glue for {@link VirtueRules}: loads and saves through the store, keeps title effects and the display current,
- * reports through the view. Main thread only.
+ * Paper glue for {@link VirtueRules}: loads and saves through the store, keeps title effects, the display and the
+ * index current, reports through the view. Main thread only, except {@link #published} and {@link #snapshot(int)}.
  */
 public final class VirtueService {
 
     private final Supplier<Settings> settings;
     private final VirtueStore store;
-    private final Messages messages;
     private final VirtueView view;
     private final VirtueEffects effects;
     private final VirtueDisplay display;
     private final ScoreIndex index;
     private final Clock clock;
     private final Predicate<LocalDate> feastDay;
+    /** Each online player's latest status, for readers on other threads (PlaceholderAPI). */
+    private final Map<UUID, VirtueStatus> published = new ConcurrentHashMap<>();
 
     /** {@code feastDay} says whether a date (in the config timezone) is a great feast, which raises the daily cap. */
     public VirtueService(
             Supplier<Settings> settings,
             VirtueStore store,
-            Messages messages,
             VirtueView view,
             VirtueEffects effects,
             VirtueDisplay display,
@@ -42,7 +42,6 @@ public final class VirtueService {
             Predicate<LocalDate> feastDay) {
         this.settings = settings;
         this.store = store;
-        this.messages = messages;
         this.view = view;
         this.effects = effects;
         this.display = display;
@@ -56,74 +55,66 @@ public final class VirtueService {
         return VirtueRules.clamp(settings.get().virtue().balance(), store.score(p));
     }
 
+    /** Sets the score outright (confession, {@code /virtue set}); a new title is announced like a deed's. */
     public void setScore(Player p, int score) {
-        store.setScore(p, VirtueRules.clamp(settings.get().virtue().balance(), score));
+        Settings s = settings.get();
+        Title before = VirtueRules.titleFor(s.virtue().titles(), score(p));
+        store.setScore(p, VirtueRules.clamp(s.virtue().balance(), score));
         refresh(p);
+        VirtueSnapshot now = snapshot(p);
+        if (!now.title().name().equals(before.name())) view.titleChanged(p, now);
     }
 
     public VirtueSnapshot snapshot(Player p) {
         return snapshot(store.score(p));
     }
 
-    /** Snapshot for a raw score, e.g. an offline player's from the index. */
+    /** Snapshot for a raw score, e.g. an offline player's from the index. Safe from any thread. */
     public VirtueSnapshot snapshot(int score) {
         Settings s = settings.get();
         return VirtueRules.snapshot(
                 s.virtue().titles(), VirtueRules.clamp(s.virtue().balance(), score));
     }
 
-    /** A player's last known score by name, online or not. */
-    public Optional<IndexEntry> find(String name) {
-        return index.byName(name);
-    }
-
-    /** A player's last known score by UUID, online or not. */
-    public Optional<IndexEntry> findById(UUID id) {
-        return index.byId(id);
-    }
-
-    /** The {@code n} highest scores ever recorded. */
-    public List<IndexEntry> top(int n) {
-        return index.top(n);
-    }
-
-    /** Writes the score index, if it changed. */
-    public void saveIndex() {
-        index.flush();
-    }
-
     /** Snapshot plus today's gain, for displays. */
     public VirtueStatus status(Player p) {
         Settings s = settings.get();
+        LocalDate date = date(s);
         int score = score(p);
         return new VirtueStatus(
                 VirtueRules.snapshot(s.virtue().titles(), score),
-                store.dailyGain(p).on(today(s)),
-                balanceToday(s).dailyGainCap(),
+                store.dailyGain(p).on(date.toEpochDay()),
+                balanceOn(s, date).dailyGainCap(),
                 VirtueRules.progress(s.virtue().titles(), s.virtue().balance(), score));
     }
 
     /**
-     * Applies a deed's configured points, within the daily cap and range, and tells the player. {@code reasonArgs}
-     * fill placeholders in {@code reasons.<deed>}.
+     * An online player's status as of the last change, join or refresh; empty if they're offline. Safe from any
+     * thread: it reads no player state.
      */
-    public void deed(Player p, Deed deed, TagResolver... reasonArgs) {
+    public Optional<VirtueStatus> published(UUID id) {
+        return Optional.ofNullable(published.get(id));
+    }
+
+    /** Applies a deed's configured points, within the daily cap and range, and tells the player. */
+    public void deed(Player p, Deed deed, Reason.Arg... reasonArgs) {
         Settings s = settings.get();
         int points = s.virtue().points(deed);
         if (points == 0) return;
-        long today = today(s);
+        LocalDate date = date(s);
+        long today = date.toEpochDay();
         int gainedToday = store.dailyGain(p).on(today);
         DeedOutcome outcome =
-                VirtueRules.apply(s.virtue().titles(), balanceToday(s), store.score(p), gainedToday, points);
+                VirtueRules.apply(s.virtue().titles(), balanceOn(s, date), store.score(p), gainedToday, points);
         store.setScore(p, outcome.after());
         if (outcome.points() > 0) store.setDailyGain(p, new DailyGain(today, gainedToday + outcome.points()));
         if (outcome.titleChanged()) refreshEffects(p);
         refreshDisplay(p);
         record(p);
-        view.deedApplied(p, outcome, messages.get("reasons." + deed.key(), reasonArgs));
+        view.deedApplied(p, outcome, new Reason(deed, List.of(reasonArgs)));
     }
 
-    /** Effects, display and index, after a score change, join or reload. */
+    /** Effects, display and index, after a score change, join, respawn or reload. */
     public void refresh(Player p) {
         refreshEffects(p);
         refreshDisplay(p);
@@ -136,7 +127,9 @@ public final class VirtueService {
 
     /** Shows the player's virtue in the tab list (and HUD), or removes what it showed if the feature is off. */
     public void refreshDisplay(Player p) {
-        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.hud(p));
+        VirtueStatus status = status(p);
+        published.put(p.getUniqueId(), status);
+        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status, store.hud(p));
         else display.clear(p);
     }
 
@@ -162,6 +155,12 @@ public final class VirtueService {
         display.clear(p);
     }
 
+    /** The player left: removes their display and published status. */
+    public void quit(Player p) {
+        published.remove(p.getUniqueId());
+        display.clear(p);
+    }
+
     /** Puts the player's title effects in place, or removes them if the feature is off. */
     public void refreshEffects(Player p) {
         Settings s = settings.get();
@@ -174,16 +173,13 @@ public final class VirtueService {
         effects.clear(p);
     }
 
-    private long today(Settings s) {
-        return date(s).toEpochDay();
-    }
-
+    /** Today in the config timezone. Read once per operation, so a deed at midnight sees one day. */
     private LocalDate date(Settings s) {
         return clock.instant().atZone(s.zone()).toLocalDate();
     }
 
-    /** The balance with today's cap: higher on a great feast. */
-    private VirtueBalance balanceToday(Settings s) {
-        return s.virtue().balance().forDay(feastDay.test(date(s)));
+    /** The balance with that day's cap: higher on a great feast. */
+    private VirtueBalance balanceOn(Settings s, LocalDate date) {
+        return s.virtue().balance().forDay(feastDay.test(date));
     }
 }

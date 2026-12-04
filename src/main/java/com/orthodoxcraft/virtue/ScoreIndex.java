@@ -1,29 +1,24 @@
 package com.orthodoxcraft.virtue;
 
-import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 /**
- * Every player's last known name and score, readable while they're offline. {@link YamlScoreIndex} keeps it in
- * scores.yml; a database would be another implementation. Main thread only.
+ * {@link ScoreLookup} plus writes. {@link YamlScoreIndex} keeps it in scores.yml; a database would be another
+ * implementation. Writes are main thread only; reads are safe from any thread.
  */
-public interface ScoreIndex {
+public interface ScoreIndex extends ScoreLookup {
 
+    /** Records a player's name and score. A different player already holding the name (any case) loses it. */
     void put(IndexEntry entry);
 
-    Optional<IndexEntry> byId(UUID id);
+    /**
+     * Captures pending changes on the calling (main) thread and returns the write, which may run on any thread. Empty
+     * if there's nothing to write.
+     */
+    Optional<Runnable> pendingWrite();
 
-    /** Case-insensitive. */
-    Optional<IndexEntry> byName(String name);
-
-    Collection<IndexEntry> all();
-
-    default List<IndexEntry> top(int n) {
-        return Leaderboard.top(all(), n);
+    /** Writes pending changes, if any, on this thread. */
+    default void flush() {
+        pendingWrite().ifPresent(Runnable::run);
     }
-
-    /** Writes pending changes, if any. */
-    void flush();
 }

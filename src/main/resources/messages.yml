@@ -34,7 +34,7 @@ virtue:
   top-header: "<gold>☦ Most virtuous"
   top-line: "<gray><rank>.</gray> <player> <dark_gray>—</dark_gray> <yellow><title></yellow> <gray>(<score>)"
   top-empty: "<gray>No scores yet."
-  unknown-player: "<red>No one called <player> has played here."
+  unknown-player: "<red>No score on record for <player>."
   usage: "Usage: /virtue <player> | /virtue top | /virtue hud [<modes>] | /virtue set <player> <score>"
   usage-hud: "<red>Usage: /virtue hud [<modes>]"
   usage-set: "<red>Usage: /virtue set <player> <score>"
