@@ -12,6 +12,7 @@ const s = sections({
   install: 'Installing',
   build: 'Building from source',
   config: 'config.yml reference',
+  upgrading: 'Upgrading',
   messages: 'messages.yml',
   permissions: 'Permissions',
   placeholders: 'PlaceholderAPI',
@@ -20,6 +21,7 @@ const s = sections({
 
 /** What each config.yml key does. Every key in config.yml needs an entry, or the build fails. */
 const meanings: Record<string, ReactNode> = {
+  'config-version': "Layout version of the file. Don't edit; see Upgrading.",
   features: (
     <>
       Turn off <CodeList items={Object.keys(config.features)} conjunction="or" />
@@ -51,9 +53,14 @@ const meanings: Record<string, ReactNode> = {
   'cooldowns.confess': 'Seconds between confessions',
   'cooldowns.alms': 'Seconds between alms rewards',
   'cooldowns.paschal-reply': 'Seconds between Paschal reply rewards, per player',
+  'prayer.regen-seconds': (
+    <>
+      Regeneration after <Cmd>/pray</Cmd>, 0–300. <Cmd>0</Cmd> turns the heal off.
+    </>
+  ),
   'confession.lectern-radius': (
     <>
-      Blocks from a lectern for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
+      Blocks from a lectern or priest for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
     </>
   ),
   'confession.recover-percent': 'Share of a negative score recovered per confession',
@@ -163,9 +170,10 @@ gradlew runServer   # starts a local Paper ${site.paperVersion} test server with
           <CodeBlock>
             {`src/main/java/com/orthodoxcraft/
   OrthodoxCraft.java   plugin entry point
-  core/                settings, messages, feature toggles, /oc
+  Settings.java        parsed config.yml, one record per feature
+  core/                config reader, cooldowns, messages, feature toggles, /oc
   calendar/            Pascha, fasts and feasts, /fast
-  virtue/              scores, titles, cooldowns, sins, /virtue
+  virtue/              scores, titles, sins, /virtue
   devotion/            /pray, /confess, alms
   fasting/             breaking-the-fast penalty
   chat/                profanity, Paschal greeting
@@ -183,12 +191,32 @@ wiki/                  this wiki (React)`}
             <li>
               Set a point value to <Cmd>0</Cmd> to stop that deed changing virtue. <Cmd>/pray</Cmd> still heals.
             </li>
-            <li>Bad values (unknown items, timezone, titles) log a warning and fall back to defaults.</li>
+            <li>Bad values (wrong type, out of range, unknown items, timezone, titles) log a warning naming the key and the value used.</li>
             <li>
               Remove every word from <Cmd>profanity</Cmd> to disable the chat filter.
             </li>
           </ul>
         </Details>
+      </Section>
+
+      <Section {...s.upgrading}>
+        <p>
+          A new version never rewrites your <Cmd>config.yml</Cmd>. Keys it adds are missing from your file and use their defaults (the values in the table
+          above).
+        </p>
+        <ul>
+          <li>
+            On startup and <Cmd>/oc reload</Cmd>, the log lists every missing key in one warning. Copy the ones you want to change from the jar's{' '}
+            <Cmd>config.yml</Cmd>.
+          </li>
+          <li>
+            <Cmd>config-version</Cmd> (now <Num value={config['config-version']} />) goes up when keys are added, renamed or removed. An older or missing
+            value logs a warning. Set it to the new number once your file is up to date.
+          </li>
+          <li>
+            Or delete <Cmd>config.yml</Cmd> and restart to get a fresh copy, then redo your changes.
+          </li>
+        </ul>
       </Section>
 
       <Section {...s.messages}>

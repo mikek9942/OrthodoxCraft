@@ -3,8 +3,8 @@
 /** build.gradle.kts: java { toolchain.languageVersion.set(JavaLanguageVersion.of(25)) } */
 export const JAVA_VERSION = 25;
 
-/** devotion/PrayCommand.java: PotionEffectType.REGENERATION, amplifier 0, REGEN_TICKS = 20 * 10 */
-export const PRAY_EFFECT = { name: 'Regeneration I', seconds: 10 } as const;
+/** devotion/DevotionService.java: PotionEffectType.REGENERATION, amplifier 0; duration is config.yml prayer.regen-seconds */
+export const PRAY_EFFECT = { name: 'Regeneration I' } as const;
 
-/** core/Settings.java: Math.clamp(confession.lectern-radius, 1, 8) */
+/** devotion/DevotionSettings.java: MIN_RADIUS, MAX_RADIUS for confession.lectern-radius */
 export const LECTERN_RADIUS = { min: 1, max: 8 } as const;
