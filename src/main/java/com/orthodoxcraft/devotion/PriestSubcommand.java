@@ -38,7 +38,7 @@ public final class PriestSubcommand implements AdminSubcommand {
                             },
                             () -> messages.send(p, "admin.priest-none", Messages.arg("radius", REMOVE_RADIUS)));
         } else {
-            messages.send(source.getSender(), "admin.usage");
+            messages.send(source.getSender(), "admin.usage-priest");
         }
     }
 

@@ -85,7 +85,8 @@ class VirtueCommandTest {
 
     private void run(String... args) {
         drain();
-        new VirtueCommand(plugin).execute(source(viewer), args);
+        new VirtueCommand(plugin.virtue(), plugin.scores(), plugin.messages(), plugin::settings, plugin.getServer())
+                .execute(source(viewer), args);
     }
 
     private List<String> drain() {

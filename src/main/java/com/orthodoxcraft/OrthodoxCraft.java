@@ -111,7 +111,7 @@ public class OrthodoxCraft extends JavaPlugin {
         var pm = getServer().getPluginManager();
         pm.registerEvents(new PriestListener(priests, devotion, messages, sounds), this);
         pm.registerEvents(new SinListener(this), this);
-        pm.registerEvents(new VirtueJoinListener(this), this);
+        pm.registerEvents(new VirtueJoinListener(this, virtue), this);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this, this::calendar, this::settings, calendarView), this);
         pm.registerEvents(new ProfanityListener(this), this);
@@ -136,14 +136,17 @@ public class OrthodoxCraft extends JavaPlugin {
 
     private void registerCommands() {
         var admin = new AdminCommand(
-                        messages, this::reload, () -> getPluginMeta().getVersion())
+                        messages, this::reload, () -> getPluginMeta().getVersion(), () -> configVersion)
                 .register("priest", new PriestSubcommand(messages, priests));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
             reg.register("pray", "Pray", new PrayCommand(devotion, messages, sounds));
             reg.register(
                     "confess", "Confess (near a lectern or priest)", new ConfessCommand(devotion, messages, sounds));
-            reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
+            reg.register(
+                    "virtue",
+                    "Show virtue scores",
+                    new VirtueCommand(virtue, scores, messages, this::settings, getServer()));
             reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
             reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), admin);
         });
@@ -216,11 +219,6 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public OrthodoxCalendar calendar() {
         return calendar;
-    }
-
-    /** The server's {@code config-version}; below {@link ConfigUpgrade#CURRENT_VERSION}, keys may be missing. */
-    public int configVersion() {
-        return configVersion;
     }
 
     public Cooldowns cooldowns() {

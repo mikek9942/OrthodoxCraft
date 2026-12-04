@@ -24,7 +24,8 @@ class VirtueSetPermissionTest {
         var player = server.addPlayer();
         server.getScheduler().performTicks(40); // join greeting
         while (player.nextComponentMessage() != null) {}
-        new VirtueCommand(plugin).execute(TestSources.of(player), new String[] {"set"});
+        new VirtueCommand(plugin.virtue(), plugin.scores(), plugin.messages(), plugin::settings, plugin.getServer())
+                .execute(TestSources.of(player), new String[] {"set"});
         assertEquals(
                 "Only the bishop may do that.",
                 PlainTextComponentSerializer.plainText().serialize(player.nextComponentMessage()));

@@ -39,17 +39,32 @@ class SuggestLocaleTest {
 
     @Test
     void adminSuggestionsIgnoreTheLocale() {
-        var admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1");
+        var admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1", () -> 1);
         assertEquals(List.of("version"), List.copyOf(admin.suggest(source(player), new String[] {"VERSI"})));
     }
 
     @Test
+    void capitalisedOptionsMatchALowerCasePrefix() {
+        var admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1", () -> 1)
+                .register("kick", new AdminSubcommand() {
+                    @Override
+                    public void execute(CommandSourceStack source, String[] args) {}
+
+                    @Override
+                    public List<String> suggest(String[] args) {
+                        return List.of("Ivan", "Irene", "bob");
+                    }
+                });
+        assertEquals(List.of("Ivan", "Irene"), List.copyOf(admin.suggest(source(player), new String[] {"kick", "i"})));
+        assertEquals(List.of("Ivan"), List.copyOf(admin.suggest(source(player), new String[] {"kick", "IV"})));
+    }
+
+    @Test
     void virtueSuggestionsIgnoreTheLocale() {
-        assertEquals(
-                List.of("hud"), List.copyOf(new VirtueCommand(plugin).suggest(source(player), new String[] {"HU"})));
-        assertEquals(List.of("sidebar"), List.copyOf(new VirtueCommand(plugin).suggest(source(player), new String[] {
-                    "hud", "SI"
-                })));
+        var virtue = new VirtueCommand(
+                plugin.virtue(), plugin.scores(), plugin.messages(), plugin::settings, plugin.getServer());
+        assertEquals(List.of("hud"), List.copyOf(virtue.suggest(source(player), new String[] {"HU"})));
+        assertEquals(List.of("sidebar"), List.copyOf(virtue.suggest(source(player), new String[] {"hud", "SI"})));
     }
 
     private static CommandSourceStack source(CommandSender sender) {
