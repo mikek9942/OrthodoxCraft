@@ -3,12 +3,9 @@ package com.orthodoxcraft.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
-import java.time.Clock;
 import java.time.Duration;
-import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZoneOffset;
 import org.bukkit.NamespacedKey;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
@@ -80,28 +77,5 @@ class CooldownsTest {
     @CsvSource({"1000, 0, 0", "1000, 1000, 0", "1000, 1001, 1", "1000, 2000, 1", "1000, 2001, 2"})
     void secondsLeftRoundsUpAndStopsAtZero(long now, long readyAt, long left) {
         assertEquals(left, Cooldown.secondsLeft(now, readyAt));
-    }
-
-    private static final class MutableClock extends Clock {
-        private Instant now = Instant.parse("2026-12-01T12:00:00Z");
-
-        void advance(Duration d) {
-            now = now.plus(d);
-        }
-
-        @Override
-        public ZoneOffset getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
-        }
     }
 }

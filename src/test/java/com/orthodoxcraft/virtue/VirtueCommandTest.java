@@ -3,6 +3,7 @@ package com.orthodoxcraft.virtue;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.lang.reflect.Proxy;
@@ -28,6 +29,7 @@ class VirtueCommandTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        new MutableClock().useIn(plugin); // an ordinary day, not a feast
         viewer = server.addPlayer("viewer");
     }
 
@@ -83,7 +85,8 @@ class VirtueCommandTest {
 
     private void run(String... args) {
         drain();
-        new VirtueCommand(plugin).execute(source(viewer), args);
+        new VirtueCommand(plugin.virtue(), plugin.scores(), plugin.messages(), plugin::settings, plugin.getServer())
+                .execute(source(viewer), args);
     }
 
     private List<String> drain() {

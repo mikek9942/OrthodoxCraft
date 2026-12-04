@@ -30,8 +30,8 @@ class ReferencesTest {
     private static final List<Scan> SCANS = List.of(
             new Scan("src/main/java", ".java"),
             new Scan("src/main/resources", ".yml"),
-            new Scan("wiki/src/data", ".ts"),
-            new Scan("wiki/src/data", ".tsx"));
+            new Scan("wiki/src", ".ts"),
+            new Scan("wiki/src", ".tsx"));
 
     private record Scan(String dir, String suffix) {}
 

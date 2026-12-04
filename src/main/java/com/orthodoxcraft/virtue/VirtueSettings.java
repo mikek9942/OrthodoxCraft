@@ -8,8 +8,6 @@ import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
-import java.util.logging.Logger;
-import org.bukkit.configuration.ConfigurationSection;
 
 /** The virtue part of config.yml: {@code virtue}, {@code points}, {@code confession.recover-*}, {@code sins}, titles. */
 public record VirtueSettings(
@@ -25,16 +23,14 @@ public record VirtueSettings(
             new Title(-999999, "Prodigal", -2, -2));
 
     /** Hearts a title may add or take. Base health is 10 hearts, so at least one is always left. */
-    static final int MAX_HEARTS = 10;
+    public static final int MAX_HEARTS = 10;
+
+    public static final int MIN_HEARTS = -(MAX_HEARTS - 1);
 
     static final long DEFAULT_SELF_DEFENCE_SECONDS = 30;
 
     public int points(Deed d) {
         return points.get(d);
-    }
-
-    public static VirtueSettings load(ConfigurationSection c, Logger log) {
-        return load(new ConfigReader(c, log));
     }
 
     public static VirtueSettings load(ConfigReader r) {
@@ -92,7 +88,7 @@ public record VirtueSettings(
                 titles.add(new Title(
                         min.intValue(),
                         name,
-                        r.intIn(where, m, "hearts", -(MAX_HEARTS - 1), MAX_HEARTS),
+                        r.intIn(where, m, "hearts", MIN_HEARTS, MAX_HEARTS),
                         r.intIn(where, m, "luck", -1024, 1024)));
             } else {
                 r.warn("skipping malformed title (needs min and name): " + m);

@@ -2,12 +2,9 @@ package com.orthodoxcraft.core;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
+import com.orthodoxcraft.CapturedLog;
 import com.orthodoxcraft.OrthodoxCraft;
-import java.util.ArrayList;
 import java.util.List;
-import java.util.logging.Handler;
-import java.util.logging.Level;
-import java.util.logging.LogRecord;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -16,30 +13,18 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 class MessagesTest {
 
     private OrthodoxCraft plugin;
-    private final List<String> warnings = new ArrayList<>();
-    private final Handler handler = new Handler() {
-        @Override
-        public void publish(LogRecord r) {
-            if (r.getLevel() == Level.WARNING) warnings.add(r.getMessage());
-        }
-
-        @Override
-        public void flush() {}
-
-        @Override
-        public void close() {}
-    };
+    private final CapturedLog log = new CapturedLog();
 
     @BeforeEach
     void setUp() {
         MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
-        plugin.getLogger().addHandler(handler);
+        log.attachTo(plugin.getLogger());
     }
 
     @AfterEach
     void tearDown() {
-        plugin.getLogger().removeHandler(handler);
+        log.detachFrom(plugin.getLogger());
         MockBukkit.unmock();
     }
 
@@ -47,9 +32,9 @@ class MessagesTest {
     void missingKeyWarnsOncePerReload() {
         Messages messages = new Messages(plugin);
         for (int i = 0; i < 3; i++) messages.get("no.such-key");
-        assertEquals(List.of("Missing message: no.such-key"), warnings);
+        assertEquals(List.of("Missing message: no.such-key"), log.warnings());
         messages.reload();
         messages.get("no.such-key");
-        assertEquals(2, warnings.size());
+        assertEquals(2, log.warnings().size());
     }
 }

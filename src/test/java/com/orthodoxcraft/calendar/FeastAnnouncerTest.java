@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Sounds;
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,12 +44,12 @@ class FeastAnnouncerTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z")).useIn(plugin);
         player = server.addPlayer();
-        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z"));
         calendar = new OrthodoxCalendar(ZoneOffset.UTC, clock);
         messages = new Messages(plugin);
         config = new YamlConfiguration();
-        server.getScheduler().performTicks(40); // the plugin's own join greeting, on the real date
+        server.getScheduler().performTicks(40); // the plugin's own join greeting
         drain();
         player.clearSounds();
     }
@@ -121,7 +121,19 @@ class FeastAnnouncerTest {
         assertTrue(FeastEvents.on(settings(), calendar, nativity));
         assertFalse(FeastEvents.on(settings(), calendar, nativity.minusDays(1)));
         config.set("features.feast-events", false);
-        assertFalse(FeastEvents.on(settings(), calendar, nativity)); // no raised virtue cap either
+        assertFalse(FeastEvents.on(settings(), calendar, nativity));
+    }
+
+    @Test
+    void theCapRisesOnlyOnAGreatFeastWithFeastEventsOn() {
+        LocalDate nativity = LocalDate.of(2026, 12, 25);
+        assertEquals(OptionalInt.of(15), FeastEvents.raisedCap(settings(), calendar, nativity));
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity.minusDays(1)));
+        config.set("virtue.daily-gain-cap", 20);
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
+        config.set("virtue.daily-gain-cap", 10);
+        config.set("features.feast-events", false);
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
     }
 
     @Test
@@ -150,7 +162,7 @@ class FeastAnnouncerTest {
     }
 
     private void join() {
-        var listener = new CalendarJoinListener(plugin, () -> calendar, this::settings, this::raisedCap, view());
+        var listener = new CalendarJoinListener(plugin, () -> calendar, this::settings, view());
         listener.onJoin(new PlayerJoinEvent(player, (Component) null));
         server.getScheduler().performTicks(40);
     }
@@ -163,15 +175,11 @@ class FeastAnnouncerTest {
     }
 
     private FeastAnnouncer announcer() {
-        return new FeastAnnouncer(() -> calendar, this::settings, this::raisedCap, server, view());
+        return new FeastAnnouncer(() -> calendar, this::settings, server, view());
     }
 
     private CalendarView view() {
         return new ChatCalendarView(messages, new Sounds(() -> settings().sounds()));
-    }
-
-    private OptionalInt raisedCap() {
-        return settings().virtue().balance().raisedCap();
     }
 
     private Settings settings() {
@@ -184,53 +192,5 @@ class FeastAnnouncerTest {
 
     private static String plain(Component c) {
         return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
-    }
-
-    private static final class MutableClock extends Clock {
-        private Instant now;
-
-        MutableClock(Instant start) {
-            now = start;
-        }
-
-        void advance(Duration d) {
-            now = now.plus(d);
-        }
-
-        void set(Instant instant) {
-            now = instant;
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        /** A view in {@code zone} that still follows this clock's instant. */
-        @Override
-        public Clock withZone(ZoneId zone) {
-            MutableClock self = this;
-            return new Clock() {
-                @Override
-                public ZoneId getZone() {
-                    return zone;
-                }
-
-                @Override
-                public Clock withZone(ZoneId z) {
-                    return self.withZone(z);
-                }
-
-                @Override
-                public Instant instant() {
-                    return self.instant();
-                }
-            };
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
-        }
     }
 }

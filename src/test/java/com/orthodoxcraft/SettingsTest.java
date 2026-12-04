@@ -15,13 +15,10 @@ import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.ZoneId;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
-import java.util.logging.Handler;
-import java.util.logging.LogRecord;
 import java.util.logging.Logger;
 import org.bukkit.Material;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -101,7 +98,7 @@ class SettingsTest {
         c.set("titles", List.of(Map.of("name", "no min")));
         c.set("virtue.min", 5);
         c.set("confession.recover-percent", 500);
-        var log = new Captured();
+        var log = new CapturedLog();
         Settings s = Settings.load(c, log.logger);
         assertEquals(Settings.DEFAULT_ZONE, s.zone());
         assertEquals(8, s.devotion().confessRadius());
@@ -118,7 +115,7 @@ class SettingsTest {
                 "malformed title",
                 "virtue.min",
                 "recover-percent")) {
-            assertTrue(log.contains(key), "no warning for " + key + ": " + log.messages);
+            assertTrue(log.contains(key), "no warning for " + key + ": " + log.messages());
         }
     }
 
@@ -129,7 +126,7 @@ class SettingsTest {
         c.set("points.pray", "lots");
         c.set("cooldowns.alms", "a minute");
         c.set("features.alms", "yes");
-        var log = new Captured();
+        var log = new CapturedLog();
         Settings s = Settings.load(c, log.logger);
         assertEquals(
                 VirtueBalance.DEFAULT.halveGainsFrom(), s.virtue().balance().halveGainsFrom());
@@ -137,7 +134,7 @@ class SettingsTest {
         assertEquals(Duration.ofSeconds(Cooldown.ALMS.defaultSeconds()), s.cooldown(Cooldown.ALMS));
         assertTrue(s.enabled(Feature.ALMS));
         for (String key : List.of("halve-gains-from", "points.pray", "cooldowns.alms", "features.alms")) {
-            assertTrue(log.contains(key), "no warning for " + key + ": " + log.messages);
+            assertTrue(log.contains(key), "no warning for " + key + ": " + log.messages());
         }
     }
 
@@ -145,27 +142,27 @@ class SettingsTest {
     void halveGainsFromBelowTheMinimumIsClampedWithAWarning() {
         var c = new YamlConfiguration();
         c.set("virtue.halve-gains-from", -500);
-        var log = new Captured();
+        var log = new CapturedLog();
         assertEquals(-100, Settings.load(c, log.logger).virtue().balance().halveGainsFrom());
-        assertTrue(log.contains("halve-gains-from"), log.messages.toString());
+        assertTrue(log.contains("halve-gains-from"), log.messages().toString());
     }
 
     @Test
     void goodValuesDontWarn() {
-        var log = new Captured();
+        var log = new CapturedLog();
         Settings.load(bundled(), log.logger);
-        assertEquals(List.of(), log.messages);
+        assertEquals(List.of(), log.messages());
     }
 
     @Test
     void titleEffectsAreClampedWithAWarningAndLeaveOneHeart() {
         var c = new YamlConfiguration();
         c.set("titles", List.of(Map.of("min", 0, "name", "Faithful", "hearts", -20, "luck", 2)));
-        var log = new Captured();
+        var log = new CapturedLog();
         var t = Settings.load(c, log.logger).virtue().titles().getFirst();
         assertEquals(-9, t.hearts());
         assertEquals(2, t.luck());
-        assertTrue(log.contains("hearts"), log.messages.toString());
+        assertTrue(log.contains("hearts"), log.messages().toString());
     }
 
     @Test
@@ -199,31 +196,5 @@ class SettingsTest {
         var c = new YamlConfiguration();
         c.set("prayer.regen-seconds", 0);
         assertEquals(0, Settings.load(c, LOG).devotion().regenTicks());
-    }
-
-    /** Collects warnings logged during a load. */
-    static final class Captured {
-        final List<String> messages = new ArrayList<>();
-        final Logger logger = Logger.getAnonymousLogger();
-
-        Captured() {
-            logger.setUseParentHandlers(false);
-            logger.addHandler(new Handler() {
-                @Override
-                public void publish(LogRecord r) {
-                    messages.add(r.getMessage());
-                }
-
-                @Override
-                public void flush() {}
-
-                @Override
-                public void close() {}
-            });
-        }
-
-        boolean contains(String text) {
-            return messages.stream().anyMatch(m -> m.contains(text));
-        }
     }
 }

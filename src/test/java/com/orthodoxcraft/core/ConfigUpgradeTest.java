@@ -3,14 +3,11 @@ package com.orthodoxcraft.core;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.CapturedLog;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
-import java.util.logging.Handler;
-import java.util.logging.LogRecord;
-import java.util.logging.Logger;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 
@@ -54,8 +51,9 @@ class ConfigUpgradeTest {
         old.set("config-version", null);
         old.set("timezone", null);
         old.set("cooldowns.confess", null);
-        List<String> warnings = new ArrayList<>();
-        assertEquals(0, ConfigUpgrade.check(bundled(), old, logger(warnings)));
+        var log = new CapturedLog();
+        assertEquals(0, ConfigUpgrade.check(bundled(), old, log.logger));
+        List<String> warnings = log.messages();
         assertEquals(2, warnings.size(), warnings.toString());
         assertTrue(warnings.getFirst().contains("timezone, cooldowns.confess"), warnings.getFirst());
         assertTrue(warnings.get(1).contains("version 0"), warnings.get(1));
@@ -63,26 +61,8 @@ class ConfigUpgradeTest {
 
     @Test
     void anUpToDateFileIsQuiet() {
-        List<String> warnings = new ArrayList<>();
-        assertEquals(ConfigUpgrade.CURRENT_VERSION, ConfigUpgrade.check(bundled(), bundled(), logger(warnings)));
-        assertEquals(List.of(), warnings);
-    }
-
-    private static Logger logger(List<String> into) {
-        Logger log = Logger.getAnonymousLogger();
-        log.setUseParentHandlers(false);
-        log.addHandler(new Handler() {
-            @Override
-            public void publish(LogRecord r) {
-                into.add(r.getMessage());
-            }
-
-            @Override
-            public void flush() {}
-
-            @Override
-            public void close() {}
-        });
-        return log;
+        var log = new CapturedLog();
+        assertEquals(ConfigUpgrade.CURRENT_VERSION, ConfigUpgrade.check(bundled(), bundled(), log.logger));
+        assertEquals(List.of(), log.messages());
     }
 }

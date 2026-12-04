@@ -11,7 +11,7 @@ import org.bukkit.entity.Player;
 public final class PriestSubcommand implements AdminSubcommand {
 
     /** How far {@code /oc priest remove} looks, in blocks. */
-    static final int REMOVE_RADIUS = 5;
+    public static final int REMOVE_RADIUS = 5;
 
     private final Messages messages;
     private final Priests priests;
@@ -38,7 +38,7 @@ public final class PriestSubcommand implements AdminSubcommand {
                             },
                             () -> messages.send(p, "admin.priest-none", Messages.arg("radius", REMOVE_RADIUS)));
         } else {
-            messages.send(source.getSender(), "admin.usage");
+            messages.send(source.getSender(), "admin.usage-priest");
         }
     }
 

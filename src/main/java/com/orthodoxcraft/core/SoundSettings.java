@@ -12,9 +12,10 @@ import org.jspecify.annotations.Nullable;
 /** {@code sounds:} in config.yml: the sound played for each {@link Cue}. */
 public record SoundSettings(Map<Cue, Sound> sounds) {
 
-    static final double MAX_VOLUME = 10;
-    static final double MIN_PITCH = 0.5;
-    static final double MAX_PITCH = 2;
+    public static final double MIN_VOLUME = 0;
+    public static final double MAX_VOLUME = 10;
+    public static final double MIN_PITCH = 0.5;
+    public static final double MAX_PITCH = 2;
     static final Sound.Source DEFAULT_SOURCE = Sound.Source.MASTER;
 
     public Sound sound(Cue cue) {
@@ -27,7 +28,7 @@ public record SoundSettings(Map<Cue, Sound> sounds) {
             String at = "sounds." + cue.key() + ".";
             Key key = r.parsed(at + "key", SoundSettings::key, Key.key(cue.defaultKey()), cue.defaultKey());
             Sound.Source source = r.parsed(at + "source", SoundSettings::source, DEFAULT_SOURCE, sourceName());
-            float volume = (float) r.doubleIn(at + "volume", 0, MAX_VOLUME, cue.defaultVolume());
+            float volume = (float) r.doubleIn(at + "volume", MIN_VOLUME, MAX_VOLUME, cue.defaultVolume());
             float pitch = (float) r.doubleIn(at + "pitch", MIN_PITCH, MAX_PITCH, cue.defaultPitch());
             m.put(cue, Sound.sound(key, source, volume, pitch));
         }

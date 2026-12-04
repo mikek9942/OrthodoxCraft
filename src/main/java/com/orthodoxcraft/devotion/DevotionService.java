@@ -20,6 +20,12 @@ import org.bukkit.potion.PotionEffectType;
  */
 public final class DevotionService {
 
+    /** What {@code /pray} gives, for {@code prayer.regen-seconds}; the wiki shows it. */
+    public static final PotionEffectType PRAYER_EFFECT = PotionEffectType.REGENERATION;
+
+    /** 0 is level I. */
+    public static final int PRAYER_AMPLIFIER = 0;
+
     private final Supplier<Settings> settings;
     private final VirtueService virtue;
     private final Cooldowns cooldowns;
@@ -39,7 +45,7 @@ public final class DevotionService {
         long wait = cooldowns.tryStart(p, Cooldown.PRAY);
         if (wait > 0) return new PrayResult.Wait(wait);
         int regen = s.devotion().regenTicks();
-        if (regen > 0) p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, regen, 0));
+        if (regen > 0) p.addPotionEffect(new PotionEffect(PRAYER_EFFECT, regen, PRAYER_AMPLIFIER));
         virtue.deed(p, Deed.PRAY);
         return new PrayResult.Prayed();
     }

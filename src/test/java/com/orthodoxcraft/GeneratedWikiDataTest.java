@@ -1,7 +1,6 @@
 package com.orthodoxcraft;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
 import com.orthodoxcraft.calendar.OrthodoxCalendar;
@@ -9,8 +8,16 @@ import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Fast;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Feast;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Period;
+import com.orthodoxcraft.chat.PaschalGreeting;
+import com.orthodoxcraft.chat.PaschalGreetingListener;
+import com.orthodoxcraft.core.SoundSettings;
+import com.orthodoxcraft.devotion.DevotionService;
+import com.orthodoxcraft.devotion.DevotionSettings;
+import com.orthodoxcraft.devotion.PriestSubcommand;
+import com.orthodoxcraft.integrations.PlaceholderValues;
+import com.orthodoxcraft.virtue.VirtueCommand;
+import com.orthodoxcraft.virtue.VirtueSettings;
 import java.io.IOException;
-import java.lang.reflect.Field;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -24,14 +31,14 @@ import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.regex.Matcher;
-import java.util.regex.Pattern;
 import org.jspecify.annotations.Nullable;
 import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
 
 /**
  * Exports facts the wiki shows from the code that decides them, to {@code wiki/src/data/generated/*.json}, and fails
@@ -64,7 +71,7 @@ class GeneratedWikiDataTest {
     }
 
     @Test
-    void constantsJsonIsCurrent() throws Exception {
+    void constantsJsonIsCurrent() throws IOException {
         check("constants.json", constants());
     }
 
@@ -101,7 +108,7 @@ class GeneratedWikiDataTest {
     }
 
     private static String weekday(DayOfWeek d) {
-        return d.name().substring(0, 3).toLowerCase();
+        return d.name().substring(0, 3).toLowerCase(Locale.ROOT);
     }
 
     /** Movable periods by days from Pascha, and the fixed dates inside them that change the rule. */
@@ -342,34 +349,45 @@ class GeneratedWikiDataTest {
 
     // ---------- constants.json ----------
 
-    private static Map<String, Object> constants() throws Exception {
+    private static Map<String, Object> constants() {
         Map<String, Object> out = new LinkedHashMap<>();
         out.put("_generated", "By GeneratedWikiDataTest from plugin constants. Regenerate: " + REGENERATE);
 
-        String devotion = Files.readString(Path.of("src/main/java/com/orthodoxcraft/devotion/DevotionService.java"));
-        Matcher effect = Pattern.compile("PotionEffectType\\.(\\w+),\\s*\\w+,\\s*(\\d+)\\)")
-                .matcher(devotion);
-        assertTrue(effect.find(), "DevotionService: prayer effect not found");
         Map<String, Object> pray = new LinkedHashMap<>();
-        pray.put("effect", effect.group(1).toLowerCase(java.util.Locale.ROOT));
-        pray.put("level", Integer.parseInt(effect.group(2)) + 1);
+        MockBukkit.mock(); // PotionEffectType reads the server's registry
+        try {
+            pray.put("effect", DevotionService.PRAYER_EFFECT.getKey().getKey());
+        } finally {
+            MockBukkit.unmock();
+        }
+        pray.put("level", DevotionService.PRAYER_AMPLIFIER + 1);
         out.put("prayEffect", pray);
 
-        out.put("placeholders", field("integrations.PlaceholderValues", "NAMES"));
-        out.put("virtueTop", field("virtue.VirtueCommand", "TOP"));
-        out.put("priestRemoveRadius", field("devotion.PriestSubcommand", "REMOVE_RADIUS"));
-        out.put("paschalReplyWindowSeconds", (long) field("chat.PaschalGreetingListener", "REPLY_WINDOW_MS") / 1000);
+        out.put("placeholders", PlaceholderValues.NAMES);
+        out.put("virtueTop", VirtueCommand.TOP);
+        out.put("priestRemoveRadius", PriestSubcommand.REMOVE_RADIUS);
+        out.put("paschalReplyWindowSeconds", PaschalGreetingListener.REPLY_WINDOW_MS / 1000);
         Map<String, Object> greeting = new LinkedHashMap<>();
-        greeting.put("greeting", ((Pattern) field("chat.PaschalGreeting", "GREETING")).pattern());
-        greeting.put("reply", ((Pattern) field("chat.PaschalGreeting", "REPLY")).pattern());
+        greeting.put("greeting", PaschalGreeting.GREETING.pattern());
+        greeting.put("reply", PaschalGreeting.REPLY.pattern());
         out.put("paschalGreeting", greeting);
+
+        // Validation bounds for config.yml values the wiki states.
+        Map<String, Object> ranges = new LinkedHashMap<>();
+        ranges.put("lecternRadius", range(DevotionSettings.MIN_RADIUS, DevotionSettings.MAX_RADIUS));
+        ranges.put("prayerRegenSeconds", range(0, DevotionSettings.MAX_REGEN_SECONDS));
+        ranges.put("soundVolume", range(SoundSettings.MIN_VOLUME, SoundSettings.MAX_VOLUME));
+        ranges.put("soundPitch", range(SoundSettings.MIN_PITCH, SoundSettings.MAX_PITCH));
+        ranges.put("titleHearts", range(VirtueSettings.MIN_HEARTS, VirtueSettings.MAX_HEARTS));
+        out.put("ranges", ranges);
         return out;
     }
 
-    private static Object field(String className, String name) throws Exception {
-        Field f = Class.forName("com.orthodoxcraft." + className).getDeclaredField(name);
-        f.setAccessible(true);
-        return f.get(null);
+    private static Map<String, Object> range(Number min, Number max) {
+        Map<String, Object> m = new LinkedHashMap<>();
+        m.put("min", min);
+        m.put("max", max);
+        return m;
     }
 
     // ---------- writing ----------
@@ -389,7 +407,10 @@ class GeneratedWikiDataTest {
             fail(path + " is stale or missing. Regenerate it and commit the result: " + REGENERATE);
     }
 
-    /** Pretty JSON; objects and arrays of scalars stay on one line. */
+    /**
+     * Pretty JSON. The top-level object is always multi-line; below it, objects of at most 8 primitives and arrays of
+     * primitives stay on one line.
+     */
     private static String json(@Nullable Object v, String indent) {
         if (v == null) return "null";
         if (v instanceof String s) return quote(s);
@@ -397,7 +418,9 @@ class GeneratedWikiDataTest {
         if (v instanceof Number || v instanceof Boolean) return v.toString();
         String inner = indent + "  ";
         if (v instanceof Map<?, ?> map) {
-            if (map.size() <= 8 && map.values().stream().allMatch(GeneratedWikiDataTest::scalar)) {
+            if (!indent.isEmpty()
+                    && map.size() <= 8
+                    && map.values().stream().allMatch(GeneratedWikiDataTest::primitive)) {
                 List<String> parts = new ArrayList<>();
                 map.forEach((k, x) -> parts.add(quote(k.toString()) + ": " + json(x, inner)));
                 return "{ " + String.join(", ", parts) + " }";
@@ -407,7 +430,7 @@ class GeneratedWikiDataTest {
             return "{\n" + String.join(",\n", parts) + "\n" + indent + "}";
         }
         if (v instanceof List<?> list) {
-            if (list.stream().noneMatch(x -> x instanceof Map || x instanceof List)) {
+            if (list.stream().allMatch(GeneratedWikiDataTest::primitive)) {
                 return "["
                         + String.join(
                                 ", ", list.stream().map(x -> json(x, inner)).toList()) + "]";
@@ -420,11 +443,8 @@ class GeneratedWikiDataTest {
         throw new IllegalArgumentException("Can't write " + v.getClass());
     }
 
-    private static boolean scalar(@Nullable Object v) {
-        if (v instanceof List<?> l) return l.stream().allMatch(x -> !(x instanceof Map || x instanceof List));
-        if (v instanceof Map<?, ?> m)
-            return m.size() <= 8 && m.values().stream().allMatch(GeneratedWikiDataTest::scalar);
-        return true;
+    private static boolean primitive(@Nullable Object v) {
+        return !(v instanceof Map || v instanceof List);
     }
 
     private static String quote(String s) {

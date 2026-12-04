@@ -15,8 +15,10 @@ import com.orthodoxcraft.core.Cooldowns;
 import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Sounds;
 import com.orthodoxcraft.devotion.AlmsListener;
+import com.orthodoxcraft.devotion.ChatDevotionView;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
+import com.orthodoxcraft.devotion.DevotionView;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.devotion.PriestListener;
 import com.orthodoxcraft.devotion.PriestSubcommand;
@@ -45,7 +47,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -74,6 +75,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private Priests priests;
     private Sounds sounds;
     private CalendarView calendarView;
+    private DevotionView devotionView;
     private final SettableClock clock = new SettableClock(Clock.systemUTC());
 
     @Override
@@ -93,6 +95,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private void createServices() {
         sounds = new Sounds(() -> settings().sounds());
         calendarView = new ChatCalendarView(messages, sounds);
+        devotionView = new ChatDevotionView(messages, sounds);
         cooldowns = new Cooldowns(this, clock, c -> settings().cooldown(c));
         scores = new YamlScoreIndex(new File(getDataFolder(), "scores.yml"), getLogger(), clock);
         virtue = new VirtueService(
@@ -110,12 +113,11 @@ public class OrthodoxCraft extends JavaPlugin {
 
     private void registerListeners() {
         var pm = getServer().getPluginManager();
-        pm.registerEvents(new PriestListener(priests, devotion, messages, sounds), this);
+        pm.registerEvents(new PriestListener(priests, devotion, devotionView), this);
         pm.registerEvents(new SinListener(this), this);
-        pm.registerEvents(new VirtueJoinListener(this), this);
+        pm.registerEvents(new VirtueJoinListener(this, virtue), this);
         pm.registerEvents(new FastingListener(this), this);
-        pm.registerEvents(
-                new CalendarJoinListener(this, this::calendar, this::settings, this::raisedCap, calendarView), this);
+        pm.registerEvents(new CalendarJoinListener(this, this::calendar, this::settings, calendarView), this);
         pm.registerEvents(new ProfanityListener(this), this);
         pm.registerEvents(new PaschalGreetingListener(this), this);
         pm.registerEvents(new AlmsListener(this), this);
@@ -125,7 +127,7 @@ public class OrthodoxCraft extends JavaPlugin {
         var scheduler = getServer().getScheduler();
         // Keeps "today" on the HUD right across midnight, and saves the score index.
         scheduler.runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
-        var feasts = new FeastAnnouncer(this::calendar, this::settings, this::raisedCap, getServer(), calendarView);
+        var feasts = new FeastAnnouncer(this::calendar, this::settings, getServer(), calendarView);
         scheduler.runTaskTimer(this, feasts, FEAST_CHECK_TICKS, FEAST_CHECK_TICKS);
     }
 
@@ -138,14 +140,19 @@ public class OrthodoxCraft extends JavaPlugin {
 
     private void registerCommands() {
         var admin = new AdminCommand(
-                        messages, this::reload, () -> getPluginMeta().getVersion())
+                        messages, this::reload, () -> getPluginMeta().getVersion(), () -> configVersion)
                 .register("priest", new PriestSubcommand(messages, priests));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
-            reg.register("pray", "Pray", new PrayCommand(devotion, messages, sounds));
+            reg.register("pray", "Pray", new PrayCommand(devotion, devotionView, messages));
             reg.register(
-                    "confess", "Confess (near a lectern or priest)", new ConfessCommand(devotion, messages, sounds));
-            reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
+                    "confess",
+                    "Confess (near a lectern or priest)",
+                    new ConfessCommand(devotion, devotionView, messages));
+            reg.register(
+                    "virtue",
+                    "Show virtue scores",
+                    new VirtueCommand(virtue, scores, messages, this::settings, getServer()));
             reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
             reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), admin);
         });
@@ -187,11 +194,6 @@ public class OrthodoxCraft extends JavaPlugin {
         return FeastEvents.on(settings, calendar, date);
     }
 
-    /** The feast-day virtue cap, if it's above the daily one. Calendar code reads it from here, not from virtue. */
-    private OptionalInt raisedCap() {
-        return settings.virtue().balance().raisedCap();
-    }
-
     private void everyMinute() {
         getServer().getOnlinePlayers().forEach(virtue::refreshDisplay);
         // Snapshot here, write off the main thread.
@@ -223,11 +225,6 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public OrthodoxCalendar calendar() {
         return calendar;
-    }
-
-    /** The server's {@code config-version}; below {@link ConfigUpgrade#CURRENT_VERSION}, keys may be missing. */
-    public int configVersion() {
-        return configVersion;
     }
 
     public Cooldowns cooldowns() {

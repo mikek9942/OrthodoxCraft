@@ -9,8 +9,9 @@ general:
 
 admin:
   reloaded: "<gold>☦ OrthodoxCraft reloaded."
-  version: "<gold>☦ OrthodoxCraft <version>"
-  usage: "<red>Usage: /oc reload | /oc version | /oc priest [remove]"
+  version: "<gold>☦ OrthodoxCraft <version> <gray>(config-version <config>)"
+  usage: "<red>Usage: /oc <commands>"
+  usage-priest: "<red>Usage: /oc priest [remove]"
   priest-placed: "<gold>☦ Priest placed. <gray>Players right-click him to confess."
   priest-removed: "<gray>Priest removed."
   priest-none: "<red>No priest within <radius> blocks."

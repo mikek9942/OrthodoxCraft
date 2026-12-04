@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.TestSources;
 import com.orthodoxcraft.core.AdminCommand;
@@ -40,12 +41,13 @@ class PriestTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        new MutableClock().useIn(plugin); // an ordinary day, not a feast
         world = server.addSimpleWorld("world");
         player = server.addPlayer();
         player.teleport(new Location(world, 0, 64, 0));
         server.getScheduler().performTicks(40); // join greeting
         drain();
-        admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1")
+        admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1", () -> 7)
                 .register("priest", new PriestSubcommand(plugin.messages(), plugin.priests()));
     }
 
@@ -134,9 +136,15 @@ class PriestTest {
     @Test
     void unknownSubcommandShowsUsage() {
         admin.execute(TestSources.of(player), new String[] {"smite"});
-        assertTrue(plain(player.nextComponentMessage()).startsWith("Usage: /oc"));
+        assertEquals("Usage: /oc reload|version|priest", plain(player.nextComponentMessage()));
         admin.execute(TestSources.of(player), new String[] {});
         assertTrue(plain(player.nextComponentMessage()).startsWith("Usage: /oc"));
+    }
+
+    @Test
+    void versionShowsTheConfigVersion() {
+        admin.execute(TestSources.of(player), new String[] {"version"});
+        assertEquals("☦ OrthodoxCraft 1 (config-version 7)", plain(player.nextComponentMessage()));
     }
 
     @Test

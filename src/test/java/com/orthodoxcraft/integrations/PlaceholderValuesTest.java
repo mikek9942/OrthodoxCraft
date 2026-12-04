@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import java.util.ArrayList;
 import java.util.List;
@@ -32,6 +33,7 @@ class PlaceholderValuesTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        new MutableClock().useIn(plugin); // an ordinary day, not a feast
         var virtue = plugin.virtue();
         values = new PlaceholderValues(
                 virtue::published, plugin.scores(), virtue::snapshot, plugin::calendar, plugin.messages());
