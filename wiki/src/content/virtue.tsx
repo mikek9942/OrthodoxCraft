@@ -67,10 +67,10 @@ export default definePage({
           [
             'Recover',
             <>
-              <Cmd>/confess</Cmd> at a lectern, daily
+              <Cmd>/confess</Cmd> at a lectern or priest, daily
             </>,
           ],
-          ['Shown in', 'Tab list; sidebar with /virtue hud'],
+          ['Shown in', 'Tab list; sidebar or bar with /virtue hud'],
         ]}
       />
 
@@ -97,6 +97,10 @@ export default definePage({
           </li>
           <li>
             <strong>Sidebar:</strong> <Cmd>/virtue hud</Cmd> shows title, score, today's gain and the next title. Run it again to hide it.
+          </li>
+          <li>
+            <strong>Bar:</strong> <Cmd>/virtue hud bar</Cmd> shows title and score at the top of the screen. It fills as you near the next
+            title: green for titles with blessings, white for none, red for burdens.
           </li>
           <li>
             <strong>Above the hotbar:</strong> each change as it happens.
@@ -221,7 +225,7 @@ export default definePage({
 
       <Section {...s.confession}>
         <p>
-          <Cmd>/confess</Cmd> within {radius} blocks of a lectern recovers {recoverPercent}% of a negative score, at most {recoverMax}, once a day. It
+          <Cmd>/confess</Cmd> within {radius} blocks of a lectern or a priest, or right-clicking a priest, recovers {recoverPercent}% of a negative score, at most {recoverMax}, once a day. It
           never takes you above 0. <PageLink to="commands#confess">Details</PageLink>
         </p>
         <p>

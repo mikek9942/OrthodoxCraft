@@ -5,6 +5,8 @@ import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Settings;
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -22,6 +24,7 @@ public final class VirtueService {
     private final VirtueView view;
     private final VirtueEffects effects;
     private final VirtueDisplay display;
+    private final ScoreIndex index;
     private final Clock clock;
     private final Predicate<LocalDate> feastDay;
 
@@ -32,8 +35,9 @@ public final class VirtueService {
             VirtueView view,
             VirtueEffects effects,
             VirtueDisplay display,
+            ScoreIndex index,
             Clock clock) {
-        this(settings, store, messages, view, effects, display, clock, day -> false);
+        this(settings, store, messages, view, effects, display, index, clock, day -> false);
     }
 
     /** {@code feastDay} says whether a date (in the config timezone) is a great feast, which raises the daily cap. */
@@ -44,6 +48,7 @@ public final class VirtueService {
             VirtueView view,
             VirtueEffects effects,
             VirtueDisplay display,
+            ScoreIndex index,
             Clock clock,
             Predicate<LocalDate> feastDay) {
         this.settings = settings;
@@ -52,6 +57,7 @@ public final class VirtueService {
         this.view = view;
         this.effects = effects;
         this.display = display;
+        this.index = index;
         this.clock = clock;
         this.feastDay = feastDay;
     }
@@ -67,14 +73,39 @@ public final class VirtueService {
     }
 
     public VirtueSnapshot snapshot(Player p) {
-        return VirtueRules.snapshot(settings.get().titles(), score(p));
+        return snapshot(store.score(p));
+    }
+
+    /** Snapshot for a raw score, e.g. an offline player's from the index. */
+    public VirtueSnapshot snapshot(int score) {
+        Settings s = settings.get();
+        return VirtueRules.snapshot(s.titles(), VirtueRules.clamp(s.balance(), score));
+    }
+
+    /** A player's last known score by name, online or not. */
+    public Optional<IndexEntry> find(String name) {
+        return index.byName(name);
+    }
+
+    /** The {@code n} highest scores ever recorded. */
+    public List<IndexEntry> top(int n) {
+        return index.top(n);
+    }
+
+    /** Writes the score index, if it changed. */
+    public void saveIndex() {
+        index.flush();
     }
 
     /** Snapshot plus today's gain, for displays. */
     public VirtueStatus status(Player p) {
         Settings s = settings.get();
+        int score = score(p);
         return new VirtueStatus(
-                snapshot(p), store.dailyGain(p).on(today(s)), balanceToday(s).dailyGainCap());
+                VirtueRules.snapshot(s.titles(), score),
+                store.dailyGain(p).on(today(s)),
+                balanceToday(s).dailyGainCap(),
+                VirtueRules.progress(s.titles(), s.balance(), score));
     }
 
     /**
@@ -92,27 +123,41 @@ public final class VirtueService {
         if (outcome.points() > 0) store.setDailyGain(p, new DailyGain(today, gainedToday + outcome.points()));
         if (outcome.titleChanged()) refreshEffects(p);
         refreshDisplay(p);
+        record(p);
         view.deedApplied(p, outcome, messages.get("reasons." + deed.key(), reasonArgs));
     }
 
-    /** Effects and display, after a score change, join or reload. */
+    /** Effects, display and index, after a score change, join or reload. */
     public void refresh(Player p) {
         refreshEffects(p);
         refreshDisplay(p);
+        record(p);
     }
 
-    /** Shows the player's virtue in the tab list (and sidebar), or removes it if the feature is off. */
+    private void record(Player p) {
+        index.put(new IndexEntry(p.getUniqueId(), p.getName(), score(p)));
+    }
+
+    /** Shows the player's virtue in the tab list (and HUD), or removes it if the feature is off. */
     public void refreshDisplay(Player p) {
-        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.sidebar(p));
+        if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.hud(p));
         else display.clear(p);
     }
 
-    /** Flips the player's sidebar and returns the new state. */
-    public boolean toggleSidebar(Player p) {
-        boolean on = !store.sidebar(p);
-        store.setSidebar(p, on);
+    public HudMode hud(Player p) {
+        return store.hud(p);
+    }
+
+    public void setHud(Player p, HudMode mode) {
+        store.setHud(p, mode);
         refreshDisplay(p);
-        return on;
+    }
+
+    /** Off becomes the sidebar; anything else turns off. Returns the new mode. */
+    public HudMode toggleHud(Player p) {
+        HudMode mode = store.hud(p) == HudMode.OFF ? HudMode.SIDEBAR : HudMode.OFF;
+        setHud(p, mode);
+        return mode;
     }
 
     public void clearDisplay(Player p) {

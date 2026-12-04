@@ -10,7 +10,15 @@ general:
 admin:
   reloaded: "<gold>☦ OrthodoxCraft reloaded."
   version: "<gold>☦ OrthodoxCraft <version>"
-  usage: "<red>Usage: /oc reload | /oc version"
+  usage: "<red>Usage: /oc reload | /oc version | /oc priest [remove]"
+  priest-placed: "<gold>☦ Priest placed. <gray>Players right-click him to confess."
+  priest-removed: "<gray>Priest removed."
+  priest-none: "<red>No priest within 5 blocks."
+
+# The priest NPC placed with /oc priest.
+priest:
+  name: "<gold>Priest"
+  description: "<gray>Right-click to confess"
 
 virtue:
   gain: "<green>+<points> virtue</green> <gray>(<reason>)"
@@ -20,13 +28,19 @@ virtue:
   show: "<gold>☦ <player></gold> <gray>—</gray> <yellow><title></yellow> <gray>(<score> virtue)"
   show-effects: "<gray>Effects: <effects>"
   show-next: "<gray><points> to <yellow><title>"
-  hud-on: "<gray>Virtue sidebar on. <dark_gray>/virtue hud to hide"
-  hud-off: "<gray>Virtue sidebar off."
-  usage: "Usage: /virtue <player> | /virtue hud | /virtue set <player> <score>"
+  hud-sidebar: "<gray>Virtue sidebar on. <dark_gray>/virtue hud to hide"
+  hud-bar: "<gray>Virtue bar on. <dark_gray>/virtue hud off to hide"
+  hud-off: "<gray>Virtue HUD off."
+  top-header: "<gold>☦ Most virtuous"
+  top-line: "<gray><rank>.</gray> <player> <dark_gray>—</dark_gray> <yellow><title></yellow> <gray>(<score>)"
+  top-empty: "<gray>No scores yet."
+  unknown-player: "<red>No one called <player> has played here."
+  usage: "Usage: /virtue <player> | /virtue top | /virtue hud [sidebar|bar|off] | /virtue set <player> <score>"
+  usage-hud: "<red>Usage: /virtue hud [sidebar|bar|off]"
   usage-set: "<red>Usage: /virtue set <player> <score>"
   not-a-number: "<red>Not a number: <value>"
 
-# Tab list and the /virtue hud sidebar.
+# Tab list and the /virtue hud sidebar and bar.
 display:
   footer: "<gold>☦</gold> <yellow><title></yellow> <gray>· <score> virtue"
   list-name: "<player> <dark_gray>[<gray><title></gray>]"
@@ -35,6 +49,7 @@ display:
   sidebar-score: "<gray>Score <white><score>"
   sidebar-today: "<gray>Today <white>+<gained></white>/<cap>"
   sidebar-next: "<gray>Next <white><title></white> at <min>"
+  bar: "<yellow><title></yellow> <gray>· <white><score></white> virtue"
 
 # Title effects, listed by /virtue.
 effect:
@@ -58,7 +73,7 @@ pray:
   cooldown: "<gray>Pray without ceasing, but you may earn virtue again in <seconds>s."
 
 confess:
-  no-lectern: "<gray>You must stand before an analogion (a lectern) to confess."
+  no-lectern: "<gray>Confess before an analogion (a lectern) or a priest."
   nothing: "<gray>You examine your conscience and find little to confess. Glory to God."
   cooldown: "<gray>You confessed recently. Return in <time>."
   done: "<gold>+<points> virtue <gray>(now <score>). For real confession, see your priest."

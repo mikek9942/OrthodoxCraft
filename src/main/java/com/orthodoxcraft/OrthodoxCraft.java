@@ -13,6 +13,8 @@ import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
 import com.orthodoxcraft.devotion.PrayCommand;
+import com.orthodoxcraft.devotion.PriestListener;
+import com.orthodoxcraft.devotion.Priests;
 import com.orthodoxcraft.fasting.FastingListener;
 import com.orthodoxcraft.virtue.AttributeVirtueEffects;
 import com.orthodoxcraft.virtue.ChatVirtueView;
@@ -22,7 +24,9 @@ import com.orthodoxcraft.virtue.TabVirtueDisplay;
 import com.orthodoxcraft.virtue.VirtueCommand;
 import com.orthodoxcraft.virtue.VirtueJoinListener;
 import com.orthodoxcraft.virtue.VirtueService;
+import com.orthodoxcraft.virtue.YamlScoreIndex;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.io.File;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
@@ -43,6 +47,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private Messages messages;
     private VirtueService virtue;
     private DevotionService devotion;
+    private Priests priests;
     private final Clock clock = Clock.systemUTC();
 
     @Override
@@ -57,18 +62,19 @@ public class OrthodoxCraft extends JavaPlugin {
                 new ChatVirtueView(messages),
                 new AttributeVirtueEffects(this),
                 new TabVirtueDisplay(messages),
+                new YamlScoreIndex(new File(getDataFolder(), "scores.yml"), getLogger()),
                 clock,
                 this::isGreatFeast);
-        devotion = new DevotionService(this::settings, virtue);
+        priests = new Priests(this);
+        devotion = new DevotionService(this::settings, virtue, priests);
 
         var pm = getServer().getPluginManager();
+        pm.registerEvents(new PriestListener(this), this);
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
         getServer().getOnlinePlayers().forEach(virtue::refresh);
-        // Keeps "today" on the sidebar right across midnight.
-        getServer()
-                .getScheduler()
-                .runTaskTimer(this, this::refreshDisplays, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
+        // Keeps "today" on the HUD right across midnight, and saves the score index.
+        getServer().getScheduler().runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
         getServer()
                 .getScheduler()
                 .runTaskTimer(
@@ -85,7 +91,7 @@ public class OrthodoxCraft extends JavaPlugin {
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
             reg.register("pray", "Pray", new PrayCommand(this));
-            reg.register("confess", "Confess (near a lectern)", new ConfessCommand(this));
+            reg.register("confess", "Confess (near a lectern or priest)", new ConfessCommand(this));
             reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
             reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
             reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), new AdminCommand(this));
@@ -104,6 +110,7 @@ public class OrthodoxCraft extends JavaPlugin {
             virtue.clearEffects(p);
             virtue.clearDisplay(p);
         }
+        virtue.saveIndex();
     }
 
     /** Re-reads config.yml and messages.yml. Main thread only. */
@@ -119,8 +126,9 @@ public class OrthodoxCraft extends JavaPlugin {
         return feast != null && feast.isGreat();
     }
 
-    private void refreshDisplays() {
+    private void everyMinute() {
         getServer().getOnlinePlayers().forEach(virtue::refreshDisplay);
+        virtue.saveIndex();
     }
 
     private void loadSettings() {
@@ -147,6 +155,10 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public DevotionService devotion() {
         return devotion;
+    }
+
+    public Priests priests() {
+        return priests;
     }
 
     /** The one clock every feature reads, so tests and a future date override control time in one place. */

@@ -13,14 +13,14 @@ public final class PdcVirtueStore implements VirtueStore {
     private final NamespacedKey scoreKey;
     private final NamespacedKey gainDayKey;
     private final NamespacedKey gainedKey;
-    private final NamespacedKey sidebarKey;
+    private final NamespacedKey hudKey;
     private final Map<Cooldown, NamespacedKey> cooldownKeys = new EnumMap<>(Cooldown.class);
 
     public PdcVirtueStore(Plugin plugin) {
         scoreKey = new NamespacedKey(plugin, "virtue");
         gainDayKey = new NamespacedKey(plugin, "gain-day");
         gainedKey = new NamespacedKey(plugin, "gained");
-        sidebarKey = new NamespacedKey(plugin, "sidebar");
+        hudKey = new NamespacedKey(plugin, "hud");
         for (Cooldown c : Cooldown.values()) cooldownKeys.put(c, new NamespacedKey(plugin, "cooldown-" + c.key()));
     }
 
@@ -50,13 +50,14 @@ public final class PdcVirtueStore implements VirtueStore {
     }
 
     @Override
-    public boolean sidebar(Player p) {
-        return p.getPersistentDataContainer().getOrDefault(sidebarKey, PersistentDataType.BOOLEAN, false);
+    public HudMode hud(Player p) {
+        HudMode m = HudMode.parse(p.getPersistentDataContainer().get(hudKey, PersistentDataType.STRING));
+        return m == null ? HudMode.OFF : m;
     }
 
     @Override
-    public void setSidebar(Player p, boolean on) {
-        p.getPersistentDataContainer().set(sidebarKey, PersistentDataType.BOOLEAN, on);
+    public void setHud(Player p, HudMode mode) {
+        p.getPersistentDataContainer().set(hudKey, PersistentDataType.STRING, mode.key());
     }
 
     @Override
