@@ -14,6 +14,7 @@ const s = sections({
   config: 'config.yml reference',
   messages: 'messages.yml',
   permissions: 'Permissions',
+  placeholders: 'PlaceholderAPI',
   data: 'Data storage',
 });
 
@@ -209,6 +210,25 @@ wiki/                  this wiki (React)`}
             <CodeStack items={usagesFor(node)} />,
           ])}
         />
+      </Section>
+
+      <Section {...s.placeholders}>
+        <p>
+          With <a href="https://placeholderapi.com">PlaceholderAPI</a> installed, other plugins can show these. No setup needed.
+        </p>
+        <DataTable
+          columns={['Placeholder', 'Value']}
+          rows={[
+            ['score', 'Virtue score'],
+            ['title', 'Title'],
+            ['next', 'Next title; empty at the top'],
+            ['next_points', 'Points to the next title'],
+            ['today', 'Virtue gained today (online only)'],
+            ['cap', "Today's gain cap (online only)"],
+            ['fast', "Today's fasting rule"],
+          ].map(([name, value]) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, value])}
+        />
+        <p>Offline players show their last known score, title and next title.</p>
       </Section>
 
       <Section {...s.data}>

@@ -42,7 +42,6 @@ export const planned: { feature: string; notes: string }[] = [
     notes: 'Downloads automatically on join. Custom textures for icons, prayer ropes, censers and holy water using vanilla base items.',
   },
   { feature: 'Church bell and chant sounds', notes: 'Part of the resource pack; used by `/pray`, `/confess` and feasts.' },
-  { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
 ];
 
 export const ideas: string[] = [

@@ -21,6 +21,7 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 | `devotion` | `DevotionService` (pray/confess actions), `/pray`, `/confess`, alms |
 | `fasting` | `FastRules` (pure), breaking-the-fast penalty |
 | `chat` | profanity, Paschal greeting |
+| `integrations` | optional hooks into other plugins: PlaceholderAPI (`PlaceholderHook` is the only class importing it) |
 
 ## Code rules
 

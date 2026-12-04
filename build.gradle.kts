@@ -21,10 +21,12 @@ version = providers.exec {
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/") { name = "papermc" }
+    maven("https://repo.extendedclip.com/releases/") { name = "placeholderapi" }
 }
 
 dependencies {
     compileOnly(libs.paper.api)
+    compileOnly(libs.placeholderapi) { isTransitive = false }
     testImplementation(libs.paper.api.test)
     testImplementation(libs.mockbukkit)
     testImplementation(platform(libs.junit.bom))

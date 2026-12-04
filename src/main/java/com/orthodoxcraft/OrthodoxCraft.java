@@ -16,6 +16,7 @@ import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.devotion.PriestListener;
 import com.orthodoxcraft.devotion.Priests;
 import com.orthodoxcraft.fasting.FastingListener;
+import com.orthodoxcraft.integrations.PlaceholderHook;
 import com.orthodoxcraft.virtue.AttributeVirtueEffects;
 import com.orthodoxcraft.virtue.ChatVirtueView;
 import com.orthodoxcraft.virtue.PdcVirtueStore;
@@ -31,6 +32,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import org.bukkit.plugin.java.JavaPlugin;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Plugin entry point. Holds the current {@link Settings}, {@link Messages} and calendar, all of which are replaced
@@ -46,6 +48,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private volatile OrthodoxCalendar calendar;
     private Messages messages;
     private VirtueService virtue;
+    private @Nullable Runnable unregisterPlaceholders;
     private DevotionService devotion;
     private Priests priests;
     private final Clock clock = Clock.systemUTC();
@@ -87,6 +90,8 @@ public class OrthodoxCraft extends JavaPlugin {
         pm.registerEvents(new ProfanityListener(this), this);
         pm.registerEvents(new PaschalGreetingListener(this), this);
         pm.registerEvents(new AlmsListener(this), this);
+        // PlaceholderHook is the only class that touches PlaceholderAPI; it's never loaded without it.
+        if (pm.isPluginEnabled("PlaceholderAPI")) unregisterPlaceholders = PlaceholderHook.register(this);
 
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
@@ -105,6 +110,7 @@ public class OrthodoxCraft extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (unregisterPlaceholders != null) unregisterPlaceholders.run();
         if (virtue == null) return;
         for (var p : getServer().getOnlinePlayers()) {
             virtue.clearEffects(p);

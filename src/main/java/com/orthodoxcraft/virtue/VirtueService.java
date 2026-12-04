@@ -7,6 +7,7 @@ import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
@@ -85,6 +86,11 @@ public final class VirtueService {
     /** A player's last known score by name, online or not. */
     public Optional<IndexEntry> find(String name) {
         return index.byName(name);
+    }
+
+    /** A player's last known score by UUID, online or not. */
+    public Optional<IndexEntry> findById(UUID id) {
+        return index.byId(id);
     }
 
     /** The {@code n} highest scores ever recorded. */
