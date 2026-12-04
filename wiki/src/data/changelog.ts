@@ -1,14 +1,48 @@
-// Release notes, newest first. The newest entry sets the plugin version shown across the wiki.
+// Release notes, newest first. The newest released entry sets the plugin version shown across the wiki.
+// Work merged but not yet tagged goes in one entry at the top with version: UNRELEASED and no date.
 // Items use inline markup: `code` and [label](href).
 
-export interface ChangelogEntry {
-  version: string;
-  /** ISO date, e.g. 2026-12-01 */
-  date: string;
-  items: string[];
-}
+export const UNRELEASED = 'Unreleased';
+
+export type ChangelogEntry =
+  | {
+      /** SemVer without the v, e.g. 0.5.0; a vX.Y.Z tag must match the newest one. */
+      version: string;
+      /** ISO date, e.g. 2026-12-01 */
+      date: string;
+      items: string[];
+    }
+  | { version: typeof UNRELEASED; date?: undefined; items: string[] };
+
+export type Release = ChangelogEntry & { date: string };
 
 export const changelog: ChangelogEntry[] = [
+  {
+    version: UNRELEASED,
+    items: [
+      'Sounds are configurable under `sounds:`, ready for a resource pack.',
+      '`prayer.regen-seconds` sets the heal after `/pray`.',
+      '`config-version` and a log warning listing missing keys. See [Upgrading](admin.html#upgrading).',
+      '`cooldowns.confess` defaults to 1 day. A missing `timezone` defaults to `America/New_York`.',
+      'Bad config values always log a warning.',
+      'An unreadable `scores.yml` is kept as `scores.yml.broken-<time>`. See [Data storage](admin.html#data).',
+      'Title effects return after death.',
+      '`/virtue top`: tied scores share a rank; scores of 0 are left out.',
+      'The new title is announced after a confession or `/virtue set`.',
+      "With the display off, other plugins' tab list and scoreboards are left alone.",
+      'The sidebar steps aside for other scoreboard plugins, keeps team colours, no longer flickers and restores the previous scoreboard. See [Tab and scoreboard plugins](admin.html#scoreboards).',
+      'The bar colour follows hearts and luck.',
+      '`/virtue hud` usage lists the modes.',
+      '`features.feast-events: false` also removes the higher feast cap.',
+      "A feast isn't announced twice after a timezone change.",
+      'Profanity in Greek and Cyrillic letters is matched.',
+      '`/pray` cooldown reads e.g. "5m".',
+      'Priest clicks work under spawn protection.',
+      '`/virtue set` without permission says so.',
+      '`/oc priest remove` shows the radius searched.',
+      'messages.yml: `pray.cooldown` uses `<time>` (`<seconds>` still works); `admin.priest-none` takes `<radius>`, `admin.usage` `<commands>` (new `admin.usage-priest`), `admin.version` `<config>`, `virtue.usage` and `virtue.usage-hud` `<modes>`; `virtue.unknown-player` reworded. See [messages.yml](admin.html#messages).',
+    ],
+  },
   {
     version: '0.5.0',
     date: '2026-12-03',
@@ -85,6 +119,14 @@ export const changelog: ChangelogEntry[] = [
   },
 ];
 
+export const isReleased = (e: ChangelogEntry): e is Release => e.version !== UNRELEASED;
+
+/** Released entries, newest first. */
+export const releases: Release[] = changelog.filter(isReleased);
+
+/** Changes merged since the last release, if any; only ever the first entry. */
+export const unreleased: ChangelogEntry | undefined = changelog[0]?.version === UNRELEASED ? changelog[0] : undefined;
+
 /** The newest release; its version is the plugin version the wiki documents. */
-export const latest = changelog[0];
+export const latest: Release = releases[0];
 export const pluginVersion = latest.version;

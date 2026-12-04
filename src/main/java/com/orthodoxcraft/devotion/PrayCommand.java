@@ -1,38 +1,32 @@
 package com.orthodoxcraft.devotion;
 
-import static com.orthodoxcraft.core.Messages.arg;
-
-import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.core.Actors;
+import com.orthodoxcraft.core.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
-import org.bukkit.Sound;
 import org.bukkit.entity.Player;
 
-/** {@code /pray}: chat view of {@link DevotionService#pray}. */
+/** {@code /pray}: {@link DevotionService#pray}, shown through the {@link DevotionView}. */
 public final class PrayCommand implements BasicCommand {
 
-    private final OrthodoxCraft plugin;
+    private final DevotionService devotion;
+    private final DevotionView view;
+    private final Messages messages;
 
-    public PrayCommand(OrthodoxCraft plugin) {
-        this.plugin = plugin;
+    /** {@code messages}: only for telling the console it can't pray. */
+    public PrayCommand(DevotionService devotion, DevotionView view, Messages messages) {
+        this.devotion = devotion;
+        this.view = view;
+        this.messages = messages;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        var msg = plugin.messages();
         Player p = Actors.player(source);
         if (p == null) {
-            msg.send(source.getSender(), "general.players-only");
+            messages.send(source.getSender(), "general.players-only");
             return;
         }
-        switch (plugin.devotion().pray(p)) {
-            case PrayResult.Disabled _ -> msg.send(p, "general.feature-disabled");
-            case PrayResult.Wait w -> msg.send(p, "pray.cooldown", arg("seconds", w.seconds()));
-            case PrayResult.Prayed _ -> {
-                msg.send(p, "pray.prayer");
-                p.playSound(p.getLocation(), Sound.BLOCK_BELL_USE, 1f, 0.8f);
-            }
-        }
+        view.prayed(p, devotion.pray(p));
     }
 }

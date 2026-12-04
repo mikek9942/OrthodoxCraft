@@ -13,9 +13,11 @@ import org.jspecify.annotations.Nullable;
 public final class PaschalGreeting {
 
     private static final int FLAGS = Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE;
-    private static final Pattern GREETING =
+    /** The patterns chat is matched against; the wiki lists them. */
+    public static final Pattern GREETING =
             Pattern.compile("christ is risen|χριστ[οὸό]ς [αἀ]ν[εέ]στη|христос воскресе", FLAGS);
-    private static final Pattern REPLY =
+
+    public static final Pattern REPLY =
             Pattern.compile("(truly|indeed) he is risen|[αἀ]ληθ[ωῶ]ς [αἀ]ν[εέ]στη|воистину воскресе", FLAGS);
 
     private final long windowMillis;

@@ -1,8 +1,8 @@
 package com.orthodoxcraft.chat;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.core.Cooldown;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import io.papermc.paper.event.player.AsyncChatEvent;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -14,7 +14,8 @@ import org.bukkit.event.Listener;
 /** Rewards answering the Paschal greeting during Paschal season. Async chat; score changes hop to the main thread. */
 public final class PaschalGreetingListener implements Listener {
 
-    private static final long REPLY_WINDOW_MS = 60_000;
+    /** How long after a greeting a reply counts. */
+    public static final long REPLY_WINDOW_MS = 60_000;
 
     private final OrthodoxCraft plugin;
     private final PaschalGreeting greeting = new PaschalGreeting(REPLY_WINDOW_MS);
@@ -36,7 +37,7 @@ public final class PaschalGreetingListener implements Listener {
             greeting.greet(p.getUniqueId(), now);
         } else if (PaschalGreeting.isReply(text) && greeting.reply(p.getUniqueId(), now)) {
             plugin.getServer().getScheduler().runTask(plugin, () -> {
-                if (p.isOnline() && plugin.virtue().tryCooldown(p, Cooldown.PASCHAL_REPLY) == 0) {
+                if (p.isOnline() && plugin.cooldowns().tryStart(p, Cooldown.PASCHAL_REPLY) == 0) {
                     plugin.virtue().deed(p, Deed.PASCHAL_REPLY);
                 }
             });

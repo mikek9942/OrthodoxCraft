@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.orthodoxcraft.core.Settings;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -14,7 +13,7 @@ import org.junit.jupiter.params.provider.CsvSource;
 /** Pure rules: no server, no MockBukkit. */
 class VirtueRulesTest {
 
-    private static final List<Title> TITLES = Settings.DEFAULT_TITLES;
+    private static final List<Title> TITLES = VirtueSettings.DEFAULT_TITLES;
     private static final VirtueBalance B = VirtueBalance.DEFAULT;
 
     @ParameterizedTest
@@ -36,12 +35,15 @@ class VirtueRulesTest {
         "-100, Prodigal"
     })
     void titlesAreSymmetricAroundZero(int score, String title) {
-        assertEquals(title, VirtueRules.title(TITLES, score));
+        assertEquals(title, VirtueRules.titleFor(TITLES, score).name());
     }
 
     @Test
     void lowestTitleCatchesScoresBelowEveryMinimum() {
-        assertEquals("Faithful", VirtueRules.title(List.of(new Title(50, "Pious"), new Title(0, "Faithful")), -5));
+        assertEquals(
+                "Faithful",
+                VirtueRules.titleFor(List.of(new Title(50, "Pious"), new Title(0, "Faithful")), -5)
+                        .name());
     }
 
     @Test
@@ -112,12 +114,6 @@ class VirtueRulesTest {
     void onlyNegativeScoresCanConfess() {
         assertTrue(VirtueRules.canConfess(-1));
         assertFalse(VirtueRules.canConfess(0));
-    }
-
-    @ParameterizedTest
-    @CsvSource({"1000, 0, 0", "1000, 1000, 0", "1000, 1001, 1", "1000, 2000, 1", "1000, 2001, 2"})
-    void secondsLeftRoundsUpAndStopsAtZero(long now, long readyAt, long left) {
-        assertEquals(left, VirtueRules.secondsLeft(now, readyAt));
     }
 
     @ParameterizedTest

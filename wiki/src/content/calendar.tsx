@@ -1,13 +1,14 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
+import { WEEKDAYS, apostlesYears, calendar, fastLevel, feastOn, monthDay, type FastKey, type Weekday, type WeekdayRule } from '../data/calendar';
 import { FAST_LEVELS, FOOD_CLASSES, type FastLevel, type FoodClass } from '../data/fasting';
 import { PASCHA_YEARS, addDays, shownPascha, shownYear } from '../data/pascha';
-import { config, describeFoods } from '../data/plugin';
+import { config, describeFoods, message } from '../data/plugin';
 import { site } from '../site';
+import { FastBadge } from './badges';
 import {
   Cmd,
   DataTable,
   Details,
-  FastBadge,
   Infobox,
   Lead,
   PageLink,
@@ -45,47 +46,135 @@ const levelRows = (Object.keys(FAST_LEVELS) as FastLevel[]).map((level) => [
   ...(Object.keys(FOOD_CLASSES) as FoodClass[]).map((food) => (FAST_LEVELS[level].allows[food] ? 'Yes' : 'No')),
 ]);
 
-/* ---------- Movable periods: days from Pascha; dates computed for the next Pascha ---------- */
+/* ---------- Calendar rules, from OrthodoxCalendar via data/calendar.ts (generated/calendar.json) ---------- */
 
-interface Movable {
-  period: string;
-  /** Days from Pascha; omitted for fixed-date rows. */
-  days?: [from: number, to: number];
-  rule: ReactNode;
-  /** Show computed dates (false for rows that repeat a range above). */
-  dates?: boolean;
-  /** Fixed date text, for rows not tied to Pascha. */
-  fixed?: string;
+/** Period names where the wiki's wording differs from messages.yml's period.* text. */
+const periodOverrides: Record<string, string> = {
+  'bright-week': 'Pascha and Bright Week',
+  'after-pentecost': 'Pentecost and the week after',
+  'after-nativity': 'Nativity to Theophany',
+  theophany: 'Theophany',
+};
+const periodLabel = (key: string) => periodOverrides[key] ?? message(`period.${key}`);
+const feastName = (key: string) => (key === 'pascha' ? 'Pascha' : message(`feast.${key}`));
+const feastNameOn = (mmdd: string) => {
+  const feast = feastOn(mmdd);
+  if (!feast) throw new Error(`calendar.tsx: no feast on ${mmdd}`);
+  return feastName(feast.feast);
+};
+
+/** Saints whose day changes a rule. Must match the dates OrthodoxCalendar uses both ways, or the build fails. */
+const saints: Record<string, string> = {
+  '11-13': 'St John Chrysostom',
+  '11-25': 'St Catherine',
+  '12-04': 'St Barbara',
+  '12-06': 'St Nicholas',
+  '12-12': 'St Spyridon',
+};
+const saint = (mmdd: string) => {
+  const name = saints[mmdd];
+  if (!name) throw new Error(`calendar.tsx: no saint named for ${mmdd}`);
+  return name;
+};
+
+const DAY_LABELS: Record<Weekday, string> = { mon: 'Mon', tue: 'Tue', wed: 'Wed', thu: 'Thu', fri: 'Fri', sat: 'Sat', sun: 'Sun' };
+const dayList = (days: Weekday[]) => {
+  const labels = days.map((d) => DAY_LABELS[d]);
+  return labels.length === 2 ? labels.join(' and ') : labels.join(', ');
+};
+
+const Level = ({ fast }: { fast: FastKey }) => {
+  const level = fastLevel(fast);
+  return level ? <FastBadge level={level} /> : <>No fast</>;
+};
+
+/** A weekday rule as "Strict; Sat and Sun Wine & oil": the most common level, then the others by day. */
+function Rule({ rule }: { rule: WeekdayRule }) {
+  const groups = new Map<FastKey, Weekday[]>();
+  for (const d of WEEKDAYS) {
+    const fast = rule[d];
+    if (fast) groups.set(fast, [...(groups.get(fast) ?? []), d]);
+  }
+  const [main, ...rest] = [...groups.entries()].sort((a, b) => b[1].length - a[1].length);
+  return (
+    <>
+      <Level fast={main[0]} />
+      {rest.map(([fast, days]) => (
+        <Fragment key={fast}>
+          ; {dayList(days)} <Level fast={fast} />
+        </Fragment>
+      ))}
+    </>
+  );
 }
 
-const movable: Movable[] = [
-  { period: 'Week of the Publican and Pharisee', days: [-70, -64], rule: <FastBadge level="free" /> },
-  { period: 'Cheesefare Week', days: [-55, -49], rule: <FastBadge level="dairy" /> },
-  { period: 'Great Lent, weekdays', days: [-48, -9], rule: <FastBadge level="strict" /> },
-  { period: 'Great Lent, Sat and Sun', days: [-48, -9], rule: <FastBadge level="wine" />, dates: false },
-  { period: 'Annunciation in Lent', rule: <FastBadge level="fish" />, fixed: '25 Mar' },
-  { period: 'Lazarus Saturday', days: [-8, -8], rule: <FastBadge level="wine" /> },
-  { period: 'Palm Sunday', days: [-7, -7], rule: <FastBadge level="fish" /> },
-  {
-    period: 'Holy Week',
-    days: [-6, -1],
-    rule: (
-      <>
-        <FastBadge level="strict" />; Holy Thursday <FastBadge level="wine" />
-      </>
-    ),
-  },
-  { period: 'Pascha and Bright Week', days: [0, 6], rule: <FastBadge level="free" /> },
-  { period: 'Ascension', days: [39, 39], rule: 'No fast' },
-  { period: 'Pentecost and the week after', days: [49, 55], rule: <FastBadge level="free" /> },
-];
+const offsets = (from: number, to: number) => (from === to ? num(from) : `${num(from)} to ${num(to)}`);
+const paschaDates = (from: number, to: number) => dateRange(addDays(shownPascha, from), addDays(shownPascha, to));
+const fixedDates = (from: string, to: string) => dateRange(monthDay(from), monthDay(to));
+const byKey = <K extends string | number>(rows: [K, ReactNode[]][]) => rows.sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0)).map(([, row]) => row);
 
-const movableRows = movable.map((m) => [
-  m.period,
-  m.days ? (m.days[0] === m.days[1] ? num(m.days[0]) : `${num(m.days[0])} to ${num(m.days[1])}`) : '',
-  m.rule,
-  m.fixed ?? (m.days && m.dates !== false ? dateRange(addDays(shownPascha, m.days[0]), addDays(shownPascha, m.days[1])) : ''),
+/* Movable periods by days from Pascha, with dates for the next Pascha; then the dates that change them, and
+   great feasts outside them (Ascension). */
+const movableRows = byKey<number>([
+  ...calendar.movable.map((m): [number, ReactNode[]] => [m.from, [periodLabel(m.period), offsets(m.from, m.to), <Rule rule={m.fast} />, paschaDates(m.from, m.to)]]),
+  ...calendar.movableExceptions.map((e): [number, ReactNode[]] => {
+    const period = calendar.movable.find((m) => m.period === e.period)!;
+    return [period.from + 0.5, [`${feastNameOn(e.date)} in ${periodLabel(e.period)}`, '', <Level fast={e.fast} />, dayMonth(monthDay(e.date))]];
+  }),
+  ...calendar.feasts
+    .filter((f) => f.great && f.offset !== undefined && !calendar.movable.some((m) => f.offset! >= m.from && f.offset! <= m.to))
+    .map((f): [number, ReactNode[]] => [f.offset!, [feastName(f.feast), num(f.offset!), <Level fast={f.fast!} />, paschaDates(f.offset!, f.offset!)]]),
 ]);
+
+/* Fixed periods and days, in church-year order (from 1 September). */
+const churchYear = (mmdd: string) => (mmdd < '09-01' ? '1' : '0') + mmdd;
+const { apostles } = calendar;
+const fixedRows = byKey<string>([
+  ...calendar.fixed.map((f, _, all): [string, ReactNode[]] => {
+    const parts = all.filter((x) => x.period === f.period);
+    const at = parts.indexOf(f);
+    const label = periodLabel(f.period) + (parts.length < 2 ? '' : at === 0 ? `, to ${saint(f.to)}` : `, after ${saint(parts[at - 1].to)}`);
+    return [churchYear(f.from), [label, <Rule rule={f.fast} />, fixedDates(f.from, f.to)]];
+  }),
+  ...calendar.fixedExceptions
+    .filter((e) => e.days === 'all')
+    .map((e): [string, ReactNode[]] => [churchYear(e.date), [feastNameOn(e.date), <Level fast={e.fast} />, dayMonth(monthDay(e.date))]]),
+  [
+    churchYear(apostles.end),
+    [periodLabel('apostles-fast'), <Rule rule={apostles.fast} />, `Pascha + ${apostles.startOffset} to ${dayMonth(monthDay(apostles.end))}`],
+  ],
+]);
+
+/** The first year from the one shown whose Apostles' Fast lasts `days` days. */
+const nextApostlesYear = (days: number) => apostlesYears(days).find((y) => y >= shownYear);
+const [oneDayYear, noDaysYear] = [nextApostlesYear(1), nextApostlesYear(0)];
+
+/* Wednesdays and Fridays that aren't strict: great feasts (fish) and saints (wine and oil). */
+const wedFri = [
+  ...calendar.weekly,
+  ...calendar.fixedExceptions.filter((e) => e.days !== 'all' && e.days.every((d) => d === 'wed' || d === 'fri')),
+].sort((a, b) => churchYear(a.date).localeCompare(churchYear(b.date)));
+for (const d of wedFri) if (d.fast !== 'fish' && d.fast !== 'wine-oil') throw new Error(`calendar.tsx: unexpected ${d.fast} on Wed/Fri ${d.date}`);
+const wedFriFeasts = wedFri.filter((d) => d.fast === 'fish').map((d) => feastNameOn(d.date));
+const wedFriSaints = wedFri.filter((d) => d.fast === 'wine-oil').map((d) => `${saint(d.date)} ${dayMonth(monthDay(d.date))}`);
+for (const date of Object.keys(saints)) {
+  if (!wedFri.some((d) => d.date === date) && !calendar.fixed.some((f) => f.to === date)) {
+    throw new Error(`calendar.tsx: saint on ${date}, which OrthodoxCalendar no longer uses`);
+  }
+}
+
+/* Great feasts: fixed dates, then the movable ones. */
+const feastRows: ReactNode[][] = [
+  ...calendar.feasts.filter((f) => f.great && f.date).map((f) => [feastName(f.feast), dayMonth(monthDay(f.date!))]),
+  [
+    calendar.feasts
+      .filter((f) => f.great && f.offset !== undefined)
+      .sort((a, b) => a.offset! - b.offset!)
+      .map((f) => feastName(f.feast))
+      .join(', '),
+    'Movable, see above',
+  ],
+];
 
 /* ---------- Forbidden foods, from config.yml ---------- */
 
@@ -155,10 +244,10 @@ export default definePage({
         </p>
         <ul>
           <li>
-            Great feast (Presentation, Dormition, Nativity of the Theotokos): <FastBadge level="fish" />.
+            Great feast ({wedFriFeasts.join(', ')}): <FastBadge level="fish" />.
           </li>
           <li>
-            Major saint (St John Chrysostom 13 Nov, St Catherine 25 Nov, St Barbara 4 Dec, St Nicholas 6 Dec): <FastBadge level="wine" />.
+            Major saint ({wedFriSaints.join(', ')}): <FastBadge level="wine" />.
           </li>
         </ul>
       </Section>
@@ -168,49 +257,12 @@ export default definePage({
       </Section>
 
       <Section {...s.fixed}>
-        <DataTable
-          columns={['Period', 'Rule', 'Dates']}
-          rows={[
-            [
-              'Nativity Fast, to St Spyridon',
-              <>
-                <FastBadge level="fish" />; Wed and Fri <FastBadge level="strict" />
-              </>,
-              '15 Nov – 12 Dec',
-            ],
-            [
-              'Nativity Fast, after St Spyridon',
-              <>
-                <FastBadge level="strict" />; Sat and Sun <FastBadge level="wine" />
-              </>,
-              '13–24 Dec',
-            ],
-            ['Entrance of the Theotokos', <FastBadge level="fish" />, '21 Nov'],
-            ['Nativity to Theophany', <FastBadge level="free" />, '25 Dec – 4 Jan'],
-            ['Eve of Theophany', <FastBadge level="strict" />, '5 Jan'],
-            ['Theophany', <FastBadge level="free" />, '6 Jan'],
-            [
-              "Apostles' Fast",
-              <>
-                Mon, Wed, Fri <FastBadge level="strict" />; Tue, Thu <FastBadge level="wine" />; Sat, Sun <FastBadge level="fish" />
-              </>,
-              'Pascha + 57 to 28 Jun',
-            ],
-            [
-              'Dormition Fast',
-              <>
-                <FastBadge level="strict" />; Sat and Sun <FastBadge level="wine" />; Transfiguration <FastBadge level="fish" />
-              </>,
-              '1–14 Aug',
-            ],
-            ['Beheading of St John the Forerunner', <FastBadge level="strict" />, '29 Aug'],
-            ['Elevation of the Holy Cross', <FastBadge level="strict" />, '14 Sep'],
-          ]}
-        />
+        <DataTable columns={['Period', 'Rule', 'Dates']} rows={fixedRows} />
         <Details summary="Apostles' Fast length">
           <p>
-            The Apostles' Fast starts on the Monday after All Saints Sunday (Pascha + 57) and ends on the eve of Sts Peter and Paul. Its length depends on how
-            late Pascha falls. A late Pascha shortens it to a single day (2027) or removes it (2024).
+            The Apostles' Fast starts on the Monday after All Saints Sunday (Pascha + {apostles.startOffset}) and ends on the eve of Sts Peter and
+            Paul. Its length depends on how late Pascha falls.
+            {oneDayYear && noDaysYear && ` A late Pascha shortens it to a single day (${oneDayYear}) or removes it (${noDaysYear}).`}
           </p>
         </Details>
       </Section>
@@ -219,25 +271,12 @@ export default definePage({
         <p>
           Announced on join and shown by <Cmd>/fast</Cmd>.
         </p>
-        <DataTable
-          columns={['Feast', 'Date']}
-          rows={[
-            ['Nativity of Christ', '25 Dec'],
-            ['Theophany', '6 Jan'],
-            ['Presentation of Christ in the Temple', '2 Feb'],
-            ['Annunciation', '25 Mar'],
-            ['Transfiguration', '6 Aug'],
-            ['Dormition of the Theotokos', '15 Aug'],
-            ['Nativity of the Theotokos', '8 Sep'],
-            ['Elevation of the Holy Cross', '14 Sep'],
-            ['Entrance of the Theotokos into the Temple', '21 Nov'],
-            ['Palm Sunday, Pascha, Ascension, Pentecost', 'Movable, see above'],
-          ]}
-        />
+        <DataTable columns={['Feast', 'Date']} rows={feastRows} />
         <p>A feast inside a fast may relax it, as listed above; it never lifts it.</p>
         <p>
-          At midnight on each of these feasts, a bell rings for everyone online and the feast is announced. The daily virtue cap rises to{' '}
-          {config.virtue['feast-daily-gain-cap']}.
+          At midnight on each of these feasts, a sound plays for everyone online and the feast is announced. The daily virtue cap rises to{' '}
+          {config.virtue['feast-daily-gain-cap']}. With <Cmd>features.feast-events</Cmd> off, there's no sound or announcement and the cap stays at{' '}
+          {config.virtue['daily-gain-cap']}.
         </p>
       </Section>
 

@@ -1,8 +1,8 @@
 import type { ReactNode } from 'react';
 import { pluginVersion } from '../data/changelog';
 import { usagesFor } from '../data/commands';
-import { JAVA_VERSION, LECTERN_RADIUS } from '../data/constants';
-import { adminPermission, config, pluginMeta } from '../data/plugin';
+import { JAVA_VERSION, LECTERN_RADIUS, PLACEHOLDERS, RANGES, rangeText } from '../data/constants';
+import { adminPermission, config, permissionDefault, pluginMeta, type SoundConfig } from '../data/plugin';
 import { site } from '../site';
 import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, Num, SeeAlso, Section, Toc, definePage, sections } from '../kit';
 
@@ -12,14 +12,17 @@ const s = sections({
   install: 'Installing',
   build: 'Building from source',
   config: 'config.yml reference',
+  upgrading: 'Upgrading',
   messages: 'messages.yml',
   permissions: 'Permissions',
   placeholders: 'PlaceholderAPI',
+  scoreboards: 'Tab and scoreboard plugins',
   data: 'Data storage',
 });
 
-/** What each config.yml key does. Every key in config.yml needs an entry, or the build fails. */
+/** What each config.yml key does. Every key in config.yml needs an entry, and every entry a key, or the build fails. */
 const meanings: Record<string, ReactNode> = {
+  'config-version': "Layout version of the file. Don't edit; see Upgrading.",
   features: (
     <>
       Turn off <CodeList items={Object.keys(config.features)} conjunction="or" />
@@ -51,14 +54,26 @@ const meanings: Record<string, ReactNode> = {
   'cooldowns.confess': 'Seconds between confessions',
   'cooldowns.alms': 'Seconds between alms rewards',
   'cooldowns.paschal-reply': 'Seconds between Paschal reply rewards, per player',
+  'prayer.regen-seconds': (
+    <>
+      Regeneration after <Cmd>/pray</Cmd>, {rangeText(RANGES.prayerRegenSeconds)}. <Cmd>0</Cmd> turns the heal off.
+    </>
+  ),
   'confession.lectern-radius': (
     <>
-      Blocks from a lectern for <Cmd>/confess</Cmd>, {LECTERN_RADIUS.min}–{LECTERN_RADIUS.max}
+      Blocks from a lectern or priest for <Cmd>/confess</Cmd>, {rangeText(LECTERN_RADIUS)}
     </>
   ),
   'confession.recover-percent': 'Share of a negative score recovered per confession',
   'confession.recover-max': 'Most recovered per confession. Never goes above 0.',
   'sins.self-defence-seconds': 'Killing a player who hit you this recently costs nothing',
+  'sounds.pray': (
+    <>
+      After <Cmd>/pray</Cmd>
+    </>
+  ),
+  'sounds.confess': 'After a confession',
+  'sounds.feast-begins': 'When Pascha or a great feast begins',
   'fasting-foods.meat': (
     <>
       Forbidden on every fast day. Use Minecraft item names, e.g. <Cmd>COOKED_BEEF</Cmd>.
@@ -70,7 +85,7 @@ const meanings: Record<string, ReactNode> = {
   titles: (
     <>
       List of <Cmd>{'{ min, name, hearts, luck }'}</Cmd>. A player gets the highest title whose <Cmd>min</Cmd> their score reaches.{' '}
-      <Cmd>hearts</Cmd> (−9 to 10) and <Cmd>luck</Cmd> are its effects.
+      <Cmd>hearts</Cmd> ({rangeText(RANGES.titleHearts)}) and <Cmd>luck</Cmd> are its effects.
     </>
   ),
 };
@@ -79,6 +94,14 @@ const meanings: Record<string, ReactNode> = {
 function defaultCell(key: string, value: unknown): ReactNode {
   if (typeof value === 'number') return <Num value={value} />;
   if (typeof value === 'string' || typeof value === 'boolean') return <Cmd>{String(value)}</Cmd>;
+  if (key.startsWith('sounds.')) {
+    const s = value as SoundConfig;
+    return (
+      <>
+        <Cmd>{s.key}</Cmd> ({s.source}, volume {s.volume}, pitch {s.pitch})
+      </>
+    );
+  }
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === 'string')) return value.length <= 2 ? <CodeList items={value} /> : `${value.length} items`;
     return `${value.length} ${key}`;
@@ -89,8 +112,10 @@ function defaultCell(key: string, value: unknown): ReactNode {
 /** One row per config.yml setting, in file order. `features` collapses to a single `features.*` row. */
 function configRows(): ReactNode[][] {
   const rows: ReactNode[][] = [];
+  const used = new Set<string>();
   const add = (key: string, label: string, value: unknown) => {
     if (!(key in meanings)) throw new Error(`admin.tsx: config.yml key ${key} has no description`);
+    used.add(key);
     rows.push([<Cmd>{label}</Cmd>, defaultCell(key, value), meanings[key]]);
   };
   for (const [key, value] of Object.entries(config)) {
@@ -103,10 +128,24 @@ function configRows(): ReactNode[][] {
       add(key, key, value);
     }
   }
+  for (const key of Object.keys(meanings)) if (!used.has(key)) throw new Error(`admin.tsx: description for ${key}, which config.yml no longer has`);
   return rows;
 }
 
-const permissionDefault = (d: string) => (d === 'op' ? 'Operators' : d === 'true' ? 'Everyone' : d);
+/** What each PlaceholderValues.NAMES entry shows. Must match the Java list both ways, or the build fails. */
+const placeholderMeanings: Record<string, string> = {
+  score: 'Virtue score',
+  title: 'Title',
+  next: 'Next title; empty at the top',
+  next_points: 'Points to the next title',
+  today: 'Virtue gained today (online only)',
+  cap: "Today's gain cap (online only)",
+  fast: "Today's fasting rule",
+};
+for (const name of PLACEHOLDERS) if (!(name in placeholderMeanings)) throw new Error(`admin.tsx: placeholder ${name} has no description`);
+for (const name of Object.keys(placeholderMeanings)) if (!PLACEHOLDERS.includes(name)) throw new Error(`admin.tsx: placeholder ${name} no longer exists`);
+
+const softDepends = pluginMeta.softdepend ?? [];
 
 export default definePage({
   slug: 'admin',
@@ -121,11 +160,12 @@ export default definePage({
           ['Server', `Paper ${site.paperVersion}`],
           ['Java', `${JAVA_VERSION} or newer`],
           ['Plugin file', <Cmd>{jar}</Cmd>],
-          ['Dependencies', 'None'],
+          ['Dependencies', pluginMeta.depend?.length ? <CodeList items={pluginMeta.depend} /> : 'None'],
+          ...(softDepends.length ? [['Optional', <CodeList items={softDepends} />] as [string, ReactNode]] : []),
           [
             'Permission',
             <>
-              <Cmd>{adminPermission}</Cmd> (ops)
+              <Cmd>{adminPermission}</Cmd> ({permissionDefault(adminPermission)})
             </>,
           ],
         ]}
@@ -163,12 +203,14 @@ gradlew runServer   # starts a local Paper ${site.paperVersion} test server with
           <CodeBlock>
             {`src/main/java/com/orthodoxcraft/
   OrthodoxCraft.java   plugin entry point
-  core/                settings, messages, feature toggles, /oc
+  Settings.java        parsed config.yml, one record per feature
+  core/                config reader, cooldowns, messages, feature toggles, /oc
   calendar/            Pascha, fasts and feasts, /fast
-  virtue/              scores, titles, cooldowns, sins, /virtue
+  virtue/              scores, titles, sins, /virtue
   devotion/            /pray, /confess, alms
   fasting/             breaking-the-fast penalty
   chat/                profanity, Paschal greeting
+  integrations/        optional hooks: PlaceholderAPI
 src/main/resources/    plugin.yml, config.yml, messages.yml
 src/test/              JUnit + MockBukkit tests
 wiki/                  this wiki (React)`}
@@ -183,12 +225,36 @@ wiki/                  this wiki (React)`}
             <li>
               Set a point value to <Cmd>0</Cmd> to stop that deed changing virtue. <Cmd>/pray</Cmd> still heals.
             </li>
-            <li>Bad values (unknown items, timezone, titles) log a warning and fall back to defaults.</li>
+            <li>Bad values (wrong type, out of range, unknown items, timezone, titles) log a warning naming the key and the value used.</li>
             <li>
               Remove every word from <Cmd>profanity</Cmd> to disable the chat filter.
             </li>
+            <li>
+              Each <Cmd>sounds</Cmd> entry takes a <Cmd>key</Cmd> (any sound ID, including a resource pack's), a <Cmd>source</Cmd> (the client volume
+              slider: <Cmd>master</Cmd>, <Cmd>block</Cmd>, <Cmd>player</Cmd>, …), <Cmd>volume</Cmd> {rangeText(RANGES.soundVolume)} and <Cmd>pitch</Cmd> {rangeText(RANGES.soundPitch)}.
+            </li>
           </ul>
         </Details>
+      </Section>
+
+      <Section {...s.upgrading}>
+        <p>
+          A new version never rewrites your <Cmd>config.yml</Cmd>. Keys it adds are missing from your file and use their defaults (the values in the table
+          above).
+        </p>
+        <ul>
+          <li>
+            On startup and <Cmd>/oc reload</Cmd>, the log lists every missing key in one warning. Copy the ones you want to change from the jar's{' '}
+            <Cmd>config.yml</Cmd>.
+          </li>
+          <li>
+            <Cmd>config-version</Cmd> (now <Num value={config['config-version']} />) goes up when keys are added, renamed or removed. An older or missing
+            value logs a warning. Set it to the new number once your file is up to date.
+          </li>
+          <li>
+            Or delete <Cmd>config.yml</Cmd> and restart to get a fresh copy, then redo your changes.
+          </li>
+        </ul>
       </Section>
 
       <Section {...s.messages}>
@@ -204,9 +270,9 @@ wiki/                  this wiki (React)`}
       <Section {...s.permissions}>
         <DataTable
           columns={['Permission', 'Default', 'Allows']}
-          rows={Object.entries(pluginMeta.permissions).map(([node, p]) => [
+          rows={Object.keys(pluginMeta.permissions).map((node) => [
             <Cmd>{node}</Cmd>,
-            permissionDefault(String(p.default)),
+            permissionDefault(node),
             <CodeStack items={usagesFor(node)} />,
           ])}
         />
@@ -218,17 +284,24 @@ wiki/                  this wiki (React)`}
         </p>
         <DataTable
           columns={['Placeholder', 'Value']}
-          rows={[
-            ['score', 'Virtue score'],
-            ['title', 'Title'],
-            ['next', 'Next title; empty at the top'],
-            ['next_points', 'Points to the next title'],
-            ['today', 'Virtue gained today (online only)'],
-            ['cap', "Today's gain cap (online only)"],
-            ['fast', "Today's fasting rule"],
-          ].map(([name, value]) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, value])}
+          rows={PLACEHOLDERS.map((name) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, placeholderMeanings[name]])}
         />
         <p>Offline players show their last known score, title and next title.</p>
+      </Section>
+
+      <Section {...s.scoreboards}>
+        <ul>
+          <li>
+            With <Cmd>features.virtue-display</Cmd> on, the plugin sets each player's tab-list name and footer every minute. If a tab or
+            nick plugin sets them too, turn it off and show the title through the placeholders.
+          </li>
+          <li>With it off, tab names, footers and scoreboards are left alone.</li>
+          <li>
+            <Cmd>/virtue hud sidebar</Cmd> puts the player on a private scoreboard. Teams (prefixes, colours, nametag rules) are copied
+            from their previous scoreboard each minute; its objectives are not shown. If another plugin then sets a scoreboard, the sidebar
+            stops instead of taking it back.
+          </li>
+        </ul>
       </Section>
 
       <Section {...s.data}>
@@ -242,13 +315,14 @@ wiki/                  this wiki (React)`}
           </li>
           <li>
             <Cmd>plugins/OrthodoxCraft/scores.yml</Cmd> keeps each player's last name and score, for <Cmd>/virtue top</Cmd> and offline lookups.
-            Saved every minute and on shutdown. It's a copy; the player data is the original.
+            Saved every minute and on shutdown. It's a copy; the player data is the original. If it can't be read, it's copied to{' '}
+            <Cmd>scores.yml.broken-&lt;time&gt;</Cmd> and not written again until it's fixed and the server restarts.
           </li>
           <li>
             <strong>Priests</strong> are vanilla mannequins saved with the world. Remove one with <Cmd>/oc priest remove</Cmd>.
           </li>
           <li>
-            <strong>Title effects</strong> and the tab-list title are not saved; they're applied on join and removed when the plugin
+            <strong>Title effects</strong> and the tab-list title are not saved; they're applied on join and respawn, and removed when the plugin
             stops. The <Cmd>/virtue hud</Cmd> choice is saved with the player.
           </li>
         </ul>

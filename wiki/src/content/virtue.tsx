@@ -1,3 +1,4 @@
+import { PASCHAL_PHRASES, PASCHAL_REPLY_SECONDS } from '../data/constants';
 import { config, confessed, effects, titleFor } from '../data/plugin';
 import {
   Cmd,
@@ -21,6 +22,9 @@ const { points, cooldowns, virtue } = config;
 const radius = config.confession['lectern-radius'];
 const { 'recover-percent': recoverPercent, 'recover-max': recoverMax } = config.confession;
 const selfDefence = config.sins['self-defence-seconds'];
+/** The Paschal reply window: "a minute", "2 minutes", "90 seconds". */
+const replyWindow =
+  PASCHAL_REPLY_SECONDS === 60 ? 'a minute' : PASCHAL_REPLY_SECONDS % 60 === 0 ? `${PASCHAL_REPLY_SECONDS / 60} minutes` : duration(PASCHAL_REPLY_SECONDS, 'long');
 
 const s = sections({
   titles: 'Titles and effects',
@@ -97,10 +101,12 @@ export default definePage({
           </li>
           <li>
             <strong>Sidebar:</strong> <Cmd>/virtue hud</Cmd> shows title, score, today's gain and the next title. Run it again to hide it.
+            Other plugins' sidebars and scores are hidden while it's on; team colours stay. If another plugin takes over the scoreboard,
+            the sidebar steps aside until you run <Cmd>/virtue hud sidebar</Cmd> again.
           </li>
           <li>
             <strong>Bar:</strong> <Cmd>/virtue hud bar</Cmd> shows title and score at the top of the screen. It fills as you near the next
-            title: green for titles with blessings, white for none, red for burdens.
+            title: green when the title's effects add up to a blessing, red for a burden, white otherwise.
           </li>
           <li>
             <strong>Above the hotbar:</strong> each change as it happens.
@@ -140,7 +146,7 @@ export default definePage({
             [
               'Paschal reply',
               <Points value={points['paschal-reply']} />,
-              'Once per greeting',
+              `Once per ${duration(cooldowns['paschal-reply'])}`,
               <>
                 Answering “Christ is Risen!” in chat during the <PageLink to="calendar#paschal">Paschal season</PageLink>
               </>,
@@ -177,17 +183,13 @@ export default definePage({
 
       <Section {...s.paschal}>
         <p>
-          From Pascha to the eve of Ascension, answer <strong>“Christ is Risen!”</strong> with <strong>“Truly He is Risen!”</strong> within a minute
-          to gain virtue.
+          From Pascha to the eve of Ascension, answer <strong>“Christ is Risen!”</strong> with <strong>“Truly He is Risen!”</strong> within {replyWindow} to gain
+          virtue.
         </p>
         <Details summary="Accepted phrases">
           <DataTable
             columns={['Language', 'Greeting', 'Reply']}
-            rows={[
-              ['English', 'Christ is risen', 'Truly he is risen / Indeed he is risen'],
-              ['Greek', 'Χριστὸς ἀνέστη', 'Ἀληθῶς ἀνέστη'],
-              ['Church Slavonic', 'Христос воскресе', 'Воистину воскресе'],
-            ]}
+            rows={PASCHAL_PHRASES.map((p) => [p.language, p.greeting.join(' / '), p.reply.join(' / ')])}
           />
           <p>Case and surrounding words don't matter.</p>
         </Details>

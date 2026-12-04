@@ -1,27 +1,32 @@
 package com.orthodoxcraft.devotion;
 
-import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.core.Actors;
+import com.orthodoxcraft.core.Messages;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import org.bukkit.entity.Player;
 
-/** {@code /confess}: chat view of {@link DevotionService#confess}. */
+/** {@code /confess}: {@link DevotionService#confess}, shown through the {@link DevotionView}. */
 public final class ConfessCommand implements BasicCommand {
 
-    private final OrthodoxCraft plugin;
+    private final DevotionService devotion;
+    private final DevotionView view;
+    private final Messages messages;
 
-    public ConfessCommand(OrthodoxCraft plugin) {
-        this.plugin = plugin;
+    /** {@code messages}: only for telling the console it can't confess. */
+    public ConfessCommand(DevotionService devotion, DevotionView view, Messages messages) {
+        this.devotion = devotion;
+        this.view = view;
+        this.messages = messages;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
         Player p = Actors.player(source);
         if (p == null) {
-            plugin.messages().send(source.getSender(), "general.players-only");
+            messages.send(source.getSender(), "general.players-only");
             return;
         }
-        ConfessView.show(p, plugin.devotion().confess(p), plugin.messages());
+        view.confessed(p, devotion.confess(p));
     }
 }

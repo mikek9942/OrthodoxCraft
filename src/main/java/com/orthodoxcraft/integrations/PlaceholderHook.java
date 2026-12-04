@@ -5,7 +5,10 @@ import me.clip.placeholderapi.expansion.PlaceholderExpansion;
 import org.bukkit.OfflinePlayer;
 import org.jspecify.annotations.Nullable;
 
-/** {@code %orthodoxcraft_<name>%} for PlaceholderAPI. Only loaded when PlaceholderAPI is enabled. */
+/**
+ * {@code %orthodoxcraft_<name>%} for PlaceholderAPI. Only loaded when PlaceholderAPI is enabled. PlaceholderAPI may
+ * call {@link #onRequest} off the main thread; {@link PlaceholderValues} is safe there.
+ */
 public final class PlaceholderHook extends PlaceholderExpansion {
 
     private final OrthodoxCraft plugin;
@@ -13,7 +16,9 @@ public final class PlaceholderHook extends PlaceholderExpansion {
 
     private PlaceholderHook(OrthodoxCraft plugin) {
         this.plugin = plugin;
-        this.values = new PlaceholderValues(plugin);
+        var virtue = plugin.virtue();
+        this.values = new PlaceholderValues(
+                virtue::published, plugin.scores(), virtue::snapshot, plugin::calendar, plugin.messages());
     }
 
     /** Registers the expansion and returns how to unregister it. */
@@ -45,6 +50,6 @@ public final class PlaceholderHook extends PlaceholderExpansion {
 
     @Override
     public @Nullable String onRequest(@Nullable OfflinePlayer player, String params) {
-        return values.resolve(player, params);
+        return values.resolve(player == null ? null : player.getUniqueId(), params);
     }
 }

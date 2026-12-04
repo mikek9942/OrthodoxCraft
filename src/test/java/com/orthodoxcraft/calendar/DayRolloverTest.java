@@ -25,10 +25,13 @@ class DayRolloverTest {
     }
 
     @Test
-    void goingBackDoesNotCount() {
+    void goingBackDoesNotCountAndADaySeenNeverCountsTwice() {
         var r = new DayRollover(DEC_24);
-        assertFalse(r.advance(DEC_24.minusDays(1)));
-        assertTrue(r.advance(DEC_24));
+        assertFalse(r.advance(DEC_24.minusDays(1))); // timezone moved back on reload
+        assertFalse(r.advance(DEC_24));
+        assertTrue(r.advance(DEC_24.plusDays(1)));
+        assertFalse(r.advance(DEC_24));
+        assertFalse(r.advance(DEC_24.plusDays(1)));
     }
 
     @Test

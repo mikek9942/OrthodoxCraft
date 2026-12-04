@@ -1,8 +1,9 @@
 package com.orthodoxcraft.devotion;
 
+import com.orthodoxcraft.Settings;
+import com.orthodoxcraft.core.Cooldown;
+import com.orthodoxcraft.core.Cooldowns;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.core.Settings;
-import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
 import com.orthodoxcraft.virtue.VirtueRules;
 import com.orthodoxcraft.virtue.VirtueService;
@@ -19,24 +20,32 @@ import org.bukkit.potion.PotionEffectType;
  */
 public final class DevotionService {
 
-    private static final int REGEN_TICKS = 20 * 10;
+    /** What {@code /pray} gives, for {@code prayer.regen-seconds}; the wiki shows it. */
+    public static final PotionEffectType PRAYER_EFFECT = PotionEffectType.REGENERATION;
+
+    /** 0 is level I. */
+    public static final int PRAYER_AMPLIFIER = 0;
 
     private final Supplier<Settings> settings;
     private final VirtueService virtue;
+    private final Cooldowns cooldowns;
     private final Priests priests;
 
-    public DevotionService(Supplier<Settings> settings, VirtueService virtue, Priests priests) {
+    public DevotionService(Supplier<Settings> settings, VirtueService virtue, Cooldowns cooldowns, Priests priests) {
         this.settings = settings;
         this.virtue = virtue;
+        this.cooldowns = cooldowns;
         this.priests = priests;
     }
 
     /** Virtue and a short heal, rate-limited. */
     public PrayResult pray(Player p) {
-        if (!settings.get().enabled(Feature.PRAYER)) return new PrayResult.Disabled();
-        long wait = virtue.tryCooldown(p, Cooldown.PRAY);
+        Settings s = settings.get();
+        if (!s.enabled(Feature.PRAYER)) return new PrayResult.Disabled();
+        long wait = cooldowns.tryStart(p, Cooldown.PRAY);
         if (wait > 0) return new PrayResult.Wait(wait);
-        p.addPotionEffect(new PotionEffect(PotionEffectType.REGENERATION, REGEN_TICKS, 0));
+        int regen = s.devotion().regenTicks();
+        if (regen > 0) p.addPotionEffect(new PotionEffect(PRAYER_EFFECT, regen, PRAYER_AMPLIFIER));
         virtue.deed(p, Deed.PRAY);
         return new PrayResult.Prayed();
     }
@@ -45,7 +54,7 @@ public final class DevotionService {
     public ConfessResult confess(Player p) {
         Settings s = settings.get();
         if (!s.enabled(Feature.CONFESSION)) return new ConfessResult.Disabled();
-        int r = s.lecternRadius();
+        int r = s.devotion().confessRadius();
         boolean place = nearLectern(p.getLocation().getBlock(), r)
                 || priests.nearest(p.getLocation(), r).isPresent();
         if (!place) return new ConfessResult.NoLectern();
@@ -62,9 +71,9 @@ public final class DevotionService {
     private ConfessResult recover(Player p, Settings s) {
         int score = virtue.score(p);
         if (!VirtueRules.canConfess(score)) return new ConfessResult.NothingToConfess();
-        long wait = virtue.tryCooldown(p, Cooldown.CONFESS);
+        long wait = cooldowns.tryStart(p, Cooldown.CONFESS);
         if (wait > 0) return new ConfessResult.Wait(wait);
-        int after = VirtueRules.confessed(s.balance(), score);
+        int after = VirtueRules.confessed(s.virtue().balance(), score);
         virtue.setScore(p, after);
         return new ConfessResult.Confessed(score, after);
     }

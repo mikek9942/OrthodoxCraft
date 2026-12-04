@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.kyori.adventure.audience.Audience;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -23,6 +25,8 @@ public final class Messages {
 
     private final JavaPlugin plugin;
     private volatile YamlConfiguration yaml = new YamlConfiguration();
+    /** Missing keys already logged since the last reload; displays refresh every minute. */
+    private final Set<String> warned = ConcurrentHashMap.newKeySet();
 
     public Messages(JavaPlugin plugin) {
         this.plugin = plugin;
@@ -42,12 +46,13 @@ public final class Messages {
             plugin.getLogger().warning("Couldn't read bundled messages.yml: " + e.getMessage());
         }
         yaml = loaded;
+        warned.clear();
     }
 
     public Component get(String key, TagResolver... args) {
         String raw = yaml.getString(key);
         if (raw == null) {
-            plugin.getLogger().warning("Missing message: " + key);
+            if (warned.add(key)) plugin.getLogger().warning("Missing message: " + key);
             return Component.text(key);
         }
         return MM.deserialize(raw, args);

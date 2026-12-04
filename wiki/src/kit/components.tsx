@@ -1,5 +1,4 @@
 import { Fragment, isValidElement, type FC, type ReactElement, type ReactNode } from 'react';
-import { FAST_LEVELS, type FastLevel } from '../data/fasting';
 import { date, num, signed } from './format';
 import { useSite } from './SiteContext';
 import { href, navGroups } from './Layout';
@@ -135,14 +134,12 @@ export const SeeAlso = ({ links }: { links: { to: string; label?: ReactNode }[] 
 
 /* ---------- Badges ---------- */
 
-export type BadgeVariant = 'shipped' | 'planned' | 'idea' | FastLevel;
+/** A wiki.css badge class: shipped, planned, idea, or a fast level (strict, wine, fish, dairy, free). */
+export type BadgeVariant = 'shipped' | 'planned' | 'idea' | 'strict' | 'wine' | 'fish' | 'dairy' | 'free';
 
 export const Badge = ({ variant, children }: { variant: BadgeVariant; children: ReactNode }) => (
   <span className={`badge ${variant}`}>{children}</span>
 );
-
-/** Badge for a fast level, e.g. <FastBadge level="wine" /> -> WINE & OIL. */
-export const FastBadge = ({ level }: { level: FastLevel }) => <Badge variant={level}>{FAST_LEVELS[level].label}</Badge>;
 
 /** "Shipped 0.1.0" badge. */
 export const ShippedBadge = ({ since }: { since: string }) => <Badge variant="shipped">{`Shipped ${since}`}</Badge>;
@@ -285,16 +282,17 @@ export function Portal() {
 
 export interface ChangelogItem {
   version: string;
-  date: string;
+  /** ISO date; omitted for unreleased changes, shown under the version alone. */
+  date?: string;
   items: string[];
 }
 
-/** Release notes: one <h3> "version · date" and a list per entry. */
+/** Release notes: one <h3> "version · date" (or just the version, e.g. "Unreleased") and a list per entry. */
 export const Changelog = ({ entries }: { entries: ChangelogItem[] }) => (
   <>
     {entries.map((e) => (
       <Fragment key={e.version}>
-        <h3>{`${e.version} · ${date(e.date)}`}</h3>
+        <h3>{e.date ? `${e.version} · ${date(e.date)}` : e.version}</h3>
         <ul>
           {e.items.map((item, i) => (
             <li key={i}>

@@ -2,7 +2,10 @@ package com.orthodoxcraft.calendar;
 
 import java.time.LocalDate;
 
-/** Notices when the date moves forward. Starts at a given day, so the day the server starts on never counts. */
+/**
+ * Notices when the date moves forward. Starts at a given day, so the day the server starts on never counts. A date
+ * that moves back (the timezone changed on reload) is ignored, so a day already seen never counts twice.
+ */
 public final class DayRollover {
 
     private LocalDate last;
@@ -11,10 +14,10 @@ public final class DayRollover {
         last = start;
     }
 
-    /** True once for each new day after the last one seen. */
+    /** True once for each new day after the latest one seen. */
     public boolean advance(LocalDate today) {
-        boolean newDay = today.isAfter(last);
+        if (!today.isAfter(last)) return false;
         last = today;
-        return newDay;
+        return true;
     }
 }

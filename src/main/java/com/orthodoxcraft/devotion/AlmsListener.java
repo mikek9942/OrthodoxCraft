@@ -1,11 +1,10 @@
 package com.orthodoxcraft.devotion;
 
-import static com.orthodoxcraft.core.Messages.arg;
-
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.core.Cooldown;
 import com.orthodoxcraft.core.Feature;
-import com.orthodoxcraft.virtue.Cooldown;
 import com.orthodoxcraft.virtue.Deed;
+import com.orthodoxcraft.virtue.Reason;
 import java.util.UUID;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -31,8 +30,8 @@ public final class AlmsListener implements Listener {
 
         Player giver = plugin.getServer().getPlayer(throwerId);
         if (giver == null) return;
-        if (plugin.virtue().tryCooldown(giver, Cooldown.ALMS) == 0) {
-            plugin.virtue().deed(giver, Deed.ALMS, arg("player", receiver.getName()));
+        if (plugin.cooldowns().tryStart(giver, Cooldown.ALMS) == 0) {
+            plugin.virtue().deed(giver, Deed.ALMS, new Reason.Text("player", receiver.getName()));
         }
     }
 }

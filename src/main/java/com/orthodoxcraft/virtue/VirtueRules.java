@@ -20,10 +20,6 @@ public final class VirtueRules {
         return titles.getLast();
     }
 
-    public static String title(List<Title> titles, int score) {
-        return titleFor(titles, score).name();
-    }
-
     /** The lowest title above the score's, or {@code null} at the top. */
     public static @Nullable Title next(List<Title> titles, int score) {
         Title next = null;
@@ -85,10 +81,5 @@ public final class VirtueRules {
         if (!canConfess(score)) return score;
         int recovered = Math.min(b.confessMax(), Math.ceilDiv(-score * b.confessPercent(), 100));
         return Math.min(0, score + recovered);
-    }
-
-    /** Whole seconds until {@code readyAt}, rounded up; 0 once it has passed. */
-    public static long secondsLeft(long nowMillis, long readyAtMillis) {
-        return nowMillis < readyAtMillis ? (readyAtMillis - nowMillis + 999) / 1000 : 0;
     }
 }

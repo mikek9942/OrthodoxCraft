@@ -8,5 +8,5 @@ softdepend: [PlaceholderAPI]
 
 permissions:
   orthodoxcraft.admin:
-    description: Set or reset players' virtue scores.
+    description: Set players' virtue scores, reload the plugin (/oc reload) and place or remove priests.
     default: op

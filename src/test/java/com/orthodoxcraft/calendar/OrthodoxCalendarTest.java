@@ -8,8 +8,11 @@ import com.orthodoxcraft.calendar.OrthodoxCalendar.Feast;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Period;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.time.Clock;
+import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
+import java.util.Locale;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,7 +20,8 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 class OrthodoxCalendarTest {
 
-    private final OrthodoxCalendar cal = new OrthodoxCalendar(ZoneOffset.UTC);
+    private final OrthodoxCalendar cal =
+            new OrthodoxCalendar(ZoneOffset.UTC, Clock.fixed(Instant.parse("2026-12-01T12:00:00Z"), ZoneOffset.UTC));
 
     @ParameterizedTest
     @CsvSource({
@@ -111,5 +115,18 @@ class OrthodoxCalendarTest {
         assertEquals(true, cal.isPaschalSeason(LocalDate.parse("2026-04-12")));
         assertEquals(true, cal.isPaschalSeason(LocalDate.parse("2026-05-20")));
         assertEquals(false, cal.isPaschalSeason(LocalDate.parse("2026-05-21")));
+    }
+
+    @Test
+    void keysDontDependOnTheServerLocale() {
+        Locale before = Locale.getDefault();
+        try {
+            Locale.setDefault(Locale.forLanguageTag("tr")); // Turkish lower-cases I to a dotless i
+            assertEquals("wine-oil", Fast.WINE_OIL.key());
+            assertEquals("bright-week", Period.BRIGHT_WEEK.key());
+            assertEquals("nativity", Feast.NATIVITY.key());
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 }

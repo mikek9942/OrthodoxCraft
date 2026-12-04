@@ -1,20 +1,26 @@
 package com.orthodoxcraft.calendar;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Settings;
-import java.time.Clock;
+import com.orthodoxcraft.core.Sounds;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.util.OptionalInt;
+import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -24,7 +30,10 @@ import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class FeastAnnouncerTest {
 
+    private static final ZoneId NEW_YORK = ZoneId.of("America/New_York");
+
     private ServerMock server;
+    private OrthodoxCraft plugin;
     private PlayerMock player;
     private MutableClock clock;
     private OrthodoxCalendar calendar;
@@ -34,13 +43,15 @@ class FeastAnnouncerTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        OrthodoxCraft plugin = MockBukkit.load(OrthodoxCraft.class);
+        plugin = MockBukkit.load(OrthodoxCraft.class);
+        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z")).useIn(plugin);
         player = server.addPlayer();
-        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z"));
         calendar = new OrthodoxCalendar(ZoneOffset.UTC, clock);
         messages = new Messages(plugin);
         config = new YamlConfiguration();
+        server.getScheduler().performTicks(40); // the plugin's own join greeting
         drain();
+        player.clearSounds();
     }
 
     @AfterEach
@@ -57,6 +68,7 @@ class FeastAnnouncerTest {
         a.run();
         assertTrue(plain(player.nextComponentMessage()).contains("Nativity of Christ"));
         assertTrue(plain(player.nextComponentMessage()).contains("15 virtue"));
+        assertBellRang();
         a.run();
         assertNull(player.nextComponentMessage()); // once per day
     }
@@ -68,6 +80,7 @@ class FeastAnnouncerTest {
         clock.advance(Duration.ofDays(1));
         a.run();
         assertNull(player.nextComponentMessage());
+        assertTrue(player.getHeardSounds().isEmpty());
         clock.advance(Duration.ofDays(1));
         config.set("features.feast-events", true);
         a.run(); // 26 Dec: no great feast
@@ -75,20 +88,102 @@ class FeastAnnouncerTest {
     }
 
     @Test
-    void feastCapDefaultsAndNeverFallsBelowTheDailyCap() {
-        assertEquals(15, settings().balance().feastDailyGainCap());
+    void zoneMovingBackAcrossAFeastMidnightAnnouncesOnce() {
+        var a = announcer();
+        clock.set(Instant.parse("2026-12-25T00:30:00Z"));
+        a.run(); // Nativity in UTC
+        assertTrue(plain(player.nextComponentMessage()).contains("Nativity of Christ"));
+        drain();
+        calendar = new OrthodoxCalendar(NEW_YORK, clock); // /oc reload: still 24 Dec in New York
+        a.run();
+        clock.set(Instant.parse("2026-12-25T05:00:00Z")); // midnight in New York
+        a.run();
+        assertNull(player.nextComponentMessage());
+    }
+
+    @Test
+    void newYorkMidnightIsTheBoundary() {
+        calendar = new OrthodoxCalendar(NEW_YORK, clock);
+        var a = announcer();
+        clock.set(Instant.parse("2026-12-25T04:59:00Z")); // 23:59 on 24 Dec in New York
+        a.run();
+        assertNull(player.nextComponentMessage());
+        assertTrue(player.getHeardSounds().isEmpty());
+        clock.set(Instant.parse("2026-12-25T05:00:00Z"));
+        a.run();
+        assertTrue(plain(player.nextComponentMessage()).contains("Nativity of Christ"));
+        assertBellRang();
+    }
+
+    @Test
+    void feastEventsOffMeansAnOrdinaryDay() {
+        LocalDate nativity = LocalDate.of(2026, 12, 25);
+        assertTrue(FeastEvents.on(settings(), calendar, nativity));
+        assertFalse(FeastEvents.on(settings(), calendar, nativity.minusDays(1)));
+        config.set("features.feast-events", false);
+        assertFalse(FeastEvents.on(settings(), calendar, nativity));
+    }
+
+    @Test
+    void theCapRisesOnlyOnAGreatFeastWithFeastEventsOn() {
+        LocalDate nativity = LocalDate.of(2026, 12, 25);
+        assertEquals(OptionalInt.of(15), FeastEvents.raisedCap(settings(), calendar, nativity));
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity.minusDays(1)));
         config.set("virtue.daily-gain-cap", 20);
-        assertEquals(20, settings().balance().feastDailyGainCap());
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
+        config.set("virtue.daily-gain-cap", 10);
+        config.set("features.feast-events", false);
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
+    }
+
+    @Test
+    void joinOnAGreatFeastShowsTheCapOnlyWithFeastEventsOn() {
+        clock.set(Instant.parse("2026-12-25T12:00:00Z"));
+        join();
+        assertTrue(plain(player.nextComponentMessage()).contains("Nativity of Christ"));
+        assertTrue(plain(player.nextComponentMessage()).contains("15 virtue"));
+        drain();
+
+        config.set("features.feast-events", false);
+        join();
+        assertTrue(plain(player.nextComponentMessage()).contains("Nativity of Christ"));
+        assertNull(player.nextComponentMessage());
+    }
+
+    @Test
+    void feastCapDefaultsAndNeverFallsBelowTheDailyCap() {
+        assertEquals(15, settings().virtue().balance().feastDailyGainCap());
+        assertEquals(OptionalInt.of(15), settings().virtue().balance().raisedCap());
+        config.set("virtue.daily-gain-cap", 20);
+        assertEquals(20, settings().virtue().balance().feastDailyGainCap());
+        assertEquals(OptionalInt.empty(), settings().virtue().balance().raisedCap());
         config.set("virtue.feast-daily-gain-cap", 5);
-        assertEquals(20, settings().balance().feastDailyGainCap());
+        assertEquals(20, settings().virtue().balance().feastDailyGainCap());
+    }
+
+    private void join() {
+        var listener = new CalendarJoinListener(plugin, () -> calendar, this::settings, view());
+        listener.onJoin(new PlayerJoinEvent(player, (Component) null));
+        server.getScheduler().performTicks(40);
+    }
+
+    private void assertBellRang() {
+        assertEquals(1, player.getHeardSounds().size());
+        var heard = player.getHeardSounds().getFirst();
+        assertTrue(heard.getSound().contains("block.bell.use"), heard.getSound());
+        assertEquals(1f, heard.getPitch());
     }
 
     private FeastAnnouncer announcer() {
-        return new FeastAnnouncer(() -> calendar, this::settings, messages, server);
+        return new FeastAnnouncer(() -> calendar, this::settings, server, view());
+    }
+
+    private CalendarView view() {
+        return new ChatCalendarView(messages, new Sounds(() -> settings().sounds()));
     }
 
     private Settings settings() {
-        return Settings.load(config, java.util.logging.Logger.getLogger("test"));
+        return Settings.load(config, Logger.getLogger("test"));
     }
 
     private void drain() {
@@ -97,32 +192,5 @@ class FeastAnnouncerTest {
 
     private static String plain(Component c) {
         return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
-    }
-
-    private static final class MutableClock extends Clock {
-        private Instant now;
-
-        MutableClock(Instant start) {
-            now = start;
-        }
-
-        void advance(Duration d) {
-            now = now.plus(d);
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        @Override
-        public Clock withZone(ZoneId zone) {
-            return this;
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
-        }
     }
 }

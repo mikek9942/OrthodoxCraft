@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
@@ -29,6 +30,7 @@ class DevotionServiceTest {
     void setUp() {
         ServerMock server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        new MutableClock().useIn(plugin); // an ordinary day, not a feast
         world = server.addSimpleWorld("world");
         player = server.addPlayer();
         player.teleport(new Location(world, 0, 64, 0));
@@ -105,5 +107,32 @@ class DevotionServiceTest {
     void prayIsRateLimited() {
         assertInstanceOf(PrayResult.Prayed.class, plugin.devotion().pray(player));
         assertInstanceOf(PrayResult.Wait.class, plugin.devotion().pray(player));
+    }
+
+    @Test
+    void prayHealsForTheConfiguredTime() {
+        plugin.devotion().pray(player);
+        var regen = player.getPotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION);
+        assertEquals(20 * 10, regen.getDuration());
+        assertEquals(0, regen.getAmplifier());
+    }
+
+    @Test
+    void zeroRegenSecondsMeansNoHeal() {
+        plugin.getConfig().set("prayer.regen-seconds", 0);
+        plugin.saveConfig();
+        plugin.reload();
+        plugin.devotion().pray(player);
+        assertEquals(null, player.getPotionEffect(org.bukkit.potion.PotionEffectType.REGENERATION));
+    }
+
+    @Test
+    void lecternRadiusAlsoLimitsPriests() {
+        plugin.getConfig().set("confession.lectern-radius", 2);
+        plugin.saveConfig();
+        plugin.reload();
+        plugin.virtue().setScore(player, -30);
+        spawnPriest(new Location(world, 4, 64, 0));
+        assertInstanceOf(ConfessResult.NoLectern.class, plugin.devotion().confess(player));
     }
 }

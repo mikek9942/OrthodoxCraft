@@ -11,14 +11,25 @@ export interface Title {
   luck: number;
 }
 
+/** One entry under sounds: in config.yml. */
+export interface SoundConfig {
+  key: string;
+  source: string;
+  volume: number;
+  pitch: number;
+}
+
 export interface PluginConfig {
+  'config-version': number;
   features: Record<string, boolean>;
   timezone: string;
   points: Record<string, number>;
   cooldowns: Record<string, number>;
   virtue: { min: number; max: number; 'daily-gain-cap': number; 'feast-daily-gain-cap': number; 'halve-gains-from': number };
+  prayer: { 'regen-seconds': number };
   confession: { 'lectern-radius': number; 'recover-percent': number; 'recover-max': number };
   sins: { 'self-defence-seconds': number };
+  sounds: Record<string, SoundConfig>;
   'fasting-foods': Record<string, string[]>;
   profanity: string[];
   titles: Title[];
@@ -28,6 +39,8 @@ export interface PluginMeta {
   name: string;
   'api-version': string;
   description: string;
+  depend?: string[];
+  softdepend?: string[];
   permissions: Record<string, { description: string; default: string }>;
 }
 
@@ -37,8 +50,15 @@ export const config = configYml as PluginConfig;
 export const messages = messagesYml as MessageTree;
 export const pluginMeta = pluginYml as PluginMeta;
 
-/** The admin permission node, e.g. "orthodoxcraft.admin". */
-export const adminPermission = Object.keys(pluginMeta.permissions)[0];
+/** The admin permission node, looked up by name so a reorder or a new node in plugin.yml can't change it. */
+export const adminPermission = 'orthodoxcraft.admin';
+if (!pluginMeta.permissions[adminPermission]) throw new Error(`plugin.yml has no permission ${adminPermission}`);
+
+/** Who has a permission by default, from plugin.yml: "op" -> "Operators", "true" -> "Everyone". */
+export function permissionDefault(node: string): string {
+  const d = String(pluginMeta.permissions[node].default);
+  return d === 'op' ? 'Operators' : d === 'true' ? 'Everyone' : d === 'false' ? 'Nobody' : d;
+}
 
 /**
  * A message from messages.yml as players see it: placeholders filled from args,
