@@ -67,7 +67,7 @@ export default definePage({
           [
             'Recover',
             <>
-              <Cmd>/confess</Cmd> at a lectern, daily
+              <Cmd>/confess</Cmd> at a lectern or priest, daily
             </>,
           ],
           ['Shown in', 'Tab list; sidebar or bar with /virtue hud'],
@@ -222,7 +222,7 @@ export default definePage({
 
       <Section {...s.confession}>
         <p>
-          <Cmd>/confess</Cmd> within {radius} blocks of a lectern recovers {recoverPercent}% of a negative score, at most {recoverMax}, once a day. It
+          <Cmd>/confess</Cmd> within {radius} blocks of a lectern or a priest, or right-clicking a priest, recovers {recoverPercent}% of a negative score, at most {recoverMax}, once a day. It
           never takes you above 0. <PageLink to="commands#confess">Details</PageLink>
         </p>
         <p>

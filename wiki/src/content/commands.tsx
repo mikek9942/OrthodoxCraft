@@ -2,7 +2,7 @@ import { command, commands, mainCommands, permissionCommands, usageBlock } from 
 import { PRAY_EFFECT } from '../data/constants';
 import { isoDate, pascha } from '../data/pascha';
 import { adminPermission, config, effects, message, titleFor, titleOf } from '../data/plugin';
-import { Cmd, CodeBlock, CodeList, DataTable, Details, Lead, PageLink, Points, SeeAlso, Section, definePage, duration } from '../kit';
+import { Cmd, CodeBlock, CodeList, DataTable, Details, Lead, Points, SeeAlso, Section, definePage, duration } from '../kit';
 
 const { cooldowns } = config;
 const radius = config.confession['lectern-radius'];
@@ -61,15 +61,16 @@ export default definePage({
 
       <Section id="confess" title="/confess">
         <p>
-          Near a lectern, recovers {config.confession['recover-percent']}% of a negative score, at most {config.confession['recover-max']}. Once per{' '}
+          Near a lectern or a priest, recovers {config.confession['recover-percent']}% of a negative score, at most {config.confession['recover-max']}. Once per{' '}
           {duration(cooldownOf('/confess'), 'long').replace(/^1 /, '')}.
         </p>
         <Details summary="Mechanics">
           <ul>
-            <li>The lectern must be within {radius} blocks in any direction.</li>
+            <li>The lectern or priest must be within {radius} blocks in any direction.</li>
+            <li>Right-clicking a priest does the same as the command.</li>
             <li>At 0 or above, nothing happens and no cooldown starts.</li>
             <li>
-              Any lectern works; a priest requirement is <PageLink to="roadmap#planned">planned</PageLink>.
+              Admins place priests with <Cmd>/oc priest</Cmd>.
             </li>
           </ul>
         </Details>

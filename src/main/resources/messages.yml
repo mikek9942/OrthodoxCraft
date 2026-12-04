@@ -10,7 +10,15 @@ general:
 admin:
   reloaded: "<gold>☦ OrthodoxCraft reloaded."
   version: "<gold>☦ OrthodoxCraft <version>"
-  usage: "<red>Usage: /oc reload | /oc version"
+  usage: "<red>Usage: /oc reload | /oc version | /oc priest [remove]"
+  priest-placed: "<gold>☦ Priest placed. <gray>Players right-click him to confess."
+  priest-removed: "<gray>Priest removed."
+  priest-none: "<red>No priest within 5 blocks."
+
+# The priest NPC placed with /oc priest.
+priest:
+  name: "<gold>Priest"
+  description: "<gray>Right-click to confess"
 
 virtue:
   gain: "<green>+<points> virtue</green> <gray>(<reason>)"
@@ -65,7 +73,7 @@ pray:
   cooldown: "<gray>Pray without ceasing, but you may earn virtue again in <seconds>s."
 
 confess:
-  no-lectern: "<gray>You must stand before an analogion (a lectern) to confess."
+  no-lectern: "<gray>Confess before an analogion (a lectern) or a priest."
   nothing: "<gray>You examine your conscience and find little to confess. Glory to God."
   cooldown: "<gray>You confessed recently. Return in <time>."
   done: "<gold>+<points> virtue <gray>(now <score>). For real confession, see your priest."

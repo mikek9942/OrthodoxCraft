@@ -34,7 +34,7 @@ export const shipped: ShippedFeature[] = [
   { feature: 'Title and score in the tab list, `/virtue hud` sidebar', since: '0.5.0', link: 'virtue#display', label: 'Display' },
 ];
 
-export const nextFocus = 'Resource pack, priest NPC';
+export const nextFocus = 'Resource pack';
 
 export const planned: { feature: string; notes: string }[] = [
   {
@@ -42,7 +42,6 @@ export const planned: { feature: string; notes: string }[] = [
     notes: 'Downloads automatically on join. Custom textures for icons, prayer ropes, censers and holy water using vanilla base items.',
   },
   { feature: 'Church bell and chant sounds', notes: 'Part of the resource pack; used by `/pray`, `/confess` and feasts.' },
-  { feature: 'Priest NPC for confession', notes: 'Uses the Citizens plugin, as an alternative to the lectern.' },
   { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
   { feature: 'Feast-day server events', notes: 'Broadcasts, bells and small bonuses on great feasts.' },
 ];

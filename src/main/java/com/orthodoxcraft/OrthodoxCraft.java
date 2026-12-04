@@ -12,6 +12,8 @@ import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
 import com.orthodoxcraft.devotion.PrayCommand;
+import com.orthodoxcraft.devotion.PriestListener;
+import com.orthodoxcraft.devotion.Priests;
 import com.orthodoxcraft.fasting.FastingListener;
 import com.orthodoxcraft.virtue.AttributeVirtueEffects;
 import com.orthodoxcraft.virtue.ChatVirtueView;
@@ -42,6 +44,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private Messages messages;
     private VirtueService virtue;
     private DevotionService devotion;
+    private Priests priests;
     private final Clock clock = Clock.systemUTC();
 
     @Override
@@ -58,9 +61,11 @@ public class OrthodoxCraft extends JavaPlugin {
                 new TabVirtueDisplay(messages),
                 new YamlScoreIndex(new File(getDataFolder(), "scores.yml"), getLogger()),
                 clock);
-        devotion = new DevotionService(this::settings, virtue);
+        priests = new Priests(this);
+        devotion = new DevotionService(this::settings, virtue, priests);
 
         var pm = getServer().getPluginManager();
+        pm.registerEvents(new PriestListener(this), this);
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
         getServer().getOnlinePlayers().forEach(virtue::refresh);
@@ -75,7 +80,7 @@ public class OrthodoxCraft extends JavaPlugin {
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
             reg.register("pray", "Pray", new PrayCommand(this));
-            reg.register("confess", "Confess (near a lectern)", new ConfessCommand(this));
+            reg.register("confess", "Confess (near a lectern or priest)", new ConfessCommand(this));
             reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
             reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
             reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), new AdminCommand(this));
@@ -134,6 +139,10 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public DevotionService devotion() {
         return devotion;
+    }
+
+    public Priests priests() {
+        return priests;
     }
 
     /** The one clock every feature reads, so tests and a future date override control time in one place. */
