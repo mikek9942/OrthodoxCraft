@@ -5,11 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.Settings;
 import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Sounds;
-import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -44,12 +44,12 @@ class FeastAnnouncerTest {
     void setUp() {
         server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z")).useIn(plugin);
         player = server.addPlayer();
-        clock = new MutableClock(Instant.parse("2026-12-24T12:00:00Z"));
         calendar = new OrthodoxCalendar(ZoneOffset.UTC, clock);
         messages = new Messages(plugin);
         config = new YamlConfiguration();
-        server.getScheduler().performTicks(40); // the plugin's own join greeting, on the real date
+        server.getScheduler().performTicks(40); // the plugin's own join greeting
         drain();
         player.clearSounds();
     }
@@ -184,53 +184,5 @@ class FeastAnnouncerTest {
 
     private static String plain(Component c) {
         return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
-    }
-
-    private static final class MutableClock extends Clock {
-        private Instant now;
-
-        MutableClock(Instant start) {
-            now = start;
-        }
-
-        void advance(Duration d) {
-            now = now.plus(d);
-        }
-
-        void set(Instant instant) {
-            now = instant;
-        }
-
-        @Override
-        public ZoneId getZone() {
-            return ZoneOffset.UTC;
-        }
-
-        /** A view in {@code zone} that still follows this clock's instant. */
-        @Override
-        public Clock withZone(ZoneId zone) {
-            MutableClock self = this;
-            return new Clock() {
-                @Override
-                public ZoneId getZone() {
-                    return zone;
-                }
-
-                @Override
-                public Clock withZone(ZoneId z) {
-                    return self.withZone(z);
-                }
-
-                @Override
-                public Instant instant() {
-                    return self.instant();
-                }
-            };
-        }
-
-        @Override
-        public Instant instant() {
-            return now;
-        }
     }
 }

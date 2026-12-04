@@ -3,6 +3,7 @@ package com.orthodoxcraft.devotion;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.orthodoxcraft.MutableClock;
 import com.orthodoxcraft.OrthodoxCraft;
 import com.orthodoxcraft.TestSources;
 import net.kyori.adventure.text.Component;
@@ -24,6 +25,7 @@ class PrayViewTest {
     void setUp() {
         ServerMock server = MockBukkit.mock();
         plugin = MockBukkit.load(OrthodoxCraft.class);
+        new MutableClock().useIn(plugin); // an ordinary day, not a feast
         player = server.addPlayer();
         server.getScheduler().performTicks(40); // join greeting
         while (player.nextComponentMessage() != null) {}
