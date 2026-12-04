@@ -10,3 +10,4 @@ out/
 wiki/node_modules/
 wiki/dist/
 wiki/dist-ssr/
+.claude/worktrees/
