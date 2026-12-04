@@ -5,6 +5,7 @@ import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import org.bukkit.entity.Player;
 
 /** {@code /oc reload}, {@code /oc version} and {@code /oc priest [remove]}. */
@@ -61,7 +62,7 @@ public final class AdminCommand implements BasicCommand {
         if (args.length <= 1) options = List.of("reload", "version", "priest");
         else if (args.length == 2 && args[0].equalsIgnoreCase("priest")) options = List.of("remove");
         else return List.of();
-        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase();
+        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
         return options.stream().filter(s -> s.startsWith(prefix)).toList();
     }
 

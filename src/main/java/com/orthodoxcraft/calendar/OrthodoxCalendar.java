@@ -5,6 +5,7 @@ import java.time.DayOfWeek;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
+import java.util.Locale;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -32,7 +33,7 @@ public final class OrthodoxCalendar {
         STRICT;
 
         public String key() {
-            return name().toLowerCase().replace('_', '-');
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
 
         /** Whether anything is forbidden today. */
@@ -63,7 +64,7 @@ public final class OrthodoxCalendar {
         FRIDAY;
 
         public String key() {
-            return name().toLowerCase().replace('_', '-');
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
     }
 
@@ -86,7 +87,7 @@ public final class OrthodoxCalendar {
         ENTRANCE;
 
         public String key() {
-            return name().toLowerCase().replace('_', '-');
+            return name().toLowerCase(Locale.ROOT).replace('_', '-');
         }
 
         /** Pascha or one of the Twelve Great Feasts; Holy Friday and Clean Monday are fast days, not feasts. */
@@ -108,10 +109,6 @@ public final class OrthodoxCalendar {
     private static final int JULIAN_OFFSET_DAYS = 13;
 
     private final Clock clock;
-
-    public OrthodoxCalendar(ZoneId zone) {
-        this(zone, Clock.systemUTC());
-    }
 
     /** {@code clock} supplies the instant; {@code zone} decides which date that is. */
     public OrthodoxCalendar(ZoneId zone, Clock clock) {

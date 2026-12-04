@@ -9,6 +9,7 @@ import io.papermc.paper.command.brigadier.CommandSourceStack;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.Locale;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
@@ -191,8 +192,8 @@ public final class VirtueCommand implements BasicCommand {
         } else if (args.length == 2 && admin && args[0].equalsIgnoreCase("set")) {
             plugin.getServer().getOnlinePlayers().forEach(p -> out.add(p.getName()));
         }
-        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase();
-        out.removeIf(s -> !s.toLowerCase().startsWith(prefix));
+        String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
+        out.removeIf(s -> !s.toLowerCase(Locale.ROOT).startsWith(prefix));
         return out;
     }
 }
