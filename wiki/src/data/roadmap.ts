@@ -31,7 +31,11 @@ export const shipped: ShippedFeature[] = [
   { feature: 'Title buffs and debuffs: hearts and luck', since: '0.4.0', link: 'virtue#titles', label: 'Titles' },
   { feature: 'Confession recovers part of a negative score, daily', since: '0.4.0', link: 'virtue#confession', label: 'Confession' },
   { feature: 'Self-defence: no penalty for killing your attacker', since: '0.4.0', link: 'virtue#sins', label: 'Sins' },
-  { feature: 'Title and score in the tab list, `/virtue hud` sidebar', since: '0.5.0', link: 'virtue#display', label: 'Display' },
+  { feature: 'Title and score in the tab list, `/virtue hud` sidebar or bar', since: '0.5.0', link: 'virtue#display', label: 'Display' },
+  { feature: '`/virtue top` and offline lookup', since: '0.5.0', link: 'commands#virtue' },
+  { feature: 'Priest NPC for confession', since: '0.5.0', link: 'commands#confess' },
+  { feature: 'Bell and announcement on great feasts, higher feast cap', since: '0.5.0', link: 'calendar#feasts', label: 'Feasts' },
+  { feature: 'PlaceholderAPI placeholders', since: '0.5.0', link: 'admin#placeholders', label: 'Admin' },
 ];
 
 export const nextFocus = 'Resource pack';

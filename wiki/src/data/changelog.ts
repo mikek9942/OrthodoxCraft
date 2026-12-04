@@ -14,8 +14,12 @@ export const changelog: ChangelogEntry[] = [
     date: '2026-12-03',
     items: [
       "The tab list shows your title and score, and every player's title after their name.",
-      "`/virtue hud` toggles a sidebar with your title, score, today's gain and the next title. The choice is saved.",
+      "`/virtue hud sidebar` shows your title, score, today's gain and the next title; `/virtue hud bar` shows a bar at the top that fills toward the next title. The choice is saved.",
       'Switch both off with `features.virtue-display`.',
+      '`/virtue top` lists the most virtuous players. `/virtue <player>` works for players who are offline.',
+      'Priests: `/oc priest` places one. Right-click it to confess; `/confess` also works near one.',
+      'A bell and a message when Pascha or a Great Feast begins (`features.feast-events`). On those days you can gain up to 15 virtue.',
+      '[PlaceholderAPI](admin.html#placeholders) placeholders, if it is installed.',
     ],
   },
   {
