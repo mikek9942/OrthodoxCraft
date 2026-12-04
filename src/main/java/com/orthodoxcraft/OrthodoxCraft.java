@@ -21,7 +21,9 @@ import com.orthodoxcraft.virtue.TabVirtueDisplay;
 import com.orthodoxcraft.virtue.VirtueCommand;
 import com.orthodoxcraft.virtue.VirtueJoinListener;
 import com.orthodoxcraft.virtue.VirtueService;
+import com.orthodoxcraft.virtue.YamlScoreIndex;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import java.io.File;
 import java.time.Clock;
 import java.util.List;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -54,6 +56,7 @@ public class OrthodoxCraft extends JavaPlugin {
                 new ChatVirtueView(messages),
                 new AttributeVirtueEffects(this),
                 new TabVirtueDisplay(messages),
+                new YamlScoreIndex(new File(getDataFolder(), "scores.yml"), getLogger()),
                 clock);
         devotion = new DevotionService(this::settings, virtue);
 
@@ -61,10 +64,8 @@ public class OrthodoxCraft extends JavaPlugin {
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
         getServer().getOnlinePlayers().forEach(virtue::refresh);
-        // Keeps "today" on the sidebar right across midnight.
-        getServer()
-                .getScheduler()
-                .runTaskTimer(this, this::refreshDisplays, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
+        // Keeps "today" on the sidebar right across midnight, and saves the score index.
+        getServer().getScheduler().runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
         pm.registerEvents(new FastingListener(this), this);
         pm.registerEvents(new CalendarJoinListener(this), this);
         pm.registerEvents(new ProfanityListener(this), this);
@@ -93,6 +94,7 @@ public class OrthodoxCraft extends JavaPlugin {
             virtue.clearEffects(p);
             virtue.clearDisplay(p);
         }
+        virtue.saveIndex();
     }
 
     /** Re-reads config.yml and messages.yml. Main thread only. */
@@ -103,8 +105,9 @@ public class OrthodoxCraft extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(virtue::refresh);
     }
 
-    private void refreshDisplays() {
+    private void everyMinute() {
         getServer().getOnlinePlayers().forEach(virtue::refreshDisplay);
+        virtue.saveIndex();
     }
 
     private void loadSettings() {

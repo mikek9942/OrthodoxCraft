@@ -45,7 +45,6 @@ export const planned: { feature: string; notes: string }[] = [
   { feature: 'Priest NPC for confession', notes: 'Uses the Citizens plugin, as an alternative to the lectern.' },
   { feature: 'PlaceholderAPI placeholders', notes: 'Score and title for chat, scoreboard and nametag plugins.' },
   { feature: 'Feast-day server events', notes: 'Broadcasts, bells and small bonuses on great feasts.' },
-  { feature: 'Offline player lookup', notes: "`/virtue` for players who aren't online, and a leaderboard." },
 ];
 
 export const ideas: string[] = [
@@ -56,7 +55,6 @@ export const ideas: string[] = [
 
 export const limitations: string[] = [
   "Cake eaten from a placed cake block isn't detected as breaking the fast.",
-  '`/virtue <player>` only works for online players.',
   `Pascha is only calculated correctly for ${PASCHA_YEARS.from}–${PASCHA_YEARS.to}.`,
   'Only four saints relax a Wednesday or Friday fast; the full list is still being checked against the GOARCH calendar.',
   "Saints' days don't yet relax the Apostles' Fast.",

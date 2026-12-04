@@ -34,6 +34,9 @@ class VirtueServiceTest {
     private MutableClock clock;
     private VirtueService virtue;
 
+    @org.junit.jupiter.api.io.TempDir
+    java.io.File dataDir;
+
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
@@ -48,6 +51,7 @@ class VirtueServiceTest {
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
                 new TabVirtueDisplay(messages()),
+                index(),
                 clock);
     }
 
@@ -134,6 +138,30 @@ class VirtueServiceTest {
         return c == null ? "" : PlainTextComponentSerializer.plainText().serialize(c);
     }
 
+    @Test
+    void indexFollowsScoreChangesAndFindsByName() {
+        virtue.deed(player, Deed.PRAY);
+        var entry = virtue.find(player.getName().toUpperCase()).orElseThrow();
+        assertEquals(player.getUniqueId(), entry.id());
+        assertEquals(2, entry.score());
+        virtue.setScore(player, -40);
+        assertEquals(-40, virtue.find(player.getName()).orElseThrow().score());
+        assertEquals(java.util.Optional.empty(), virtue.find("nobody"));
+    }
+
+    @Test
+    void indexSurvivesARestart() {
+        virtue.setScore(player, 70);
+        virtue.saveIndex();
+        var reloaded = index();
+        assertEquals(70, reloaded.byId(player.getUniqueId()).orElseThrow().score());
+        assertEquals(player.getName(), reloaded.top(10).getFirst().name());
+    }
+
+    private ScoreIndex index() {
+        return new YamlScoreIndex(new java.io.File(dataDir, "scores.yml"), plugin.getLogger());
+    }
+
     private double maxHealth() {
         return player.getAttribute(Attribute.MAX_HEALTH).getValue();
     }
@@ -157,6 +185,7 @@ class VirtueServiceTest {
                 new ChatVirtueView(messages()),
                 new AttributeVirtueEffects(plugin),
                 new TabVirtueDisplay(messages()),
+                index(),
                 clock);
         assertTrue(fresh.tryCooldown(player, Cooldown.CONFESS) > 0);
     }
