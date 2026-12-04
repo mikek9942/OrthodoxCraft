@@ -54,7 +54,7 @@ export default definePage({
           <em>“{message('pray.prayer')}”</em>
         </p>
         <p>
-          A bell rings: <Points value={config.points.pray} /> virtue and {PRAY_EFFECT.name} for {duration(config.prayer['regen-seconds'])}.
+          A sound plays: <Points value={config.points.pray} /> virtue and {PRAY_EFFECT.name} for {duration(config.prayer['regen-seconds'])}.
         </p>
         <Details summary="Cooldown behaviour">
           <p>

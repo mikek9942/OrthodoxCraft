@@ -1,11 +1,11 @@
 name: Release
 
 # A vX.Y.Z tag builds the jar and publishes a GitHub Release.
-# The tag must match the newest released entry in wiki/src/data/changelog.ts; the notes come from that entry.
-# Only the highest version tag becomes "Latest", so re-tagging an old release never demotes a newer one.
+# The tag must match a released entry in wiki/src/data/changelog.ts; the notes come from that entry.
+# Only the highest version tag becomes "Latest", so a backport (e.g. v0.4.1 after v0.5.0) never demotes a newer release.
 on:
   push:
-    tags: ["v*"]
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
 
 permissions:
   contents: read

@@ -13,17 +13,23 @@ fi
 
 if [ -n "$OC_COMMIT" ]; then
     changed=$(git diff-tree --root --no-commit-id -r --name-only "$OC_COMMIT")
-    messages_diff=$(git show -W --format= "$OC_COMMIT" -- src/main/resources/messages.yml)
+    messages_diff=$(git show -W -U0 --format= "$OC_COMMIT" -- src/main/resources/messages.yml)
+    config_diff=$(git show -W -U0 --format= "$OC_COMMIT" -- src/main/resources/config.yml)
 else
     changed=$(git diff --cached --name-only)
-    messages_diff=$(git diff --cached -W -- src/main/resources/messages.yml)
+    messages_diff=$(git diff --cached -W -U0 -- src/main/resources/messages.yml)
+    config_diff=$(git diff --cached -W -U0 -- src/main/resources/config.yml)
 fi
 
-# Liturgical content: calendar and fasting code, the Paschal greeting, the wiki's fasting and Pascha data,
-# and the prayer, fast, period, feast and join sections of messages.yml (-W shows the whole section).
-liturgical=$(printf '%s\n' "$changed" | grep -E '^(src/main/java/com/orthodoxcraft/(calendar/|fasting/|chat/PaschalGreeting\.java)|wiki/src/data/(fasting|pascha)\.ts|wiki/src/data/generated/calendar\.json)')
-if printf '%s\n' "$messages_diff" | grep -Eq '^[ +-](pray|fast|period|feast|join):'; then
+# Liturgical content: calendar and fasting code, the Paschal greeting, the wiki's calendar, fasting and Pascha
+# data and calendar page, the pray, fast, period, feast, fast-command, feast-events and join sections of
+# messages.yml, and fasting-foods in config.yml (-W -U0: exactly the top-level sections a change touches).
+liturgical=$(printf '%s\n' "$changed" | grep -E '^(src/main/java/com/orthodoxcraft/(calendar/|fasting/|chat/PaschalGreeting\.java)|wiki/src/data/(calendar|fasting|pascha)\.ts|wiki/src/content/calendar\.tsx|wiki/src/data/generated/calendar\.json)')
+if printf '%s\n' "$messages_diff" | grep -Eq '^[ +-](pray|fast|period|feast|fast-command|feast-events|join):'; then
     liturgical="$liturgical src/main/resources/messages.yml"
+fi
+if printf '%s\n' "$config_diff" | grep -Eq '^[ +-]fasting-foods:'; then
+    liturgical="$liturgical src/main/resources/config.yml"
 fi
 
 if [ -n "$(printf '%s' "$liturgical" | tr -d ' \n')" ]; then

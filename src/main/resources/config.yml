@@ -12,9 +12,9 @@ features:
   alms: true
   sins: true              # killing villagers, pets, players
   virtue-effects: true    # title buffs and debuffs (hearts, luck)
-  virtue-display: true    # title in the tab list, /virtue hud sidebar
+  virtue-display: true    # title in the tab list, /virtue hud sidebar and bar
   fasting: true           # penalties for breaking the fast, fast notice on join
-  feast-events: true      # great feasts: bell and announcement at midnight, higher virtue cap (virtue.feast-daily-gain-cap)
+  feast-events: true      # Pascha and great feasts: sound and announcement at midnight, higher virtue cap (virtue.feast-daily-gain-cap)
   profanity: true
   paschal-greeting: true
 
@@ -46,8 +46,9 @@ cooldowns:                # in seconds
   alms: 60
   paschal-reply: 600     # per player, so two players can't trade greetings for endless points
 
+# What /pray does besides virtue.
 prayer:
-  regen-seconds: 10       # Regeneration I after /pray, 0-300. 0 = no heal.
+  regen-seconds: 10       # heal after /pray, in seconds, 0-300. 0 = no heal.
 
 # /confess works within lectern-radius blocks of a lectern (an analogion) or a priest.
 confession:

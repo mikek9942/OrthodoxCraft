@@ -73,7 +73,7 @@ tasks {
         val regenerate = providers.gradleProperty("regenerate").isPresent
         inputs.property("regenerate", regenerate)
         if (regenerate) systemProperty("oc.regenerate", "true")
-        // ReferencesTest's warning about unverified sources, shown on every test run.
+        // ReferencesTest's warning about unverified sources, shown whenever the test task runs (not when it's up to date).
         addTestOutputListener { _, event ->
             if (event.message.startsWith("WARNING: cited sources")) logger.warn(event.message.trimEnd())
         }
