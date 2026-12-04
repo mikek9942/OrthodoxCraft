@@ -43,12 +43,12 @@ public final class VirtueCommand implements BasicCommand {
         }
 
         if (args.length >= 1 && args[0].equalsIgnoreCase("set")) {
-            if (args.length != 3) {
-                msg.send(sender, "virtue.usage-set");
-                return;
-            }
             if (!sender.hasPermission(ADMIN)) {
                 msg.send(sender, "general.no-permission");
+                return;
+            }
+            if (args.length != 3) {
+                msg.send(sender, "virtue.usage-set");
                 return;
             }
             Player target = plugin.getServer().getPlayerExact(args[1]);
