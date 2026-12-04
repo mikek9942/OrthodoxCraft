@@ -70,7 +70,7 @@ export default definePage({
               <Cmd>/confess</Cmd> at a lectern, daily
             </>,
           ],
-          ['Shown in', 'Tab list; sidebar with /virtue hud'],
+          ['Shown in', 'Tab list; sidebar or bar with /virtue hud'],
         ]}
       />
 
@@ -97,6 +97,10 @@ export default definePage({
           </li>
           <li>
             <strong>Sidebar:</strong> <Cmd>/virtue hud</Cmd> shows title, score, today's gain and the next title. Run it again to hide it.
+          </li>
+          <li>
+            <strong>Bar:</strong> <Cmd>/virtue hud bar</Cmd> shows title and score at the top of the screen. It fills as you near the next
+            title: green for titles with blessings, white for none, red for burdens.
           </li>
           <li>
             <strong>Above the hotbar:</strong> each change as it happens.

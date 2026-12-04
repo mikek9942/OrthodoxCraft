@@ -61,6 +61,20 @@ public final class VirtueRules {
                 before, after, points, applied, snapshot(titles, after), titleFor(titles, before), limit);
     }
 
+    /**
+     * How far the score is through its title's band toward the next title, 0 to 1. The lowest band starts at the
+     * range's minimum; the top title is always 1.
+     */
+    public static double progress(List<Title> titles, VirtueBalance b, int score) {
+        int s = clamp(b, score);
+        Title next = next(titles, s);
+        if (next == null) return 1.0;
+        int from = Math.max(titleFor(titles, s).min(), b.min());
+        int span = next.min() - from;
+        if (span <= 0) return 1.0;
+        return Math.clamp((double) (s - from) / span, 0.0, 1.0);
+    }
+
     /** Only a negative score has anything to confess. */
     public static boolean canConfess(int score) {
         return score < 0;

@@ -15,6 +15,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.function.Supplier;
+import net.kyori.adventure.bossbar.BossBar;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.attribute.Attribute;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -113,20 +114,42 @@ class VirtueServiceTest {
     }
 
     @Test
-    void sidebarTogglesAPerPlayerScoreboard() {
+    void hudTogglesBetweenOffAndTheSidebar() {
         var main = server.getScoreboardManager().getMainScoreboard();
-        assertTrue(virtue.toggleSidebar(player));
+        assertEquals(HudMode.SIDEBAR, virtue.toggleHud(player));
         assertNotSame(main, player.getScoreboard());
         assertNotNull(player.getScoreboard().getObjective(DisplaySlot.SIDEBAR));
-        assertFalse(virtue.toggleSidebar(player));
+        assertEquals(HudMode.OFF, virtue.toggleHud(player));
         assertSame(main, player.getScoreboard());
     }
 
     @Test
+    void barModeShowsABossBarInsteadOfTheSidebar() {
+        var main = server.getScoreboardManager().getMainScoreboard();
+        virtue.setScore(player, 30);
+        virtue.setHud(player, HudMode.SIDEBAR);
+        virtue.setHud(player, HudMode.BAR);
+        assertSame(main, player.getScoreboard());
+        assertEquals(1, player.getBossBars().size());
+        BossBar bar = player.getBossBars().iterator().next();
+        assertTrue(plain(bar.name()).contains("Pious"), plain(bar.name()));
+        assertEquals(BossBar.Color.GREEN, bar.color());
+        assertEquals(5f / 35f, bar.progress(), 1e-6);
+
+        virtue.setScore(player, -30);
+        assertEquals(1, player.getBossBars().size());
+        assertEquals(BossBar.Color.RED, bar.color());
+
+        assertEquals(HudMode.OFF, virtue.toggleHud(player));
+        assertTrue(player.getBossBars().isEmpty());
+    }
+
+    @Test
     void clearRemovesTheDisplay() {
-        virtue.toggleSidebar(player);
+        virtue.setHud(player, HudMode.BAR);
         virtue.clearDisplay(player);
         assertFalse(plain(player.playerListName()).contains("["));
+        assertTrue(player.getBossBars().isEmpty());
         assertSame(server.getScoreboardManager().getMainScoreboard(), player.getScoreboard());
     }
 
