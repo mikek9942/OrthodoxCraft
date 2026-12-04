@@ -1,7 +1,5 @@
 package com.orthodoxcraft.devotion;
 
-import com.orthodoxcraft.core.Messages;
-import com.orthodoxcraft.core.Sounds;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
@@ -15,14 +13,12 @@ public final class PriestListener implements Listener {
 
     private final Priests priests;
     private final DevotionService devotion;
-    private final Messages messages;
-    private final Sounds sounds;
+    private final DevotionView view;
 
-    public PriestListener(Priests priests, DevotionService devotion, Messages messages, Sounds sounds) {
+    public PriestListener(Priests priests, DevotionService devotion, DevotionView view) {
         this.priests = priests;
         this.devotion = devotion;
-        this.messages = messages;
-        this.sounds = sounds;
+        this.view = view;
     }
 
     /**
@@ -36,7 +32,7 @@ public final class PriestListener implements Listener {
         event.setCancelled(true);
         if (event.getHand() != EquipmentSlot.HAND) return; // the off-hand click repeats the main one
         var p = event.getPlayer();
-        ConfessView.show(p, devotion.confessToPriest(p), messages, sounds);
+        view.confessed(p, devotion.confessToPriest(p));
     }
 
     /** The precise-position click that comes with every right-click; cancelled so nothing is taken from a priest. */

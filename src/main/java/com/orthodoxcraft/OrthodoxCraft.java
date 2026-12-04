@@ -15,8 +15,10 @@ import com.orthodoxcraft.core.Cooldowns;
 import com.orthodoxcraft.core.Messages;
 import com.orthodoxcraft.core.Sounds;
 import com.orthodoxcraft.devotion.AlmsListener;
+import com.orthodoxcraft.devotion.ChatDevotionView;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
+import com.orthodoxcraft.devotion.DevotionView;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.devotion.PriestListener;
 import com.orthodoxcraft.devotion.PriestSubcommand;
@@ -73,6 +75,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private Priests priests;
     private Sounds sounds;
     private CalendarView calendarView;
+    private DevotionView devotionView;
     private final SettableClock clock = new SettableClock(Clock.systemUTC());
 
     @Override
@@ -92,6 +95,7 @@ public class OrthodoxCraft extends JavaPlugin {
     private void createServices() {
         sounds = new Sounds(() -> settings().sounds());
         calendarView = new ChatCalendarView(messages, sounds);
+        devotionView = new ChatDevotionView(messages, sounds);
         cooldowns = new Cooldowns(this, clock, c -> settings().cooldown(c));
         scores = new YamlScoreIndex(new File(getDataFolder(), "scores.yml"), getLogger(), clock);
         virtue = new VirtueService(
@@ -109,7 +113,7 @@ public class OrthodoxCraft extends JavaPlugin {
 
     private void registerListeners() {
         var pm = getServer().getPluginManager();
-        pm.registerEvents(new PriestListener(priests, devotion, messages, sounds), this);
+        pm.registerEvents(new PriestListener(priests, devotion, devotionView), this);
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this, virtue), this);
         pm.registerEvents(new FastingListener(this), this);
@@ -140,9 +144,11 @@ public class OrthodoxCraft extends JavaPlugin {
                 .register("priest", new PriestSubcommand(messages, priests));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
-            reg.register("pray", "Pray", new PrayCommand(devotion, messages, sounds));
+            reg.register("pray", "Pray", new PrayCommand(devotion, devotionView, messages));
             reg.register(
-                    "confess", "Confess (near a lectern or priest)", new ConfessCommand(devotion, messages, sounds));
+                    "confess",
+                    "Confess (near a lectern or priest)",
+                    new ConfessCommand(devotion, devotionView, messages));
             reg.register(
                     "virtue",
                     "Show virtue scores",

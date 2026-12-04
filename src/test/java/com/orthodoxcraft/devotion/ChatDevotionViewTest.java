@@ -15,7 +15,7 @@ import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
-class PrayViewTest {
+class ChatDevotionViewTest {
 
     private OrthodoxCraft plugin;
     private PlayerMock player;
@@ -29,7 +29,8 @@ class PrayViewTest {
         player = server.addPlayer();
         server.getScheduler().performTicks(40); // join greeting
         while (player.nextComponentMessage() != null) {}
-        pray = new PrayCommand(plugin.devotion(), plugin.messages(), plugin.sounds());
+        pray = new PrayCommand(
+                plugin.devotion(), new ChatDevotionView(plugin.messages(), plugin.sounds()), plugin.messages());
     }
 
     @AfterEach
@@ -52,6 +53,15 @@ class PrayViewTest {
         player.nextComponentMessage();
         pray.execute(TestSources.of(player), new String[0]);
         assertTrue(plain(player.nextComponentMessage()).endsWith("again in 5m."));
+    }
+
+    @Test
+    void confessingShowsTheScoreAndRingsTheBell() {
+        new ChatDevotionView(plugin.messages(), plugin.sounds())
+                .confessed(player, new ConfessResult.Confessed(-80, -55));
+        assertTrue(plain(player.nextComponentMessage()).startsWith("+25 virtue (now -55)"));
+        var heard = player.getHeardSounds().getFirst();
+        assertTrue(heard.getSound().contains("block.bell.resonate"), heard.getSound());
     }
 
     private static String plain(Component c) {
