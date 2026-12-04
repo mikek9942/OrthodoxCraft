@@ -1,67 +1,67 @@
 package com.orthodoxcraft.core;
 
-import com.orthodoxcraft.OrthodoxCraft;
 import io.papermc.paper.command.brigadier.BasicCommand;
 import io.papermc.paper.command.brigadier.CommandSourceStack;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
-import org.bukkit.entity.Player;
+import java.util.Map;
+import java.util.function.Supplier;
 
-/** {@code /oc reload}, {@code /oc version} and {@code /oc priest [remove]}. */
+/** {@code /oc}: {@code reload}, {@code version}, and whatever features {@link #register}. */
 public final class AdminCommand implements BasicCommand {
 
-    /** How far {@code /oc priest remove} looks. */
-    static final double REMOVE_RADIUS = 5;
+    private final Messages messages;
+    private final Map<String, AdminSubcommand> subcommands = new LinkedHashMap<>();
 
-    private final OrthodoxCraft plugin;
+    /** {@code reload} runs {@code /oc reload}; {@code version} is the plugin version. */
+    public AdminCommand(Messages messages, Runnable reload, Supplier<String> version) {
+        this.messages = messages;
+        register("reload", (source, args) -> {
+            if (args.length > 0) {
+                messages.send(source.getSender(), "admin.usage");
+                return;
+            }
+            reload.run();
+            messages.send(source.getSender(), "admin.reloaded");
+        });
+        register("version", (source, args) -> {
+            if (args.length > 0) {
+                messages.send(source.getSender(), "admin.usage");
+                return;
+            }
+            messages.send(source.getSender(), "admin.version", Messages.arg("version", version.get()));
+        });
+    }
 
-    public AdminCommand(OrthodoxCraft plugin) {
-        this.plugin = plugin;
+    /** Adds {@code /oc <name>}. Names are lower case. */
+    public AdminCommand register(String name, AdminSubcommand subcommand) {
+        subcommands.put(name.toLowerCase(Locale.ROOT), subcommand);
+        return this;
     }
 
     @Override
     public void execute(CommandSourceStack source, String[] args) {
-        var sender = source.getSender();
-        var msg = plugin.messages();
-        if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
-            plugin.reload();
-            msg.send(sender, "admin.reloaded");
-        } else if (args.length == 1 && args[0].equalsIgnoreCase("version")) {
-            msg.send(
-                    sender,
-                    "admin.version",
-                    Messages.arg("version", plugin.getPluginMeta().getVersion()));
-        } else if (args.length >= 1 && args.length <= 2 && args[0].equalsIgnoreCase("priest")) {
-            Player p = Actors.player(source);
-            if (p == null) {
-                msg.send(sender, "general.players-only");
-            } else if (args.length == 1) {
-                plugin.priests().spawn(p.getLocation(), msg.get("priest.name"), msg.get("priest.description"));
-                msg.send(p, "admin.priest-placed");
-            } else if (args[1].equalsIgnoreCase("remove")) {
-                plugin.priests()
-                        .nearest(p.getLocation(), REMOVE_RADIUS)
-                        .ifPresentOrElse(
-                                e -> {
-                                    e.remove();
-                                    msg.send(p, "admin.priest-removed");
-                                },
-                                () -> msg.send(p, "admin.priest-none"));
-            } else {
-                msg.send(sender, "admin.usage");
-            }
-        } else {
-            msg.send(sender, "admin.usage");
+        AdminSubcommand sub = args.length == 0 ? null : subcommands.get(args[0].toLowerCase(Locale.ROOT));
+        if (sub == null) {
+            messages.send(source.getSender(), "admin.usage");
+            return;
         }
+        sub.execute(source, Arrays.copyOfRange(args, 1, args.length));
     }
 
     @Override
     public Collection<String> suggest(CommandSourceStack source, String[] args) {
         List<String> options;
-        if (args.length <= 1) options = List.of("reload", "version", "priest");
-        else if (args.length == 2 && args[0].equalsIgnoreCase("priest")) options = List.of("remove");
-        else return List.of();
+        if (args.length <= 1) {
+            options = List.copyOf(subcommands.keySet());
+        } else {
+            AdminSubcommand sub = subcommands.get(args[0].toLowerCase(Locale.ROOT));
+            if (sub == null) return List.of();
+            options = sub.suggest(Arrays.copyOfRange(args, 1, args.length));
+        }
         String prefix = args.length == 0 ? "" : args[args.length - 1].toLowerCase(Locale.ROOT);
         return options.stream().filter(s -> s.startsWith(prefix)).toList();
     }

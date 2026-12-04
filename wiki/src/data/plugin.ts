@@ -11,6 +11,14 @@ export interface Title {
   luck: number;
 }
 
+/** One entry under sounds: in config.yml. */
+export interface SoundConfig {
+  key: string;
+  source: string;
+  volume: number;
+  pitch: number;
+}
+
 export interface PluginConfig {
   'config-version': number;
   features: Record<string, boolean>;
@@ -21,6 +29,7 @@ export interface PluginConfig {
   prayer: { 'regen-seconds': number };
   confession: { 'lectern-radius': number; 'recover-percent': number; 'recover-max': number };
   sins: { 'self-defence-seconds': number };
+  sounds: Record<string, SoundConfig>;
   'fasting-foods': Record<string, string[]>;
   profanity: string[];
   titles: Title[];

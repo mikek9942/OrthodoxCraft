@@ -1,8 +1,11 @@
 package com.orthodoxcraft;
 
 import com.orthodoxcraft.calendar.CalendarJoinListener;
+import com.orthodoxcraft.calendar.CalendarView;
+import com.orthodoxcraft.calendar.ChatCalendarView;
 import com.orthodoxcraft.calendar.FastCommand;
 import com.orthodoxcraft.calendar.FeastAnnouncer;
+import com.orthodoxcraft.calendar.FeastEvents;
 import com.orthodoxcraft.calendar.OrthodoxCalendar;
 import com.orthodoxcraft.chat.PaschalGreetingListener;
 import com.orthodoxcraft.chat.ProfanityListener;
@@ -10,11 +13,13 @@ import com.orthodoxcraft.core.AdminCommand;
 import com.orthodoxcraft.core.ConfigUpgrade;
 import com.orthodoxcraft.core.Cooldowns;
 import com.orthodoxcraft.core.Messages;
+import com.orthodoxcraft.core.Sounds;
 import com.orthodoxcraft.devotion.AlmsListener;
 import com.orthodoxcraft.devotion.ConfessCommand;
 import com.orthodoxcraft.devotion.DevotionService;
 import com.orthodoxcraft.devotion.PrayCommand;
 import com.orthodoxcraft.devotion.PriestListener;
+import com.orthodoxcraft.devotion.PriestSubcommand;
 import com.orthodoxcraft.devotion.Priests;
 import com.orthodoxcraft.fasting.FastingListener;
 import com.orthodoxcraft.integrations.PlaceholderHook;
@@ -36,6 +41,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.OptionalInt;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.jspecify.annotations.Nullable;
@@ -59,6 +65,8 @@ public class OrthodoxCraft extends JavaPlugin {
     private @Nullable Runnable unregisterPlaceholders;
     private DevotionService devotion;
     private Priests priests;
+    private Sounds sounds;
+    private CalendarView calendarView;
     private final Clock clock = Clock.systemUTC();
 
     @Override
@@ -66,6 +74,18 @@ public class OrthodoxCraft extends JavaPlugin {
         saveDefaultConfig();
         messages = new Messages(this);
         loadSettings();
+        createServices();
+        registerListeners();
+        getServer().getOnlinePlayers().forEach(virtue::refresh);
+        scheduleTasks();
+        hookIntegrations();
+        registerCommands();
+        logToday();
+    }
+
+    private void createServices() {
+        sounds = new Sounds(() -> settings().sounds());
+        calendarView = new ChatCalendarView(messages, sounds);
         cooldowns = new Cooldowns(this, clock, c -> settings().cooldown(c));
         virtue = new VirtueService(
                 this::settings,
@@ -79,38 +99,52 @@ public class OrthodoxCraft extends JavaPlugin {
                 this::isGreatFeast);
         priests = new Priests(this);
         devotion = new DevotionService(this::settings, virtue, cooldowns, priests);
+    }
 
+    private void registerListeners() {
         var pm = getServer().getPluginManager();
-        pm.registerEvents(new PriestListener(this), this);
+        pm.registerEvents(new PriestListener(priests, devotion, messages, sounds), this);
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
-        getServer().getOnlinePlayers().forEach(virtue::refresh);
-        // Keeps "today" on the HUD right across midnight, and saves the score index.
-        getServer().getScheduler().runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
-        getServer()
-                .getScheduler()
-                .runTaskTimer(
-                        this,
-                        new FeastAnnouncer(this::calendar, this::settings, messages, getServer()),
-                        FEAST_CHECK_TICKS,
-                        FEAST_CHECK_TICKS);
         pm.registerEvents(new FastingListener(this), this);
-        pm.registerEvents(new CalendarJoinListener(this), this);
+        pm.registerEvents(
+                new CalendarJoinListener(this, this::calendar, this::settings, this::raisedCap, calendarView), this);
         pm.registerEvents(new ProfanityListener(this), this);
         pm.registerEvents(new PaschalGreetingListener(this), this);
         pm.registerEvents(new AlmsListener(this), this);
-        // PlaceholderHook is the only class that touches PlaceholderAPI; it's never loaded without it.
-        if (pm.isPluginEnabled("PlaceholderAPI")) unregisterPlaceholders = PlaceholderHook.register(this);
+    }
 
+    private void scheduleTasks() {
+        var scheduler = getServer().getScheduler();
+        // Keeps "today" on the HUD right across midnight, and saves the score index.
+        scheduler.runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
+        var feasts = new FeastAnnouncer(this::calendar, this::settings, this::raisedCap, getServer(), calendarView);
+        scheduler.runTaskTimer(this, feasts, FEAST_CHECK_TICKS, FEAST_CHECK_TICKS);
+    }
+
+    private void hookIntegrations() {
+        // PlaceholderHook is the only class that touches PlaceholderAPI; it's never loaded without it.
+        if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
+            unregisterPlaceholders = PlaceholderHook.register(this);
+        }
+    }
+
+    private void registerCommands() {
+        var admin = new AdminCommand(
+                        messages, this::reload, () -> getPluginMeta().getVersion())
+                .register("priest", new PriestSubcommand(messages, priests));
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             var reg = event.registrar();
-            reg.register("pray", "Pray", new PrayCommand(this));
-            reg.register("confess", "Confess (near a lectern or priest)", new ConfessCommand(this));
+            reg.register("pray", "Pray", new PrayCommand(devotion, messages, sounds));
+            reg.register(
+                    "confess", "Confess (near a lectern or priest)", new ConfessCommand(devotion, messages, sounds));
             reg.register("virtue", "Show virtue scores", new VirtueCommand(this));
             reg.register("fast", "Today's fasting rule and feast", new FastCommand(this));
-            reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), new AdminCommand(this));
+            reg.register("orthodoxcraft", "OrthodoxCraft admin", List.of("oc"), admin);
         });
+    }
 
+    private void logToday() {
         var today = calendar.todayInfo();
         getLogger()
                 .info("Today: " + today.fast() + (today.period() == null ? "" : " (" + today.period() + ")")
@@ -136,9 +170,14 @@ public class OrthodoxCraft extends JavaPlugin {
         getServer().getOnlinePlayers().forEach(virtue::refresh);
     }
 
+    /** A great feast with feast events on: the day the virtue cap rises. */
     private boolean isGreatFeast(LocalDate date) {
-        var feast = calendar.of(date).feast();
-        return feast != null && feast.isGreat();
+        return FeastEvents.on(settings, calendar, date);
+    }
+
+    /** The feast-day virtue cap, if it's above the daily one. Calendar code reads it from here, not from virtue. */
+    private OptionalInt raisedCap() {
+        return settings.virtue().balance().raisedCap();
     }
 
     private void everyMinute() {
@@ -196,6 +235,10 @@ public class OrthodoxCraft extends JavaPlugin {
 
     public Priests priests() {
         return priests;
+    }
+
+    public Sounds sounds() {
+        return sounds;
     }
 
     /** The one clock every feature reads, so tests and a future date override control time in one place. */

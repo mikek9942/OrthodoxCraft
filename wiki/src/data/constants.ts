@@ -8,3 +8,6 @@ export const PRAY_EFFECT = { name: 'Regeneration I' } as const;
 
 /** devotion/DevotionSettings.java: MIN_RADIUS, MAX_RADIUS for confession.lectern-radius */
 export const LECTERN_RADIUS = { min: 1, max: 8 } as const;
+
+/** devotion/PriestSubcommand.java: REMOVE_RADIUS, how far /oc priest remove looks */
+export const PRIEST_REMOVE_RADIUS = 5;

@@ -1,5 +1,6 @@
 // The plugin's commands. plugin.yml declares none (they're registered in code), so they're listed here once.
 // The main page, commands page and permissions table all render from this list.
+import { PRIEST_REMOVE_RADIUS } from './constants';
 import { adminPermission, config } from './plugin';
 
 export interface Command {
@@ -55,7 +56,7 @@ export const commands: Command[] = [
       ['/oc reload', 'apply config.yml and messages.yml changes'],
       ['/oc version', 'show the plugin version'],
       ['/oc priest', 'place a priest where you stand'],
-      ['/oc priest remove', 'remove the nearest priest within 5 blocks'],
+      ['/oc priest remove', `remove the nearest priest within ${PRIEST_REMOVE_RADIUS} blocks`],
     ],
   },
 ];

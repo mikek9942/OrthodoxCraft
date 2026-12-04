@@ -13,7 +13,7 @@ admin:
   usage: "<red>Usage: /oc reload | /oc version | /oc priest [remove]"
   priest-placed: "<gold>☦ Priest placed. <gray>Players right-click him to confess."
   priest-removed: "<gray>Priest removed."
-  priest-none: "<red>No priest within 5 blocks."
+  priest-none: "<red>No priest within <radius> blocks."
 
 # The priest NPC placed with /oc priest.
 priest:
@@ -70,7 +70,7 @@ reasons:
 
 pray:
   prayer: "<gold><i>Lord Jesus Christ, Son of God, have mercy on me, a sinner."
-  cooldown: "<gray>Pray without ceasing, but you may earn virtue again in <seconds>s."
+  cooldown: "<gray>Pray without ceasing, but you may earn virtue again in <time>."
 
 confess:
   no-lectern: "<gray>Confess before an analogion (a lectern) or a priest."

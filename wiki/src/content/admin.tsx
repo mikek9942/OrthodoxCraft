@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { pluginVersion } from '../data/changelog';
 import { usagesFor } from '../data/commands';
 import { JAVA_VERSION, LECTERN_RADIUS } from '../data/constants';
-import { adminPermission, config, pluginMeta } from '../data/plugin';
+import { adminPermission, config, pluginMeta, type SoundConfig } from '../data/plugin';
 import { site } from '../site';
 import { Cmd, CodeBlock, CodeList, CodeStack, DataTable, Details, Infobox, Lead, Num, SeeAlso, Section, Toc, definePage, sections } from '../kit';
 
@@ -66,6 +66,13 @@ const meanings: Record<string, ReactNode> = {
   'confession.recover-percent': 'Share of a negative score recovered per confession',
   'confession.recover-max': 'Most recovered per confession. Never goes above 0.',
   'sins.self-defence-seconds': 'Killing a player who hit you this recently costs nothing',
+  'sounds.pray': (
+    <>
+      After <Cmd>/pray</Cmd>
+    </>
+  ),
+  'sounds.confess': 'After a confession',
+  'sounds.feast-begins': 'When a great feast begins',
   'fasting-foods.meat': (
     <>
       Forbidden on every fast day. Use Minecraft item names, e.g. <Cmd>COOKED_BEEF</Cmd>.
@@ -86,6 +93,14 @@ const meanings: Record<string, ReactNode> = {
 function defaultCell(key: string, value: unknown): ReactNode {
   if (typeof value === 'number') return <Num value={value} />;
   if (typeof value === 'string' || typeof value === 'boolean') return <Cmd>{String(value)}</Cmd>;
+  if (key.startsWith('sounds.')) {
+    const s = value as SoundConfig;
+    return (
+      <>
+        <Cmd>{s.key}</Cmd> ({s.source}, volume {s.volume}, pitch {s.pitch})
+      </>
+    );
+  }
   if (Array.isArray(value)) {
     if (value.every((v) => typeof v === 'string')) return value.length <= 2 ? <CodeList items={value} /> : `${value.length} items`;
     return `${value.length} ${key}`;
@@ -194,6 +209,10 @@ wiki/                  this wiki (React)`}
             <li>Bad values (wrong type, out of range, unknown items, timezone, titles) log a warning naming the key and the value used.</li>
             <li>
               Remove every word from <Cmd>profanity</Cmd> to disable the chat filter.
+            </li>
+            <li>
+              Each <Cmd>sounds</Cmd> entry takes a <Cmd>key</Cmd> (any sound ID, including a resource pack's), a <Cmd>source</Cmd> (the client volume
+              slider: <Cmd>master</Cmd>, <Cmd>block</Cmd>, <Cmd>player</Cmd>, …), <Cmd>volume</Cmd> 0–10 and <Cmd>pitch</Cmd> 0.5–2.
             </li>
           </ul>
         </Details>
