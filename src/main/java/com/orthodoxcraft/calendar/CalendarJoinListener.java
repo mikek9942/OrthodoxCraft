@@ -5,10 +5,10 @@ import com.orthodoxcraft.calendar.CalendarView.JoinGreeting;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
 import com.orthodoxcraft.core.Feature;
 import java.time.LocalDate;
-import java.util.OptionalInt;
 import java.util.function.Supplier;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
+import org.bukkit.event.EventPriority;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.plugin.Plugin;
@@ -21,24 +21,17 @@ public final class CalendarJoinListener implements Listener {
     private final Plugin plugin;
     private final Supplier<OrthodoxCalendar> calendar;
     private final Supplier<Settings> settings;
-    private final Supplier<OptionalInt> raisedCap;
     private final CalendarView view;
 
-    /** {@code raisedCap}: the feast-day virtue cap, if it's above the daily one. */
     public CalendarJoinListener(
-            Plugin plugin,
-            Supplier<OrthodoxCalendar> calendar,
-            Supplier<Settings> settings,
-            Supplier<OptionalInt> raisedCap,
-            CalendarView view) {
+            Plugin plugin, Supplier<OrthodoxCalendar> calendar, Supplier<Settings> settings, CalendarView view) {
         this.plugin = plugin;
         this.calendar = calendar;
         this.settings = settings;
-        this.raisedCap = raisedCap;
         this.view = view;
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onJoin(PlayerJoinEvent event) {
         Player p = event.getPlayer();
         plugin.getServer().getScheduler().runTaskLater(plugin, () -> announce(p), DELAY_TICKS);
@@ -56,7 +49,7 @@ public final class CalendarJoinListener implements Listener {
                 new JoinGreeting(
                         cal.isPaschalSeason(date),
                         today.feast(),
-                        FeastEvents.on(s, cal, date) ? raisedCap.get() : OptionalInt.empty(),
+                        FeastEvents.raisedCap(s, cal, date),
                         fast ? today.fast() : null,
                         fast ? today.period() : null));
     }

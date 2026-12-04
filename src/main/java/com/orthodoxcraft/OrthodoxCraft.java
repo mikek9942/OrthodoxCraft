@@ -45,7 +45,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
-import java.util.OptionalInt;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.logging.Level;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -114,8 +113,7 @@ public class OrthodoxCraft extends JavaPlugin {
         pm.registerEvents(new SinListener(this), this);
         pm.registerEvents(new VirtueJoinListener(this), this);
         pm.registerEvents(new FastingListener(this), this);
-        pm.registerEvents(
-                new CalendarJoinListener(this, this::calendar, this::settings, this::raisedCap, calendarView), this);
+        pm.registerEvents(new CalendarJoinListener(this, this::calendar, this::settings, calendarView), this);
         pm.registerEvents(new ProfanityListener(this), this);
         pm.registerEvents(new PaschalGreetingListener(this), this);
         pm.registerEvents(new AlmsListener(this), this);
@@ -125,7 +123,7 @@ public class OrthodoxCraft extends JavaPlugin {
         var scheduler = getServer().getScheduler();
         // Keeps "today" on the HUD right across midnight, and saves the score index.
         scheduler.runTaskTimer(this, this::everyMinute, DISPLAY_REFRESH_TICKS, DISPLAY_REFRESH_TICKS);
-        var feasts = new FeastAnnouncer(this::calendar, this::settings, this::raisedCap, getServer(), calendarView);
+        var feasts = new FeastAnnouncer(this::calendar, this::settings, getServer(), calendarView);
         scheduler.runTaskTimer(this, feasts, FEAST_CHECK_TICKS, FEAST_CHECK_TICKS);
     }
 
@@ -185,11 +183,6 @@ public class OrthodoxCraft extends JavaPlugin {
     /** A great feast with feast events on: the day the virtue cap rises. */
     private boolean isGreatFeast(LocalDate date) {
         return FeastEvents.on(settings, calendar, date);
-    }
-
-    /** The feast-day virtue cap, if it's above the daily one. Calendar code reads it from here, not from virtue. */
-    private OptionalInt raisedCap() {
-        return settings.virtue().balance().raisedCap();
     }
 
     private void everyMinute() {

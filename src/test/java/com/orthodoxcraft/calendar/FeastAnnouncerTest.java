@@ -121,7 +121,19 @@ class FeastAnnouncerTest {
         assertTrue(FeastEvents.on(settings(), calendar, nativity));
         assertFalse(FeastEvents.on(settings(), calendar, nativity.minusDays(1)));
         config.set("features.feast-events", false);
-        assertFalse(FeastEvents.on(settings(), calendar, nativity)); // no raised virtue cap either
+        assertFalse(FeastEvents.on(settings(), calendar, nativity));
+    }
+
+    @Test
+    void theCapRisesOnlyOnAGreatFeastWithFeastEventsOn() {
+        LocalDate nativity = LocalDate.of(2026, 12, 25);
+        assertEquals(OptionalInt.of(15), FeastEvents.raisedCap(settings(), calendar, nativity));
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity.minusDays(1)));
+        config.set("virtue.daily-gain-cap", 20);
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
+        config.set("virtue.daily-gain-cap", 10);
+        config.set("features.feast-events", false);
+        assertEquals(OptionalInt.empty(), FeastEvents.raisedCap(settings(), calendar, nativity));
     }
 
     @Test
@@ -150,7 +162,7 @@ class FeastAnnouncerTest {
     }
 
     private void join() {
-        var listener = new CalendarJoinListener(plugin, () -> calendar, this::settings, this::raisedCap, view());
+        var listener = new CalendarJoinListener(plugin, () -> calendar, this::settings, view());
         listener.onJoin(new PlayerJoinEvent(player, (Component) null));
         server.getScheduler().performTicks(40);
     }
@@ -163,15 +175,11 @@ class FeastAnnouncerTest {
     }
 
     private FeastAnnouncer announcer() {
-        return new FeastAnnouncer(() -> calendar, this::settings, this::raisedCap, server, view());
+        return new FeastAnnouncer(() -> calendar, this::settings, server, view());
     }
 
     private CalendarView view() {
         return new ChatCalendarView(messages, new Sounds(() -> settings().sounds()));
-    }
-
-    private OptionalInt raisedCap() {
-        return settings().virtue().balance().raisedCap();
     }
 
     private Settings settings() {
