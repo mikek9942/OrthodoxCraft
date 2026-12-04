@@ -12,3 +12,7 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # The server targets Minecraft 26.3; moving to a newer version is a deliberate change.
+      - dependency-name: "io.papermc.paper:paper-api"
+        versions: [">=26.4"]

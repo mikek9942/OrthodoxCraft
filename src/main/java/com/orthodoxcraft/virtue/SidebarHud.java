@@ -158,6 +158,8 @@ final class SidebarHud implements HudRenderer {
             if (!src.suffix().equals(dst.suffix())) dst.suffix(src.suffix());
             if (src.hasColor() && src.color() instanceof NamedTextColor color) {
                 if (!dst.hasColor() || !color.equals(dst.color())) dst.color(color);
+            } else if (dst.hasColor()) {
+                dst.color(null);
             }
             if (dst.allowFriendlyFire() != src.allowFriendlyFire()) dst.setAllowFriendlyFire(src.allowFriendlyFire());
             if (dst.canSeeFriendlyInvisibles() != src.canSeeFriendlyInvisibles()) {

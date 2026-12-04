@@ -52,11 +52,11 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 
 ## Extending
 
-- **Config key**: field in the feature's settings record (cross-cutting: root `Settings`), read via `ConfigReader` so bad input warns; add it to `config.yml` with a comment; code default equals config.yml (`SettingsTest`). Raise `config-version` and `ConfigUpgrade.CURRENT_VERSION`. Add its meaning in `wiki/src/content/admin.tsx` (the build fails without it).
-- **Sound cue**: `Cue` constant with defaults, entry under `sounds:` in config.yml, wiki meaning; play via `Sounds` from a view. Raise `config-version`.
+- **Config key**: field in the feature's settings record (cross-cutting: root `Settings`), read via `ConfigReader` so bad input warns; add it to `config.yml` with a comment; code default equals config.yml (`SettingsTest`). Raise `config-version` and `ConfigUpgrade.CURRENT_VERSION`. Add its meaning in `wiki/src/content/admin.tsx` (the wiki build fails without it).
+- **Sound cue**: `Cue` constant with its config key (literal, never renamed) and defaults, entry under `sounds:` in config.yml, wiki meaning; play via `Sounds` from a view. Raise `config-version` and `ConfigUpgrade.CURRENT_VERSION`.
 - **Placeholder**: constant in `PlaceholderValues.Placeholder`; thread-safe reads only; regenerate wiki data; wiki meaning in `admin.tsx`.
-- **HUD mode**: `HudMode` constant, a `HudRenderer` wired in `TabVirtueDisplay`, a `virtue.hud-<key>` message. Usage text picks it up via `<modes>`.
-- **Admin subcommand**: implement `AdminSubcommand` in the feature package; register it in `OrthodoxCraft` (core never imports features). Add its usage to the wiki commands data.
+- **HUD mode**: `HudMode` constant, a `HudRenderer` wired in `TabVirtueDisplay`, a `virtue.hud-<key>` message. Usage text picks it up via `<modes>`; add its `/virtue hud <key>` row in `wiki/src/data/commands.ts`.
+- **Admin subcommand**: implement `AdminSubcommand` in the feature package; register it in `OrthodoxCraft` (core never imports features). Add its usage to `wiki/src/data/commands.ts` and the expected list in `wiki/test/data.test.ts`.
 - **Message placeholder rename**: pass both the new and the old name forever; servers' messages.yml never updates. Note it in the changelog.
 - Never rename persisted keys (above).
 
@@ -65,7 +65,7 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 - JUnit table tests for pure logic; MockBukkit for anything touching Bukkit.
 - Every bug fix comes with a test that fails without the fix.
 - Calendar changes: add rows to `OrthodoxCalendarTest`, verified against GOARCH, and regenerate the wiki data (see Wiki).
-- Plugin-level MockBukkit tests pin the date with `new MutableClock(...).useIn(plugin)`, never the real date. Capture log warnings with `CapturedLog`.
+- Plugin-level MockBukkit tests whose outcome depends on the date pin it with `new MutableClock(...).useIn(plugin)`, never the real date. Capture log warnings with `CapturedLog`.
 - Constants the wiki shows are public and referenced directly by `GeneratedWikiDataTest`; config validation bounds go in its `ranges`.
 
 ## Content and tone
@@ -74,7 +74,7 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 - Greek Orthodox usage: Pascha, Theotokos, analogion, Christ is Risen / Truly He is Risen. Don't call the prayer "the Jesus Prayer"; show its words or say "pray".
 - The plugin never claims to perform a sacrament or grant absolution. Confession in-game is a reminder, not the real thing.
 - **Accuracy check required** for liturgical, calendar or theological content. Use a source from `docs/REFERENCES.md`; GOARCH is definitive. Cite it as `// src: <id>` in code and `Source: <id>` (comma-separated for several) in the commit message. `ReferencesTest` checks cited IDs exist. New source: add it to REFERENCES.md first; never mark one `read` without reading it. Never rely on Wikipedia, blogs or memory.
-- `.githooks/commit-msg` requires `Source:` with known IDs when a commit touches: `calendar/`, `fasting/`, `chat/PaschalGreeting.java`; `wiki/src/data/{calendar,fasting,pascha}.ts`, `wiki/src/content/calendar.tsx`, `wiki/src/data/generated/calendar.json`; messages.yml sections `pray`, `fast`, `period`, `feast`, `fast-command`, `feast-events`, `join`; config.yml `fasting-foods`. CI runs the hook on every PR commit.
+- `.githooks/commit-msg` requires `Source:` with known IDs when a commit touches: `calendar/`, `fasting/`, `chat/PaschalGreeting.java`; `wiki/src/data/{calendar,fasting,pascha}.ts`, `wiki/src/content/calendar.tsx`, `wiki/src/data/generated/calendar.json`; messages.yml sections `pray`, `fast`, `period`, `feast`, `fast-command`, `feast-events`, `join`; config.yml `fasting-foods`. A commit that touches those paths without changing liturgical content (rename, signature change) uses `Source: none (<reason>)`; never cite a source you didn't use. CI runs the hook on every PR commit.
 - Player-facing text and wiki copy are terse. State facts; don't explain the obvious.
 
 ## Definition of done
@@ -99,4 +99,4 @@ React + Vite in `wiki/`, rendered at build time to static HTML + CSS (no client 
 - `wiki/src/kit/`: reusable components and `wiki.css`; imports nothing from `data/` or `content/`. Change chrome or styling here, never in a page.
 - `wiki/src/content/`: one file per page, content only. Register new pages in `registry.ts`.
 - `wiki/src/data/`: changelog, commands, roadmap, Pascha computus, and build-time imports of the plugin YAML. Render facts from these; never retype them.
-- `wiki/src/data/generated/*.json`: calendar and Java constants, written by `GeneratedWikiDataTest` (which fails when they're stale). Regenerate: `./gradlew test --tests com.orthodoxcraft.GeneratedWikiDataTest -Pregenerate`. Calendar changes regenerate and commit `calendar.json` with `Source:`. A constant the wiki shows goes in the export, never retyped in TS.
+- `wiki/src/data/generated/*.json`: calendar and Java constants, written by `GeneratedWikiDataTest` (which fails when they're stale). Regenerate: `./gradlew test --tests com.orthodoxcraft.GeneratedWikiDataTest -Pregenerate`. Calendar changes regenerate and commit `calendar.json` with `Source:`. A Java constant the wiki shows goes in the export, never retyped in TS (build values like `JAVA_VERSION` in `constants.ts` are the exception).

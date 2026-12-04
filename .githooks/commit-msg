@@ -32,10 +32,16 @@ if printf '%s\n' "$config_diff" | grep -Eq '^[ +-]fasting-foods:'; then
     liturgical="$liturgical src/main/resources/config.yml"
 fi
 
+# A commit that touches these paths without changing liturgical content (a rename, a signature change)
+# says so with "Source: none (<reason>)" instead of citing a source it didn't use.
+if printf '%s\n' "$msg" | grep -Eq '^Source: none \(.+\)$'; then
+    liturgical=""
+fi
+
 if [ -n "$(printf '%s' "$liturgical" | tr -d ' \n')" ]; then
     ids=$(printf '%s\n' "$msg" | grep -E '^Source: ' | sed 's/^Source: //' | tr ',' ' ')
     if [ -z "$ids" ]; then
-        echo "commit-msg: liturgical content changed; add a line 'Source: <id>' citing docs/REFERENCES.md" >&2
+        echo "commit-msg: liturgical content changed; add a line 'Source: <id>' citing docs/REFERENCES.md, or 'Source: none (<reason>)' if no liturgical content changed" >&2
         printf '  %s\n' $liturgical >&2
         exit 1
     fi

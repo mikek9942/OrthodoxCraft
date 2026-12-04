@@ -53,7 +53,7 @@ public final class SinListener implements Listener {
         }
     }
 
-    @EventHandler
+    @EventHandler(priority = EventPriority.MONITOR)
     public void onQuit(PlayerQuitEvent event) {
         selfDefence.forget(event.getPlayer().getUniqueId());
     }

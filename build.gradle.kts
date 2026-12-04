@@ -68,7 +68,7 @@ tasks {
         inputs.file("docs/REFERENCES.md").withPropertyName("references").withPathSensitivity(PathSensitivity.RELATIVE)
         inputs.dir("src/main/java").withPropertyName("javaSources").withPathSensitivity(PathSensitivity.RELATIVE)
         inputs.dir("src/main/resources").withPropertyName("resources").withPathSensitivity(PathSensitivity.RELATIVE)
-        inputs.dir("wiki/src/data").withPropertyName("wikiData").withPathSensitivity(PathSensitivity.RELATIVE)
+        inputs.dir("wiki/src").withPropertyName("wikiSources").withPathSensitivity(PathSensitivity.RELATIVE)
         // ./gradlew test --tests '*GeneratedWikiDataTest' -Pregenerate rewrites wiki/src/data/generated/*.json
         val regenerate = providers.gradleProperty("regenerate").isPresent
         inputs.property("regenerate", regenerate)
