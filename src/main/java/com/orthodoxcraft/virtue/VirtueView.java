@@ -1,6 +1,5 @@
 package com.orthodoxcraft.virtue;
 
-import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
 
 /**
@@ -9,5 +8,8 @@ import org.bukkit.entity.Player;
  */
 public interface VirtueView {
 
-    void deedApplied(Player p, DeedOutcome outcome, Component reason);
+    void deedApplied(Player p, DeedOutcome outcome, Reason reason);
+
+    /** A score set outright (confession, {@code /virtue set}) moved the player to a new title. */
+    void titleChanged(Player p, VirtueSnapshot now);
 }

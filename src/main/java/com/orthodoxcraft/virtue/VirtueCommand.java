@@ -124,14 +124,14 @@ public final class VirtueCommand implements BasicCommand {
         }
         Title next = v.next();
         if (next != null) {
-            msg.send(to, "virtue.show-next", arg("points", next.min() - v.score()), arg("title", next.name()));
+            msg.send(to, "virtue.show-next", arg("points", v.pointsToNext()), arg("title", next.name()));
         }
     }
 
     /** From the score index: score and title only, since effects apply to online players. */
     private void showOffline(CommandSender to, String name) {
         var msg = plugin.messages();
-        var entry = plugin.virtue().find(name);
+        var entry = plugin.scores().byName(name);
         if (entry.isEmpty()) {
             msg.send(to, "virtue.unknown-player", arg("player", name));
             return;
@@ -147,19 +147,19 @@ public final class VirtueCommand implements BasicCommand {
 
     private void top(CommandSender to) {
         var msg = plugin.messages();
-        List<IndexEntry> top = plugin.virtue().top(TOP);
+        List<IndexEntry> top = plugin.scores().top(TOP);
         if (top.isEmpty()) {
             msg.send(to, "virtue.top-empty");
             return;
         }
         msg.send(to, "virtue.top-header");
-        for (int i = 0; i < top.size(); i++) {
-            VirtueSnapshot v = plugin.virtue().snapshot(top.get(i).score());
+        for (Leaderboard.Ranked r : Leaderboard.ranked(top)) {
+            VirtueSnapshot v = plugin.virtue().snapshot(r.entry().score());
             msg.send(
                     to,
                     "virtue.top-line",
-                    arg("rank", i + 1),
-                    arg("player", top.get(i).name()),
+                    arg("rank", r.rank()),
+                    arg("player", r.entry().name()),
                     arg("title", v.title().name()),
                     arg("score", v.score()));
         }
