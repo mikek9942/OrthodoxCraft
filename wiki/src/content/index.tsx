@@ -9,7 +9,7 @@ const quickStart: [name: string, text: string][] = [
   ['/fast', 'what you may eat today'],
   ['/pray', `virtue and a short heal, every ${duration(config.cooldowns[command('/pray').cooldown!], 'long')}`],
   ['/virtue', 'your score, title and its effects'],
-  ['/confess', 'at a lectern, recovers part of a negative score'],
+  ['/confess', 'at a lectern or priest, recovers part of a negative score'],
 ];
 
 export default definePage({

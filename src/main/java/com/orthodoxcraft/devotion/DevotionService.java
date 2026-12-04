@@ -23,10 +23,12 @@ public final class DevotionService {
 
     private final Supplier<Settings> settings;
     private final VirtueService virtue;
+    private final Priests priests;
 
-    public DevotionService(Supplier<Settings> settings, VirtueService virtue) {
+    public DevotionService(Supplier<Settings> settings, VirtueService virtue, Priests priests) {
         this.settings = settings;
         this.virtue = virtue;
+        this.priests = priests;
     }
 
     /** Virtue and a short heal, rate-limited. */
@@ -39,11 +41,25 @@ public final class DevotionService {
         return new PrayResult.Prayed();
     }
 
-    /** Near a lectern, recovers part of a negative score. */
+    /** Near a lectern or a priest, recovers part of a negative score. */
     public ConfessResult confess(Player p) {
         Settings s = settings.get();
         if (!s.enabled(Feature.CONFESSION)) return new ConfessResult.Disabled();
-        if (!nearLectern(p.getLocation().getBlock(), s.lecternRadius())) return new ConfessResult.NoLectern();
+        int r = s.lecternRadius();
+        boolean place = nearLectern(p.getLocation().getBlock(), r)
+                || priests.nearest(p.getLocation(), r).isPresent();
+        if (!place) return new ConfessResult.NoLectern();
+        return recover(p, s);
+    }
+
+    /** Talking to a priest: the same rules, without the place check. */
+    public ConfessResult confessToPriest(Player p) {
+        Settings s = settings.get();
+        if (!s.enabled(Feature.CONFESSION)) return new ConfessResult.Disabled();
+        return recover(p, s);
+    }
+
+    private ConfessResult recover(Player p, Settings s) {
         int score = virtue.score(p);
         if (!VirtueRules.canConfess(score)) return new ConfessResult.NothingToConfess();
         long wait = virtue.tryCooldown(p, Cooldown.CONFESS);

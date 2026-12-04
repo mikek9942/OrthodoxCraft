@@ -1,12 +1,17 @@
 package com.orthodoxcraft.devotion;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.orthodoxcraft.OrthodoxCraft;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.World;
+import org.bukkit.entity.Mannequin;
+import org.bukkit.inventory.EquipmentSlot;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -56,6 +61,44 @@ class DevotionServiceTest {
     void nothingToConfessAtZero() {
         world.getBlockAt(2, 64, 0).setType(Material.LECTERN);
         assertInstanceOf(ConfessResult.NothingToConfess.class, plugin.devotion().confess(player));
+    }
+
+    @Test
+    void aNearbyPriestCountsAsAPlaceToConfess() {
+        plugin.virtue().setScore(player, -30);
+        Mannequin priest = spawnPriest(new Location(world, 3, 64, 0));
+        assertTrue(plugin.priests().isPriest(priest));
+        assertInstanceOf(ConfessResult.Confessed.class, plugin.devotion().confess(player));
+    }
+
+    @Test
+    void confessingToAPriestSkipsThePlaceCheckButKeepsTheCooldown() {
+        plugin.virtue().setScore(player, -80);
+        assertEquals(new ConfessResult.Confessed(-80, -55), plugin.devotion().confessToPriest(player));
+        assertInstanceOf(ConfessResult.Wait.class, plugin.devotion().confessToPriest(player));
+    }
+
+    @Test
+    void anUntaggedMannequinIsNotAPriest() {
+        Mannequin m = world.spawn(new Location(world, 3, 64, 0), Mannequin.class);
+        assertFalse(plugin.priests().isPriest(m));
+        plugin.virtue().setScore(player, -30);
+        assertInstanceOf(ConfessResult.NoLectern.class, plugin.devotion().confess(player));
+    }
+
+    @Test
+    void priestsAreDressedAndCannotBeHurt() {
+        Mannequin priest = spawnPriest(new Location(world, 3, 64, 0));
+        assertTrue(priest.isInvulnerable());
+        assertTrue(priest.isImmovable());
+        assertEquals(
+                Material.LEATHER_CHESTPLATE,
+                priest.getEquipment().getItem(EquipmentSlot.CHEST).getType());
+        assertEquals(priest, plugin.priests().nearest(player.getLocation(), 5).orElseThrow());
+    }
+
+    private Mannequin spawnPriest(Location at) {
+        return plugin.priests().spawn(at, Component.text("Priest"), Component.text("Right-click to confess"));
     }
 
     @Test

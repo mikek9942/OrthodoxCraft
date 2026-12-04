@@ -39,7 +39,7 @@ describe('commands', () => {
   });
 
   it('list what the admin permission allows', () => {
-    expect(usagesFor(adminPermission)).toEqual(['/virtue set <player> <score>', '/oc reload', '/oc version']);
+    expect(usagesFor(adminPermission)).toEqual(['/virtue set <player> <score>', '/oc reload', '/oc version', '/oc priest', '/oc priest remove']);
   });
 
   it('align usage lines', () => {

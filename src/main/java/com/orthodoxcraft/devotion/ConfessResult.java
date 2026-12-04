@@ -5,6 +5,7 @@ public sealed interface ConfessResult {
 
     record Disabled() implements ConfessResult {}
 
+    /** Neither a lectern nor a priest nearby. */
     record NoLectern() implements ConfessResult {}
 
     record NothingToConfess() implements ConfessResult {}

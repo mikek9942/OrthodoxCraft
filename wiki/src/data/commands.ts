@@ -22,7 +22,7 @@ export interface Command {
 
 export const commands: Command[] = [
   { name: '/pray', anchor: 'pray', summary: 'Pray; virtue and a short heal', cooldown: 'pray', who: 'Players', main: true },
-  { name: '/confess', anchor: 'confess', summary: 'Recover part of a negative score, near a lectern', cooldown: 'confess', who: 'Players', main: true },
+  { name: '/confess', anchor: 'confess', summary: 'Recover part of a negative score, near a lectern or priest', cooldown: 'confess', who: 'Players', main: true },
   {
     name: '/virtue',
     anchor: 'virtue',
@@ -46,11 +46,13 @@ export const commands: Command[] = [
   {
     name: '/oc',
     anchor: 'oc',
-    summary: 'Reload config and messages; show version',
+    summary: 'Reload config and messages; show version; place priests',
     permission: adminPermission,
     usages: [
       ['/oc reload', 'apply config.yml and messages.yml changes'],
       ['/oc version', 'show the plugin version'],
+      ['/oc priest', 'place a priest where you stand'],
+      ['/oc priest remove', 'remove the nearest priest within 5 blocks'],
     ],
   },
 ];
