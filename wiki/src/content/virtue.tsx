@@ -101,10 +101,12 @@ export default definePage({
           </li>
           <li>
             <strong>Sidebar:</strong> <Cmd>/virtue hud</Cmd> shows title, score, today's gain and the next title. Run it again to hide it.
+            Other plugins' sidebars and scores are hidden while it's on; team colours stay. If another plugin takes over the scoreboard,
+            the sidebar steps aside until you run <Cmd>/virtue hud sidebar</Cmd> again.
           </li>
           <li>
             <strong>Bar:</strong> <Cmd>/virtue hud bar</Cmd> shows title and score at the top of the screen. It fills as you near the next
-            title: green for titles with blessings, white for none, red for burdens.
+            title: green when the title's effects add up to a blessing, red for a burden, white otherwise.
           </li>
           <li>
             <strong>Above the hotbar:</strong> each change as it happens.

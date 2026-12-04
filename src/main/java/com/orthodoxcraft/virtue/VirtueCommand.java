@@ -15,7 +15,7 @@ import net.kyori.adventure.text.JoinConfiguration;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/** {@code /virtue [player]}, {@code /virtue top}, {@code /virtue hud [sidebar|bar|off]} and {@code /virtue set <player> <score>}. */
+/** {@code /virtue [player]}, {@code /virtue top}, {@code /virtue hud [mode]} and {@code /virtue set <player> <score>}. */
 public final class VirtueCommand implements BasicCommand {
 
     private static final String ADMIN = "orthodoxcraft.admin";
@@ -76,7 +76,7 @@ public final class VirtueCommand implements BasicCommand {
         } else if (sender instanceof Player p) {
             target = p;
         } else {
-            msg.send(sender, "virtue.usage");
+            msg.send(sender, "virtue.usage", arg("modes", HudMode.usage()));
             return;
         }
         show(sender, target);
@@ -85,29 +85,28 @@ public final class VirtueCommand implements BasicCommand {
     private void hud(CommandSender sender, String[] args) {
         var msg = plugin.messages();
         if (args.length > 2) {
-            msg.send(sender, "virtue.usage-hud");
+            msg.send(sender, "virtue.usage-hud", arg("modes", HudMode.usage()));
             return;
         }
         if (!(sender instanceof Player p)) {
             msg.send(sender, "general.players-only");
             return;
         }
-        if (!plugin.settings().enabled(Feature.VIRTUE_DISPLAY)) {
-            msg.send(p, "general.feature-disabled");
-            return;
-        }
-        HudMode mode;
+        HudResult result;
         if (args.length == 1) {
-            mode = plugin.virtue().toggleHud(p);
+            result = plugin.virtue().toggleHud(p);
         } else {
-            mode = HudMode.parse(args[1]);
+            HudMode mode = HudMode.parse(args[1]);
             if (mode == null) {
-                msg.send(p, "virtue.usage-hud");
+                msg.send(p, "virtue.usage-hud", arg("modes", HudMode.usage()));
                 return;
             }
-            plugin.virtue().setHud(p, mode);
+            result = plugin.virtue().setHud(p, mode);
         }
-        msg.send(p, "virtue.hud-" + mode.key());
+        switch (result) {
+            case HudResult.Changed(HudMode mode) -> msg.send(p, "virtue.hud-" + mode.key());
+            case HudResult.Disabled() -> msg.send(p, "general.feature-disabled");
+        }
     }
 
     private void show(CommandSender to, Player target) {

@@ -10,6 +10,9 @@ public interface VirtueDisplay {
 
     void show(Player p, VirtueStatus status, HudMode hud);
 
-    /** Removes everything this display put on the player's screen. */
+    /** Removes the HUD and forgets it, so the next {@link #show} starts it afresh. */
+    void hideHud(Player p);
+
+    /** Removes everything this display put on the player's screen, and nothing else. */
     void clear(Player p);
 }

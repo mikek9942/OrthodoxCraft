@@ -16,6 +16,7 @@ const s = sections({
   messages: 'messages.yml',
   permissions: 'Permissions',
   placeholders: 'PlaceholderAPI',
+  scoreboards: 'Tab and scoreboard plugins',
   data: 'Data storage',
 });
 
@@ -267,6 +268,21 @@ wiki/                  this wiki (React)`}
           rows={PLACEHOLDERS.map((name) => [<Cmd>{`%orthodoxcraft_${name}%`}</Cmd>, placeholderMeanings[name]])}
         />
         <p>Offline players show their last known score, title and next title.</p>
+      </Section>
+
+      <Section {...s.scoreboards}>
+        <ul>
+          <li>
+            With <Cmd>features.virtue-display</Cmd> on, the plugin sets each player's tab-list name and footer every minute. If a tab or
+            nick plugin sets them too, turn it off and show the title through the placeholders.
+          </li>
+          <li>With it off, tab names, footers and scoreboards are left alone.</li>
+          <li>
+            <Cmd>/virtue hud sidebar</Cmd> puts the player on a private scoreboard. Teams (prefixes, colours, nametag rules) are copied
+            from their previous scoreboard each minute; its objectives are not shown. If another plugin then sets a scoreboard, the sidebar
+            stops instead of taking it back.
+          </li>
+        </ul>
       </Section>
 
       <Section {...s.data}>

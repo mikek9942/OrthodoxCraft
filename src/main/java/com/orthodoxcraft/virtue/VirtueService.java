@@ -134,7 +134,7 @@ public final class VirtueService {
         index.put(new IndexEntry(p.getUniqueId(), p.getName(), score(p)));
     }
 
-    /** Shows the player's virtue in the tab list (and HUD), or removes it if the feature is off. */
+    /** Shows the player's virtue in the tab list (and HUD), or removes what it showed if the feature is off. */
     public void refreshDisplay(Player p) {
         if (settings.get().enabled(Feature.VIRTUE_DISPLAY)) display.show(p, status(p), store.hud(p));
         else display.clear(p);
@@ -144,16 +144,18 @@ public final class VirtueService {
         return store.hud(p);
     }
 
-    public void setHud(Player p, HudMode mode) {
+    /** Saves the player's HUD choice and starts it afresh (a suspended sidebar comes back). */
+    public HudResult setHud(Player p, HudMode mode) {
+        if (!settings.get().enabled(Feature.VIRTUE_DISPLAY)) return new HudResult.Disabled();
         store.setHud(p, mode);
+        display.hideHud(p);
         refreshDisplay(p);
+        return new HudResult.Changed(mode);
     }
 
-    /** Off becomes the sidebar; anything else turns off. Returns the new mode. */
-    public HudMode toggleHud(Player p) {
-        HudMode mode = store.hud(p) == HudMode.OFF ? HudMode.SIDEBAR : HudMode.OFF;
-        setHud(p, mode);
-        return mode;
+    /** Off becomes the sidebar; anything else turns off. */
+    public HudResult toggleHud(Player p) {
+        return setHud(p, store.hud(p) == HudMode.OFF ? HudMode.SIDEBAR : HudMode.OFF);
     }
 
     public void clearDisplay(Player p) {
