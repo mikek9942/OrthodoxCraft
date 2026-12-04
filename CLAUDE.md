@@ -15,8 +15,8 @@ Paper plugin (Minecraft 26.3, Java 25) for an Orthodox Christian Discord's serve
 
 | Package | Holds |
 |---|---|
-| `core` | `ConfigReader` (validated config reads), `ConfigUpgrade` (missing-key and `config-version` warnings), `Cooldown` + `Cooldowns` (PDC), `Messages` (messages.yml), `Feature` toggles, `/oc`. Never imports feature packages (`/oc` reaches them only through `OrthodoxCraft`). |
-| `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, join announcements |
+| `core` | `ConfigReader` (validated config reads), `ConfigUpgrade` (missing-key and `config-version` warnings), `Cooldown` + `Cooldowns` (PDC), `Messages` (messages.yml), `Sounds` + `Cue` (config `sounds:`), `Feature` toggles, `/oc` (features add `AdminSubcommand`s from `OrthodoxCraft`). Never imports feature packages. |
+| `calendar` | `OrthodoxCalendar` (pure Java), `/fast`, `FeastEvents` (the feast-events rule), join and feast announcements via `CalendarView` |
 | `virtue` | `VirtueRules` + `VirtueBalance` (pure: range, daily cap, confession), `Deed`, `VirtueSettings`, `VirtueService`, `VirtueStore` (PDC now), title effects, `VirtueDisplay` (tab list, sidebar, boss bar), `/virtue`, kill sins |
 | `devotion` | `DevotionService` (pray/confess actions), `/pray`, `/confess`, alms |
 | `fasting` | `FastRules` (pure), breaking-the-fast penalty |
@@ -42,6 +42,7 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 
 - **Rules are plain Java.** Scoring, calendar, eligibility, thresholds: no `org.bukkit`, `io.papermc` or `net.kyori` imports. They take values (scores, dates, UUIDs), not `Player`. Example: `VirtueRules`, `OrthodoxCalendar`. Test them with plain JUnit, no MockBukkit.
 - **Paper glue is thin.** Services, listeners and commands load state, call the rules, save, and hand the result to a view. Example: `VirtueService`.
+- **Take only what you use.** New classes get the services and `Supplier`s they need (`this::settings`), not the whole plugin. `Messages` and `Sounds` are safe to hold: reload updates them in place.
 - **Output goes through a view interface per feature** (`VirtueView` → `ChatVirtueView`). Rules and services never send chat, titles or sounds directly in new code. A dialog, HUD or client-mod view is another implementation.
 - **Player actions are service methods that return a sealed result** (`DevotionService.confess` → `ConfessResult`). Commands, NPC clicks and dialog buttons all call the same method and render the result their own way; none re-implements the checks.
 - **One clock.** Read time from `plugin.clock()`, never `System.currentTimeMillis()` or `LocalDate.now()`.

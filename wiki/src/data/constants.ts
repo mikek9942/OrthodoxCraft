@@ -22,7 +22,7 @@ export const PLACEHOLDERS: readonly string[] = generated.placeholders;
 /** virtue/VirtueCommand.TOP: players listed by /virtue top. */
 export const VIRTUE_TOP: number = generated.virtueTop;
 
-/** core/AdminCommand.REMOVE_RADIUS: blocks /oc priest remove searches. */
+/** devotion/PriestSubcommand.REMOVE_RADIUS: blocks /oc priest remove searches. */
 export const PRIEST_REMOVE_RADIUS: number = generated.priestRemoveRadius;
 
 /** chat/PaschalGreetingListener.REPLY_WINDOW_MS, in seconds: how long after a greeting a reply counts. */

@@ -275,7 +275,8 @@ export default definePage({
         <p>A feast inside a fast may relax it, as listed above; it never lifts it.</p>
         <p>
           At midnight on each of these feasts, a bell rings for everyone online and the feast is announced. The daily virtue cap rises to{' '}
-          {config.virtue['feast-daily-gain-cap']}.
+          {config.virtue['feast-daily-gain-cap']}. With <Cmd>features.feast-events</Cmd> off, there's no bell or announcement and the cap stays at{' '}
+          {config.virtue['daily-gain-cap']}.
         </p>
       </Section>
 

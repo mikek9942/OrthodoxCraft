@@ -357,7 +357,7 @@ class GeneratedWikiDataTest {
 
         out.put("placeholders", field("integrations.PlaceholderValues", "NAMES"));
         out.put("virtueTop", field("virtue.VirtueCommand", "TOP"));
-        out.put("priestRemoveRadius", field("core.AdminCommand", "REMOVE_RADIUS"));
+        out.put("priestRemoveRadius", field("devotion.PriestSubcommand", "REMOVE_RADIUS"));
         out.put("paschalReplyWindowSeconds", (long) field("chat.PaschalGreetingListener", "REPLY_WINDOW_MS") / 1000);
         Map<String, Object> greeting = new LinkedHashMap<>();
         greeting.put("greeting", ((Pattern) field("chat.PaschalGreeting", "GREETING")).pattern());

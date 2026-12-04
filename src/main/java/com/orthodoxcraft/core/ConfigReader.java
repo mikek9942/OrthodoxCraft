@@ -52,6 +52,35 @@ public final class ConfigReader {
         return clamped;
     }
 
+    /** A number in {@code min..max}; out-of-range values are clamped. */
+    public double doubleIn(String path, double min, double max, double def) {
+        Object v = raw(path);
+        if (v == null) return def;
+        if (!(v instanceof Number n)) {
+            warn(path + " is '" + v + "', not a number; using " + def + ".");
+            return def;
+        }
+        double value = n.doubleValue();
+        double clamped = Math.clamp(value, min, max);
+        if (clamped != value) {
+            warn(path + " is " + value + " but must be " + min + " to " + max + "; using " + clamped + ".");
+        }
+        return clamped;
+    }
+
+    /**
+     * A text value turned into a value by {@code parse}, which returns null for invalid text; that warns and gives
+     * {@code def}. {@code shown} is how the default reads in the warning.
+     */
+    public <T> T parsed(String path, Function<String, @Nullable T> parse, T def, String shown) {
+        Object v = raw(path);
+        if (v == null) return def;
+        T parsed = v instanceof String ? parse.apply((String) v) : null;
+        if (parsed != null) return parsed;
+        warn(path + " '" + v + "' is not valid; using " + shown + ".");
+        return def;
+    }
+
     public boolean bool(String path, boolean def) {
         Object v = raw(path);
         if (v == null) return def;

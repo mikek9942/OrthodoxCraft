@@ -39,8 +39,8 @@ class SuggestLocaleTest {
 
     @Test
     void adminSuggestionsIgnoreTheLocale() {
-        assertEquals(
-                List.of("priest"), List.copyOf(new AdminCommand(plugin).suggest(source(player), new String[] {"PRI"})));
+        var admin = new AdminCommand(plugin.messages(), () -> {}, () -> "1");
+        assertEquals(List.of("version"), List.copyOf(admin.suggest(source(player), new String[] {"VERSI"})));
     }
 
     @Test

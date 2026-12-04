@@ -18,6 +18,14 @@ class ChatSettingsTest {
     }
 
     @Test
+    void greekAndCyrillicWordsMatchAsWholeWords() {
+        var p = ChatSettings.compile(List.of("блин", "γαμώτο")).orElseThrow();
+        assertTrue(p.matcher("ну БЛИН же").find());
+        assertTrue(p.matcher("Γαμώτο!").find());
+        assertFalse(p.matcher("блинчики").find());
+    }
+
+    @Test
     void equalWordsMeanEqualSettings() {
         assertEquals(new ChatSettings(List.of("damn")), new ChatSettings(List.of("damn")));
     }

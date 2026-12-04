@@ -1,25 +1,41 @@
 package com.orthodoxcraft.calendar;
 
-import static com.orthodoxcraft.core.Messages.arg;
-
-import com.orthodoxcraft.OrthodoxCraft;
+import com.orthodoxcraft.Settings;
+import com.orthodoxcraft.calendar.CalendarView.JoinGreeting;
 import com.orthodoxcraft.calendar.OrthodoxCalendar.Day;
 import com.orthodoxcraft.core.Feature;
-import net.kyori.adventure.title.Title;
+import java.time.LocalDate;
+import java.util.OptionalInt;
+import java.util.function.Supplier;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
+import org.bukkit.plugin.Plugin;
 
 /** On join: the Paschal greeting, today's feast (and its virtue cap) and today's fast. */
 public final class CalendarJoinListener implements Listener {
 
     private static final long DELAY_TICKS = 40;
 
-    private final OrthodoxCraft plugin;
+    private final Plugin plugin;
+    private final Supplier<OrthodoxCalendar> calendar;
+    private final Supplier<Settings> settings;
+    private final Supplier<OptionalInt> raisedCap;
+    private final CalendarView view;
 
-    public CalendarJoinListener(OrthodoxCraft plugin) {
+    /** {@code raisedCap}: the feast-day virtue cap, if it's above the daily one. */
+    public CalendarJoinListener(
+            Plugin plugin,
+            Supplier<OrthodoxCalendar> calendar,
+            Supplier<Settings> settings,
+            Supplier<OptionalInt> raisedCap,
+            CalendarView view) {
         this.plugin = plugin;
+        this.calendar = calendar;
+        this.settings = settings;
+        this.raisedCap = raisedCap;
+        this.view = view;
     }
 
     @EventHandler
@@ -30,25 +46,18 @@ public final class CalendarJoinListener implements Listener {
 
     private void announce(Player p) {
         if (!p.isOnline()) return;
-        var msg = plugin.messages();
-        var cal = plugin.calendar();
-        Day today = cal.todayInfo();
-        if (cal.isPaschalSeason(cal.today())) {
-            p.showTitle(Title.title(msg.get("join.paschal-title"), msg.get("join.paschal-subtitle")));
-        }
-        if (today.feast() != null) {
-            msg.send(
-                    p,
-                    "join.feast",
-                    arg("feast", msg.get("feast." + today.feast().key())));
-            if (today.feast().isGreat()) FeastAnnouncer.sendCap(msg, plugin.settings(), p);
-        }
-        if (plugin.settings().enabled(Feature.FASTING) && today.fast().isFast() && today.period() != null) {
-            msg.send(
-                    p,
-                    "join.fast",
-                    arg("reason", msg.get("period." + today.period().key())),
-                    arg("rule", msg.get("fast." + today.fast().key())));
-        }
+        OrthodoxCalendar cal = calendar.get();
+        Settings s = settings.get();
+        LocalDate date = cal.today();
+        Day today = cal.of(date);
+        boolean fast = s.enabled(Feature.FASTING) && today.fast().isFast() && today.period() != null;
+        view.joinGreeting(
+                p,
+                new JoinGreeting(
+                        cal.isPaschalSeason(date),
+                        today.feast(),
+                        FeastEvents.on(s, cal, date) ? raisedCap.get() : OptionalInt.empty(),
+                        fast ? today.fast() : null,
+                        fast ? today.period() : null));
     }
 }

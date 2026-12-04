@@ -28,12 +28,15 @@ public record ChatSettings(List<String> profanity, Optional<Pattern> pattern) {
         return new ChatSettings(r.list("profanity", w -> w, DEFAULT_PROFANITY));
     }
 
-    /** Whole words, any case; empty when there are no words. */
+    /**
+     * Whole words, any case; empty when there are no words. Since Java 19, {@code \b} is ASCII-only unless
+     * UNICODE_CHARACTER_CLASS is set, so Greek and Cyrillic words would never match without it.
+     */
     static Optional<Pattern> compile(List<String> words) {
         if (words.isEmpty()) return Optional.empty();
         return Optional.of(Pattern.compile(
                 "\\b(" + words.stream().map(Pattern::quote).collect(Collectors.joining("|")) + ")\\b",
-                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE));
+                Pattern.CASE_INSENSITIVE | Pattern.UNICODE_CASE | Pattern.UNICODE_CHARACTER_CLASS));
     }
 
     @Override

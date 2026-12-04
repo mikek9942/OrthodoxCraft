@@ -4,6 +4,7 @@ import com.orthodoxcraft.chat.ChatSettings;
 import com.orthodoxcraft.core.ConfigReader;
 import com.orthodoxcraft.core.Cooldown;
 import com.orthodoxcraft.core.Feature;
+import com.orthodoxcraft.core.SoundSettings;
 import com.orthodoxcraft.devotion.DevotionSettings;
 import com.orthodoxcraft.fasting.FastingSettings;
 import com.orthodoxcraft.virtue.VirtueSettings;
@@ -29,7 +30,8 @@ public record Settings(
         VirtueSettings virtue,
         FastingSettings fasting,
         ChatSettings chat,
-        DevotionSettings devotion) {
+        DevotionSettings devotion,
+        SoundSettings sounds) {
 
     public static final ZoneId DEFAULT_ZONE = ZoneId.of("America/New_York");
 
@@ -53,7 +55,8 @@ public record Settings(
                 VirtueSettings.load(r),
                 FastingSettings.load(r),
                 ChatSettings.load(r),
-                DevotionSettings.load(r));
+                DevotionSettings.load(r),
+                SoundSettings.load(r));
     }
 
     private static Set<Feature> features(ConfigReader r) {

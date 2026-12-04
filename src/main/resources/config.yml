@@ -14,7 +14,7 @@ features:
   virtue-effects: true    # title buffs and debuffs (hearts, luck)
   virtue-display: true    # title in the tab list, /virtue hud sidebar
   fasting: true           # penalties for breaking the fast, fast notice on join
-  feast-events: true      # bell and announcement when a great feast begins
+  feast-events: true      # great feasts: bell and announcement at midnight, higher virtue cap (virtue.feast-daily-gain-cap)
   profanity: true
   paschal-greeting: true
 
@@ -57,6 +57,14 @@ confession:
 
 sins:
   self-defence-seconds: 30  # killing a player who hit you this recently costs nothing
+
+# Sounds, by moment. key: any sound ID, including a resource pack's (orthodoxcraft:pray).
+# source: the client volume slider it follows (master, ambient, block, player, ...).
+# volume: 0-10; above 1 only carries further. pitch: 0.5-2.
+sounds:
+  pray:         { key: "minecraft:block.bell.use",      source: master, volume: 1.0, pitch: 0.8 }
+  confess:      { key: "minecraft:block.bell.resonate", source: master, volume: 1.0, pitch: 1.0 }
+  feast-begins: { key: "minecraft:block.bell.use",      source: master, volume: 1.0, pitch: 1.0 }
 
 # Food forbidden while fasting, by level (GOARCH):
 #   Dairy Allowed: meat.  Fish Allowed: meat, dairy.
