@@ -13,12 +13,12 @@ Sources for every fast, feast, term and prayer in OrthodoxCraft. Cite a source b
 
 | ID | Source | Publisher | Tier | Status |
 |---|---|---|---|---|
-| `goarch-calendar` | [Online Chapel calendar](https://www.goarch.org/chapel/calendar). Daily fast level: Fast Free, Dairy Allowed, Fish Allowed, Wine & Oil, Strict. Month view: `?month=M&year=YYYY&viewStyle=GridView&viewType=ViewReadings` | GOARCH | 1 | unverified |
+| `goarch-calendar` | [Online Chapel calendar](https://www.goarch.org/chapel/calendar). Daily fast level: Fast Free, Dairy Allowed, Fish Allowed, Wine & Oil, Strict. Month view: `?month=M&year=YYYY&viewStyle=GridView&viewType=ViewReadings` | GOARCH | 1 | read |
 | `goarch-when-you-fast` | [And When You Fast](https://www.goarch.org/-/when-you-fast) | GOARCH | 1 | unverified |
 | `goarch-fasting-pamphlet` | [Fasting in the Orthodox Church](https://www.goarch.org/documents/32058/2576322/Fasting+in+the+Orthodox+Church+Pamphlet) | GOARCH | 1 | unverified |
-| `goarch-instructions` | [Instructions for Weddings, Divorces, Baptisms, Funerals, and Memorials](https://www.goarch.org/-/instructions-for-weddings-divorces-baptisms-funerals-and-memorials): fish days and the dates of the Nativity and Apostles' fasts | GOARCH | 1 | unverified |
-| `goarch-nativity-fast` | [DRE Did You Know: Nativity Fast](https://www.goarch.org/-/department-of-religious-education-dre-s-did-you-know-nativity-fast) | GOARCH | 1 | unverified |
-| `goarch-church-calendar` | [The Calendar of the Orthodox Church](https://www.goarch.org/-/the-calendar-of-the-orthodox-church) | GOARCH | 1 | unverified |
+| `goarch-instructions` | [Instructions for Weddings, Divorces, Baptisms, Funerals, and Memorials](https://www.goarch.org/-/instructions-for-weddings-divorces-baptisms-funerals-and-memorials): fish days and the dates of the Nativity and Apostles' fasts | GOARCH | 1 | read |
+| `goarch-nativity-fast` | [DRE Did You Know: Nativity Fast](https://www.goarch.org/-/department-of-religious-education-dre-s-did-you-know-nativity-fast) | GOARCH | 1 | read |
+| `goarch-church-calendar` | [The Calendar of the Orthodox Church](https://www.goarch.org/-/the-calendar-of-the-orthodox-church) | GOARCH | 1 | read |
 | `oca-fasting` | [Fasting & Fast-Free Seasons of the Church](https://www.oca.org/liturgics/outlines/fasting-fast-free-seasons-of-the-church). Gives the Typikon pattern by season. | OCA | 1 | read |
 | `oca-lenten-fasting` | [The Orthodox Faith: Lenten Fasting](https://www.oca.org/orthodoxy/the-orthodox-faith/worship/the-church-year/lenten-fasting) | OCA | 1 | read |
 | `denver-fasting` | [Fasting](https://www.denver.goarch.org/fasting) | GOARCH Metropolis of Denver | 2 | unverified |
@@ -28,8 +28,8 @@ Sources for every fast, feast, term and prayer in OrthodoxCraft. Cite a source b
 | ID | Source | Publisher | Tier | Status |
 |---|---|---|---|---|
 | `goarch-paschalion` | [Paschalion](https://www.goarch.org/chapel/paschalion) (`?year=YYYY`) | GOARCH | 1 | unverified |
-| `goarch-feasts` | [Feasts of the Church](https://www.goarch.org/feasts) | GOARCH | 1 | unverified |
-| `goarch-major-feasts` | [The Major Feasts of the Church](https://www.goarch.org/-/the-major-feasts-of-the-church) | GOARCH | 1 | unverified |
+| `goarch-feasts` | [Feasts of the Church](https://www.goarch.org/feasts) | GOARCH | 1 | read |
+| `goarch-major-feasts` | [The Major Feasts of the Church](https://www.goarch.org/-/the-major-feasts-of-the-church) | GOARCH | 1 | read |
 | `goarch-julian-gregorian` | [Julian Calendar vs. Gregorian Calendar](https://www.goarch.org/-/julian-calendar-vs.-gregorian-calendar) | GOARCH | 1 | unverified |
 | `oca-paschal-cycle` | [Lenten and Paschal Cycle](https://www.oca.org/fs/paschal-cycle): dates for 2026–2030, including the length of the Apostles' Fast | OCA | 1 | read |
 | `oca-desk-calendar-2027` | [2027 OCA Desk Calendar](https://www.oca.org/files/PDF/NEWS/2026/2027-OCA-Desk-Calendar-spreads.pdf): Paschal cycle for 2027–2031 | OCA | 1 | read |
@@ -54,7 +54,7 @@ Sources for every fast, feast, term and prayer in OrthodoxCraft. Cite a source b
 | Topic | GOARCH | OCA (Typikon) |
 |---|---|---|
 | Nativity Fast, Mon/Tue/Thu | Fish | Mon Strict; Tue and Thu Wine & Oil; fish at weekends only |
-| Last day fish is allowed in the Nativity Fast | Dec 12 (St Spyridon) per `goarch-church-calendar`; other GOARCH pages say Dec 17 or "two weeks before". We use Dec 12. | Dec 20 |
+| Last day fish is allowed in the Nativity Fast | GOARCH disagrees with itself: `goarch-instructions` says Dec 17, `goarch-nativity-fast` "the last two weeks before Christmas", and the `goarch-calendar` month view (Dec 2026, Dec 2027) shows fish ending around Dec 10–12, with saints' days on wine and oil after. `goarch-church-calendar` gives no date. We use Dec 12. | Dec 20 |
 | Holy Saturday | Strict | Wine, no oil |
 | Shellfish | Allowed on fast days | "Sometimes permitted in practice" |
 | Feast names | Presentation (Ypapanti), Entrance of the Theotokos | Meeting of the Lord, Entry of the Theotokos |
