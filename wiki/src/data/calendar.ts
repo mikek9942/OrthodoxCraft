@@ -13,6 +13,7 @@ export type FastKey = 'none' | 'fast-free' | 'dairy' | 'fish' | 'wine-oil' | 'st
 export type WeekdayRule = Partial<Record<Weekday, FastKey>>;
 
 export interface MovablePeriod {
+  /** A period.* key, or "pentecostarion": the Wednesdays and Fridays from Pascha to Pentecost. */
   period: string;
   /** Days from Pascha. */
   from: number;
@@ -49,6 +50,8 @@ export interface CalendarFeast {
 interface CalendarData {
   pascha: { from: number; to: number; dates: Record<string, string> };
   movable: MovablePeriod[];
+  /** Days that break their period's weekday pattern, by days from Pascha. */
+  movableDays: { offset: number; period: string; fast: FastKey }[];
   movableExceptions: { date: string; period: string; fast: FastKey }[];
   fixed: FixedPeriod[];
   fixedExceptions: FixedException[];

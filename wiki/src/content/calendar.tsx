@@ -54,26 +54,25 @@ const periodOverrides: Record<string, string> = {
   'after-pentecost': 'Pentecost and the week after',
   'after-nativity': 'Nativity to Theophany',
   theophany: 'Theophany',
+  pentecostarion: 'Pascha to Pentecost',
 };
 const periodLabel = (key: string) => periodOverrides[key] ?? message(`period.${key}`);
 const feastName = (key: string) => (key === 'pascha' ? 'Pascha' : message(`feast.${key}`));
-const feastNameOn = (mmdd: string) => {
+/** A fixed date that eases a rule: its feast, or a saint's day. */
+const dayName = (mmdd: string) => {
   const feast = feastOn(mmdd);
-  if (!feast) throw new Error(`calendar.tsx: no feast on ${mmdd}`);
-  return feastName(feast.feast);
+  return feast ? feastName(feast.feast) : "Saint's day";
 };
 
-/** Saints whose day changes a rule. Must match the dates OrthodoxCalendar uses both ways, or the build fails. */
-const saints: Record<string, string> = {
-  '11-13': 'St John Chrysostom',
-  '11-25': 'St Catherine',
-  '12-04': 'St Barbara',
-  '12-06': 'St Nicholas',
-  '12-12': 'St Spyridon',
+/** Movable days that break their period's weekday pattern (GOARCH names). A new one must be named here. */
+const movableDayNames: Record<number, string> = {
+  [-17]: 'Thursday of the Great Canon',
+  24: 'Mid-Pentecost',
+  38: 'Apodosis of Pascha',
 };
-const saint = (mmdd: string) => {
-  const name = saints[mmdd];
-  if (!name) throw new Error(`calendar.tsx: no saint named for ${mmdd}`);
+const movableDayName = (offset: number) => {
+  const name = movableDayNames[offset];
+  if (!name) throw new Error(`calendar.tsx: no name for Pascha ${offset}`);
   return name;
 };
 
@@ -117,9 +116,10 @@ const byKey = <K extends string | number>(rows: [K, ReactNode[]][]) => rows.sort
    great feasts outside them (Ascension). */
 const movableRows = byKey<number>([
   ...calendar.movable.map((m): [number, ReactNode[]] => [m.from, [periodLabel(m.period), offsets(m.from, m.to), <Rule rule={m.fast} />, paschaDates(m.from, m.to)]]),
+  ...calendar.movableDays.map((d): [number, ReactNode[]] => [d.offset, [movableDayName(d.offset), num(d.offset), <Level fast={d.fast} />, paschaDates(d.offset, d.offset)]]),
   ...calendar.movableExceptions.map((e): [number, ReactNode[]] => {
     const period = calendar.movable.find((m) => m.period === e.period)!;
-    return [period.from + 0.5, [`${feastNameOn(e.date)} in ${periodLabel(e.period)}`, '', <Level fast={e.fast} />, dayMonth(monthDay(e.date))]];
+    return [period.from + 0.5, [`${dayName(e.date)} in ${periodLabel(e.period)}`, '', <Level fast={e.fast} />, dayMonth(monthDay(e.date))]];
   }),
   ...calendar.feasts
     .filter((f) => f.great && f.offset !== undefined && !calendar.movable.some((m) => f.offset! >= m.from && f.offset! <= m.to))
@@ -130,15 +130,10 @@ const movableRows = byKey<number>([
 const churchYear = (mmdd: string) => (mmdd < '09-01' ? '1' : '0') + mmdd;
 const { apostles } = calendar;
 const fixedRows = byKey<string>([
-  ...calendar.fixed.map((f, _, all): [string, ReactNode[]] => {
-    const parts = all.filter((x) => x.period === f.period);
-    const at = parts.indexOf(f);
-    const label = periodLabel(f.period) + (parts.length < 2 ? '' : at === 0 ? `, to ${saint(f.to)}` : `, after ${saint(parts[at - 1].to)}`);
-    return [churchYear(f.from), [label, <Rule rule={f.fast} />, fixedDates(f.from, f.to)]];
-  }),
+  ...calendar.fixed.map((f): [string, ReactNode[]] => [churchYear(f.from), [periodLabel(f.period), <Rule rule={f.fast} />, fixedDates(f.from, f.to)]]),
   ...calendar.fixedExceptions
     .filter((e) => e.days === 'all')
-    .map((e): [string, ReactNode[]] => [churchYear(e.date), [feastNameOn(e.date), <Level fast={e.fast} />, dayMonth(monthDay(e.date))]]),
+    .map((e): [string, ReactNode[]] => [churchYear(e.date), [dayName(e.date), <Level fast={e.fast} />, dayMonth(monthDay(e.date))]]),
   [
     churchYear(apostles.end),
     [periodLabel('apostles-fast'), <Rule rule={apostles.fast} />, `Pascha + ${apostles.startOffset} to ${dayMonth(monthDay(apostles.end))}`],
@@ -149,19 +144,18 @@ const fixedRows = byKey<string>([
 const nextApostlesYear = (days: number) => apostlesYears(days).find((y) => y >= shownYear);
 const [oneDayYear, noDaysYear] = [nextApostlesYear(1), nextApostlesYear(0)];
 
-/* Wednesdays and Fridays that aren't strict: great feasts (fish) and saints (wine and oil). */
+/* Wednesdays and Fridays that aren't strict: feasts (fish) and saints' days (wine and oil). */
 const wedFri = [
   ...calendar.weekly,
   ...calendar.fixedExceptions.filter((e) => e.days !== 'all' && e.days.every((d) => d === 'wed' || d === 'fri')),
 ].sort((a, b) => churchYear(a.date).localeCompare(churchYear(b.date)));
 for (const d of wedFri) if (d.fast !== 'fish' && d.fast !== 'wine-oil') throw new Error(`calendar.tsx: unexpected ${d.fast} on Wed/Fri ${d.date}`);
-const wedFriFeasts = wedFri.filter((d) => d.fast === 'fish').map((d) => feastNameOn(d.date));
-const wedFriSaints = wedFri.filter((d) => d.fast === 'wine-oil').map((d) => `${saint(d.date)} ${dayMonth(monthDay(d.date))}`);
-for (const date of Object.keys(saints)) {
-  if (!wedFri.some((d) => d.date === date) && !calendar.fixed.some((f) => f.to === date)) {
-    throw new Error(`calendar.tsx: saint on ${date}, which OrthodoxCalendar no longer uses`);
-  }
-}
+const dated = (mmdd: string) => {
+  const feast = feastOn(mmdd);
+  return feast ? `${feastName(feast.feast)} (${dayMonth(monthDay(mmdd))})` : dayMonth(monthDay(mmdd));
+};
+const wedFriFish = wedFri.filter((d) => d.fast === 'fish').map((d) => dated(d.date));
+const wedFriWine = wedFri.filter((d) => d.fast === 'wine-oil').map((d) => dayMonth(monthDay(d.date)));
 
 /* Great feasts: fixed dates, then the movable ones. */
 const feastRows: ReactNode[][] = [
@@ -240,14 +234,14 @@ export default definePage({
 
       <Section {...s.weekly}>
         <p>
-          <FastBadge level="strict" /> outside the fast-free weeks, with two exceptions:
+          <FastBadge level="strict" />, except in the fast-free weeks and from Pascha to Pentecost (below). Feasts and saints' days ease them:
         </p>
         <ul>
           <li>
-            Great feast ({wedFriFeasts.join(', ')}): <FastBadge level="fish" />.
+            <FastBadge level="fish" />: {wedFriFish.join(', ')}.
           </li>
           <li>
-            Major saint ({wedFriSaints.join(', ')}): <FastBadge level="wine" />.
+            <FastBadge level="wine" />: {wedFriWine.join(', ')}.
           </li>
         </ul>
       </Section>

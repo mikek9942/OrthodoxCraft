@@ -28,6 +28,7 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -58,6 +59,8 @@ class GeneratedWikiDataTest {
     private static final int PASCHA_FROM = 1900, PASCHA_TO = 2099;
     /** Days around Pascha that belong to the movable cycle. */
     private static final int MOVABLE_FROM = -70, MOVABLE_TO = 56;
+    /** The movable pseudo-period of eased Wednesdays and Fridays between Pascha and Pentecost. */
+    private static final String PENTECOSTARION = "pentecostarion";
     /** A /fast sample for the commands page. */
     private static final LocalDate SAMPLE = LocalDate.of(2026, 11, 30);
 
@@ -111,47 +114,74 @@ class GeneratedWikiDataTest {
         return d.name().substring(0, 3).toLowerCase(Locale.ROOT);
     }
 
-    /** Movable periods by days from Pascha, and the fixed dates inside them that change the rule. */
+    /**
+     * Movable periods by days from Pascha; the days that break a period's weekday pattern (the Thursday of the Great
+     * Canon); and the fixed dates inside them that change the rule. Wednesdays and Fridays the Paschal season eases
+     * every year form the pseudo-period {@value #PENTECOSTARION}.
+     */
     private void movable(Map<String, Object> out) {
-        record Segment(Period period, int from, int to, Map<DayOfWeek, Fast> fast) {}
+        record Segment(String period, int from, int to, Map<DayOfWeek, Fast> fast) {}
         List<Segment> segments = new ArrayList<>();
+        List<Object> days = new ArrayList<>();
         Map<String, Map<String, Object>> exceptions = new TreeMap<>();
         for (int o = MOVABLE_FROM; o <= MOVABLE_TO; o++) {
             Map<Fast, Integer> counts = new EnumMap<>(Fast.class);
             Map<LocalDate, Day> samples = new LinkedHashMap<>();
+            Set<Fast> ordinaryFasts = EnumSet.noneOf(Fast.class);
             Period period = null;
             for (int y = FROM; y <= TO; y++) {
                 LocalDate date = OrthodoxCalendar.pascha(y).plusDays(o);
                 Day day = cal.of(date);
-                if (ordinary(day.period())) continue;
+                if (ordinary(day.period())) {
+                    ordinaryFasts.add(day.fast());
+                    continue;
+                }
                 if (period != null && period != day.period())
                     fail("Pascha " + o + " is " + period + " and " + day.period());
                 period = day.period();
                 samples.put(date, day);
                 counts.merge(day.fast(), 1, Integer::sum);
             }
-            if (period == null) continue;
-            Fast normal = counts.entrySet().stream()
-                    .max(Map.Entry.comparingByValue())
-                    .orElseThrow()
-                    .getKey();
+            String key;
+            Fast normal;
+            if (period != null) {
+                if (!ordinaryFasts.isEmpty()) fail("Pascha " + o + " is sometimes " + period + ", sometimes ordinary");
+                key = period.key();
+                normal = counts.entrySet().stream()
+                        .max(Map.Entry.comparingByValue())
+                        .orElseThrow()
+                        .getKey();
+            } else if (ordinaryFasts.size() == 1
+                    && ordinaryFasts.iterator().next().isFast()
+                    && !ordinaryFasts.contains(Fast.STRICT)) {
+                key = PENTECOSTARION;
+                normal = ordinaryFasts.iterator().next();
+            } else continue;
             for (var e : samples.entrySet()) {
                 if (e.getValue().fast() == normal) continue;
                 Map<String, Object> ex = new LinkedHashMap<>();
                 ex.put("date", e.getKey().format(MM_DD));
-                ex.put("period", period.key());
+                ex.put("period", key);
                 ex.put("fast", e.getValue().fast().key());
                 exceptions.put(ex.toString(), ex);
             }
             DayOfWeek dow = DayOfWeek.SUNDAY.plus(o);
             Segment last = segments.isEmpty() ? null : segments.getLast();
-            if (last != null && last.period == period && last.to == o - 1) {
-                last.fast.put(dow, normal);
-                segments.set(segments.size() - 1, new Segment(period, last.from, o, last.fast));
+            // The pseudo-period skips the ordinary days between its Wednesdays and Fridays.
+            if (last != null && last.period.equals(key) && (last.to == o - 1 || key.equals(PENTECOSTARION))) {
+                Fast before = last.fast.putIfAbsent(dow, normal);
+                if (before != null && before != normal) {
+                    Map<String, Object> d = new LinkedHashMap<>();
+                    d.put("offset", o);
+                    d.put("period", key);
+                    d.put("fast", normal.key());
+                    days.add(d);
+                }
+                segments.set(segments.size() - 1, new Segment(key, last.from, o, last.fast));
             } else {
                 Map<DayOfWeek, Fast> fast = new EnumMap<>(DayOfWeek.class);
                 fast.put(dow, normal);
-                segments.add(new Segment(period, o, o, fast));
+                segments.add(new Segment(key, o, o, fast));
             }
         }
         out.put(
@@ -159,13 +189,14 @@ class GeneratedWikiDataTest {
                 segments.stream()
                         .map(s -> {
                             Map<String, Object> m = new LinkedHashMap<>();
-                            m.put("period", s.period.key());
+                            m.put("period", s.period);
                             m.put("from", s.from);
                             m.put("to", s.to);
                             m.put("fast", byWeekday(s.fast));
                             return (Object) m;
                         })
                         .toList());
+        out.put("movableDays", days);
         out.put("movableExceptions", new ArrayList<>(exceptions.values()));
     }
 
@@ -235,11 +266,9 @@ class GeneratedWikiDataTest {
                 Map<DayOfWeek, Fast> base = run.getFirst().fast;
                 for (int j = 0; j < run.size(); j++) {
                     DateRule r = run.get(j);
-                    // A date that differs from the run so far and isn't followed by the same rule is an exception;
-                    // otherwise the rule changes here (St Spyridon) and a new segment starts.
-                    boolean exception = !r.fast.equals(base)
-                            && j < run.size() - 1
-                            && !run.get(j + 1).fast.equals(r.fast);
+                    // A date that differs from the run so far is an exception, unless its rule is the most common one
+                    // from here on: then the rule changes (after St Spyridon) and a new segment starts.
+                    boolean exception = !r.fast.equals(base) && !rulesFromHere(run, j);
                     if (exception) {
                         exceptions.add(exception(r, base));
                         continue;
@@ -260,6 +289,14 @@ class GeneratedWikiDataTest {
         out.put("fixed", segments);
         out.put("fixedExceptions", exceptions);
         out.put("weekly", weekly);
+    }
+
+    /** Whether {@code run[j]}'s rule is the most common one from it to the end of the run (saints' days aside). */
+    private static boolean rulesFromHere(List<DateRule> run, int j) {
+        Map<Map<DayOfWeek, Fast>, Integer> counts = new LinkedHashMap<>();
+        for (DateRule r : run.subList(j, run.size())) counts.merge(r.fast, 1, Integer::sum);
+        Map<DayOfWeek, Fast> mine = run.get(j).fast;
+        return counts.entrySet().stream().allMatch(e -> e.getKey().equals(mine) || e.getValue() < counts.get(mine));
     }
 
     /** A date that breaks its period's pattern: the whole day's level if it's the same every weekday. */
@@ -285,12 +322,15 @@ class GeneratedWikiDataTest {
         return m;
     }
 
-    /** The Apostles' Fast: start (days from Pascha), end date, weekday pattern, and length each year. */
+    /**
+     * The Apostles' Fast: start (days from Pascha), end date, weekday pattern, and length each year. The pattern is each
+     * weekday's usual level; feasts and saints that ease a Wednesday or Friday are the same as outside the fast.
+     */
     private Map<String, Object> apostles() {
         Map<String, Object> m = new LinkedHashMap<>();
         Long start = null;
         MonthDay end = null;
-        Map<DayOfWeek, Fast> fast = new EnumMap<>(DayOfWeek.class);
+        Map<DayOfWeek, Map<Fast, Integer>> counts = new EnumMap<>(DayOfWeek.class);
         Map<String, Object> days = new LinkedHashMap<>();
         for (int y = FROM; y <= TO; y++) {
             int count = 0;
@@ -304,11 +344,18 @@ class GeneratedWikiDataTest {
                 }
                 MonthDay md = MonthDay.from(d);
                 if (end == null || md.isAfter(end)) end = md;
-                Fast before = fast.put(d.getDayOfWeek(), day.fast());
-                if (before != null && before != day.fast()) fail("Apostles' Fast " + d.getDayOfWeek() + " varies");
+                counts.computeIfAbsent(d.getDayOfWeek(), k -> new EnumMap<>(Fast.class))
+                        .merge(day.fast(), 1, Integer::sum);
             }
             days.put(String.valueOf(y), count);
         }
+        Map<DayOfWeek, Fast> fast = new EnumMap<>(DayOfWeek.class);
+        counts.forEach((d, c) -> fast.put(
+                d,
+                c.entrySet().stream()
+                        .max(Map.Entry.comparingByValue())
+                        .orElseThrow()
+                        .getKey()));
         m.put("startOffset", start);
         m.put("end", Objects.requireNonNull(end).format(MM_DD));
         m.put("fast", byWeekday(fast));

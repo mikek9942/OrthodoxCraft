@@ -20,6 +20,7 @@ export const changelog: ChangelogEntry[] = [
   {
     version: UNRELEASED,
     items: [
+      'Fast levels match the GOARCH calendar day for day (checked 2024–2030): saints\' days ease Wednesdays and Fridays, Lent and the end of the Nativity Fast; Wednesdays and Fridays from Pascha to Pentecost are wine and oil; the Apostles\' Fast is fish except Wednesday and Friday; St Spyridon is wine and oil; Theophany, Pentecost and the Sunday of the Publican and Pharisee are ordinary days. See [Fasting & feasts](calendar.html).',
       'Sounds are configurable under `sounds:`, ready for a resource pack.',
       '`prayer.regen-seconds` sets the heal after `/pray`.',
       '`config-version` and a log warning listing missing keys. See [Upgrading](admin.html#upgrading).',

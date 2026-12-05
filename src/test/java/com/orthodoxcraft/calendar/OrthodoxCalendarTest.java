@@ -43,10 +43,13 @@ class OrthodoxCalendarTest {
                 "2026-10-07 | STRICT    | WEDNESDAY             | ",
                 "2026-10-09 | STRICT    | FRIDAY                | ",
                 "2027-02-02 | NONE      |                       | PRESENTATION",
-                // Wed/Fri: major saint -> wine and oil; great feast -> fish
+                // Wed/Fri: saint's day -> wine and oil; feast -> fish
                 "2026-11-13 | WINE_OIL  | FRIDAY                | ",
                 "2025-08-15 | FISH      | FRIDAY                | DORMITION",
                 "2027-09-08 | FISH      | WEDNESDAY             | NATIVITY_OF_THEOTOKOS",
+                "2026-01-07 | FISH      | WEDNESDAY             | ",
+                // The Forty Martyrs, on the Saturday of Souls in 2024, are kept the Friday before
+                "2024-03-08 | WINE_OIL  | FRIDAY                | ",
                 // Paschal cycle
                 "2026-04-12 | FAST_FREE | BRIGHT_WEEK           | PASCHA",
                 "2026-04-15 | FAST_FREE | BRIGHT_WEEK           | ",
@@ -54,33 +57,45 @@ class OrthodoxCalendarTest {
                 "2027-03-15 | STRICT    | GREAT_LENT            | CLEAN_MONDAY",
                 "2027-03-20 | WINE_OIL  | GREAT_LENT            | ",
                 "2027-03-25 | FISH      | GREAT_LENT            | ANNUNCIATION",
+                "2028-03-25 | FISH      | GREAT_LENT            | ANNUNCIATION",
+                "2027-03-26 | WINE_OIL  | GREAT_LENT            | ",
+                "2027-04-15 | WINE_OIL  | GREAT_LENT            | ",
                 "2027-04-24 | WINE_OIL  | LAZARUS_SATURDAY      | ",
                 "2027-04-25 | FISH      | PALM_SUNDAY           | PALM_SUNDAY",
                 "2027-04-27 | STRICT    | HOLY_WEEK             | ",
                 "2027-04-29 | WINE_OIL  | HOLY_WEEK             | ",
                 "2027-04-30 | STRICT    | HOLY_WEEK             | HOLY_FRIDAY",
+                // Pascha to Pentecost: Wed/Fri wine and oil; fish at Mid-Pentecost and the Apodosis of Pascha
+                "2026-04-22 | WINE_OIL  | WEDNESDAY             | ",
+                "2026-05-06 | FISH      | WEDNESDAY             | ",
+                "2026-05-20 | FISH      | WEDNESDAY             | ",
                 "2026-05-21 | NONE      |                       | ASCENSION",
+                "2026-05-31 | NONE      |                       | PENTECOST",
                 "2026-06-01 | FAST_FREE | AFTER_PENTECOST       | ",
-                // Apostles' Fast: Mon/Wed/Fri strict, Tue/Thu wine and oil, Sat/Sun fish; one day in 2027, none in 2024
-                "2026-06-08 | STRICT    | APOSTLES_FAST         | ",
-                "2026-06-09 | WINE_OIL  | APOSTLES_FAST         | ",
-                "2026-06-13 | FISH      | APOSTLES_FAST         | ",
+                // Apostles' Fast: fish, Wed/Fri strict; one day in 2027, none in 2024
+                "2026-06-08 | FISH      | APOSTLES_FAST         | ",
+                "2026-06-10 | STRICT    | APOSTLES_FAST         | ",
+                "2026-06-24 | FISH      | APOSTLES_FAST         | ",
                 "2026-06-28 | FISH      | APOSTLES_FAST         | ",
                 "2026-06-29 | NONE      |                       | ",
-                "2027-06-28 | STRICT    | APOSTLES_FAST         | ",
+                "2027-06-28 | FISH      | APOSTLES_FAST         | ",
                 "2024-06-28 | FAST_FREE | AFTER_PENTECOST       | ",
                 // Dormition Fast
                 "2026-08-06 | FISH      | DORMITION_FAST        | TRANSFIGURATION",
                 "2026-08-08 | WINE_OIL  | DORMITION_FAST        | ",
                 "2026-08-10 | STRICT    | DORMITION_FAST        | ",
-                // Nativity Fast: fish except Wed/Fri through Dec 12; then strict, wine and oil at weekends
+                // Nativity Fast: fish, Wed/Fri strict, to Dec 11; Dec 12 wine and oil; then strict, wine and oil at
+                // weekends and on saints' days
                 "2026-11-21 | FISH      | NATIVITY_FAST         | ENTRANCE",
                 "2026-11-25 | WINE_OIL  | NATIVITY_FAST         | ",
                 "2026-12-02 | STRICT    | NATIVITY_FAST         | ",
                 "2026-12-03 | FISH      | NATIVITY_FAST         | ",
                 "2026-12-04 | WINE_OIL  | NATIVITY_FAST         | ",
-                "2026-12-12 | FISH      | NATIVITY_FAST         | ",
+                "2026-12-11 | STRICT    | NATIVITY_FAST         | ",
+                "2026-12-12 | WINE_OIL  | NATIVITY_FAST         | ",
+                "2024-12-12 | WINE_OIL  | NATIVITY_FAST         | ",
                 "2026-12-14 | STRICT    | NATIVITY_FAST         | ",
+                "2026-12-15 | WINE_OIL  | NATIVITY_FAST         | ",
                 "2026-12-19 | WINE_OIL  | NATIVITY_FAST         | ",
                 "2026-12-24 | STRICT    | NATIVITY_FAST         | ",
                 // Nativity to Theophany, across New Year
@@ -88,9 +103,16 @@ class OrthodoxCalendarTest {
                 "2027-01-04 | FAST_FREE | AFTER_NATIVITY        | ",
                 "2027-01-05 | STRICT    | THEOPHANY_EVE         | ",
                 "2027-01-06 | FAST_FREE | THEOPHANY             | THEOPHANY",
-                // One-day fasts
+                "2026-01-06 | NONE      | THEOPHANY             | THEOPHANY",
+                "2030-01-05 | WINE_OIL  | THEOPHANY_EVE         | ",
+                // One-day fasts: strict, wine and oil at weekends
                 "2026-09-14 | STRICT    | ELEVATION             | ELEVATION",
-                "2026-08-29 | STRICT    | BEHEADING             | ",
+                "2025-09-14 | WINE_OIL  | ELEVATION             | ELEVATION",
+                "2025-08-29 | STRICT    | BEHEADING             | ",
+                "2026-08-29 | WINE_OIL  | BEHEADING             | ",
+                // The Sunday of the Publican and Pharisee is ordinary; the week after is fast-free
+                "2026-02-01 | NONE      |                       | ",
+                "2026-02-02 | FAST_FREE | PUBLICAN_AND_PHARISEE | PRESENTATION",
             })
     void day(LocalDate date, Fast fast, Period period, Feast feast) {
         var day = cal.of(date);
