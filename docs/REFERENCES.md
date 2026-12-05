@@ -54,7 +54,8 @@ Sources for every fast, feast, term and prayer in OrthodoxCraft. Cite a source b
 | Topic | GOARCH | OCA (Typikon) |
 |---|---|---|
 | Nativity Fast, Mon/Tue/Thu | Fish | Mon Strict; Tue and Thu Wine & Oil; fish at weekends only |
-| Last day fish is allowed in the Nativity Fast | GOARCH disagrees with itself: `goarch-instructions` says Dec 17, `goarch-nativity-fast` "the last two weeks before Christmas", and the `goarch-calendar` month view (Dec 2026, Dec 2027) shows fish ending around Dec 10–12, with saints' days on wine and oil after. `goarch-church-calendar` gives no date. We use Dec 12. | Dec 20 |
+| Last day fish is allowed in the Nativity Fast | GOARCH disagrees with itself: `goarch-instructions` says Dec 17, `goarch-nativity-fast` "the last two weeks before Christmas", and the `goarch-calendar` month view shows fish to Dec 11, wine and oil on St Spyridon (Dec 12), then strict with saints' days on wine and oil (2024–2030). `goarch-church-calendar` gives no date. We follow the month view. | Dec 20 |
+| Apostles' Fast, Mon/Tue/Thu | Fish (`goarch-calendar`, 2024–2030) | Mon Strict; Tue and Thu Wine & Oil; fish at weekends only |
 | Holy Saturday | Strict | Wine, no oil |
 | Shellfish | Allowed on fast days | "Sometimes permitted in practice" |
 | Feast names | Presentation (Ypapanti), Entrance of the Theotokos | Meeting of the Lord, Entry of the Theotokos |

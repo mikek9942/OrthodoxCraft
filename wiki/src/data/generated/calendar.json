@@ -209,9 +209,9 @@
   "movable": [
     {
       "period": "publican-and-pharisee",
-      "from": -70,
+      "from": -69,
       "to": -64,
-      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free" }
     },
     {
       "period": "cheesefare-week",
@@ -250,26 +250,42 @@
       "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
     },
     {
+      "period": "pentecostarion",
+      "from": 10,
+      "to": 47,
+      "fast": { "wed": "wine-oil", "fri": "wine-oil" }
+    },
+    {
       "period": "after-pentecost",
-      "from": 49,
+      "from": 50,
       "to": 55,
-      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free" }
     }
   ],
+  "movableDays": [
+    { "offset": -17, "period": "great-lent", "fast": "wine-oil" },
+    { "offset": 24, "period": "pentecostarion", "fast": "fish" },
+    { "offset": 38, "period": "pentecostarion", "fast": "fish" }
+  ],
   "movableExceptions": [
-    { "date": "03-25", "period": "great-lent", "fast": "fish" }
+    { "date": "02-17", "period": "great-lent", "fast": "wine-oil" },
+    { "date": "02-24", "period": "great-lent", "fast": "wine-oil" },
+    { "date": "03-09", "period": "great-lent", "fast": "wine-oil" },
+    { "date": "03-25", "period": "great-lent", "fast": "fish" },
+    { "date": "03-26", "period": "great-lent", "fast": "wine-oil" },
+    { "date": "04-25", "period": "great-lent", "fast": "wine-oil" }
   ],
   "fixed": [
     {
       "period": "elevation",
       "from": "09-14",
       "to": "09-14",
-      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
     },
     {
       "period": "nativity-fast",
       "from": "11-15",
-      "to": "12-12",
+      "to": "12-11",
       "fast": { "mon": "fish", "tue": "fish", "wed": "strict", "thu": "fish", "fri": "strict", "sat": "fish", "sun": "fish" }
     },
     {
@@ -288,13 +304,13 @@
       "period": "theophany-eve",
       "from": "01-05",
       "to": "01-05",
-      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
     },
     {
       "period": "theophany",
       "from": "01-06",
       "to": "01-06",
-      "fast": { "mon": "fast-free", "tue": "fast-free", "wed": "fast-free", "thu": "fast-free", "fri": "fast-free", "sat": "fast-free", "sun": "fast-free" }
+      "fast": { "mon": "none", "tue": "none", "wed": "fast-free", "thu": "none", "fri": "fast-free", "sat": "none", "sun": "none" }
     },
     {
       "period": "dormition-fast",
@@ -306,13 +322,25 @@
       "period": "beheading",
       "from": "08-29",
       "to": "08-29",
-      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "strict", "sun": "strict" }
+      "fast": { "mon": "strict", "tue": "strict", "wed": "strict", "thu": "strict", "fri": "strict", "sat": "wine-oil", "sun": "wine-oil" }
     }
   ],
   "fixedExceptions": [
+    {
+      "date": "11-16",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
     { "date": "11-21", "period": "nativity-fast", "days": "all", "fast": "fish" },
     {
       "date": "11-25",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
+    {
+      "date": "11-30",
       "period": "nativity-fast",
       "days": ["wed", "fri"],
       "fast": "wine-oil"
@@ -324,23 +352,81 @@
       "fast": "wine-oil"
     },
     {
+      "date": "12-05",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
+    {
       "date": "12-06",
       "period": "nativity-fast",
       "days": ["wed", "fri"],
       "fast": "wine-oil"
     },
+    {
+      "date": "12-09",
+      "period": "nativity-fast",
+      "days": ["wed", "fri"],
+      "fast": "wine-oil"
+    },
+    { "date": "12-12", "period": "nativity-fast", "days": "all", "fast": "wine-oil" },
+    { "date": "12-15", "period": "nativity-fast", "days": "all", "fast": "wine-oil" },
+    { "date": "12-17", "period": "nativity-fast", "days": "all", "fast": "wine-oil" },
+    { "date": "12-20", "period": "nativity-fast", "days": "all", "fast": "wine-oil" },
     { "date": "08-06", "period": "dormition-fast", "days": "all", "fast": "fish" }
   ],
   "weekly": [
+    { "date": "09-01", "fast": "wine-oil" },
+    { "date": "09-06", "fast": "wine-oil" },
     { "date": "09-08", "fast": "fish" },
+    { "date": "09-09", "fast": "wine-oil" },
+    { "date": "09-13", "fast": "wine-oil" },
+    { "date": "09-20", "fast": "wine-oil" },
+    { "date": "09-23", "fast": "wine-oil" },
+    { "date": "09-26", "fast": "wine-oil" },
+    { "date": "10-01", "fast": "wine-oil" },
+    { "date": "10-06", "fast": "wine-oil" },
+    { "date": "10-23", "fast": "wine-oil" },
+    { "date": "10-26", "fast": "wine-oil" },
+    { "date": "11-01", "fast": "wine-oil" },
+    { "date": "11-08", "fast": "wine-oil" },
+    { "date": "11-12", "fast": "wine-oil" },
     { "date": "11-13", "fast": "wine-oil" },
+    { "date": "11-14", "fast": "fish" },
+    { "date": "01-07", "fast": "fish" },
+    { "date": "01-11", "fast": "wine-oil" },
+    { "date": "01-14", "fast": "wine-oil" },
+    { "date": "01-16", "fast": "wine-oil" },
+    { "date": "01-17", "fast": "wine-oil" },
+    { "date": "01-18", "fast": "wine-oil" },
+    { "date": "01-20", "fast": "wine-oil" },
+    { "date": "01-22", "fast": "wine-oil" },
+    { "date": "01-25", "fast": "wine-oil" },
+    { "date": "01-27", "fast": "wine-oil" },
+    { "date": "01-30", "fast": "wine-oil" },
     { "date": "02-02", "fast": "fish" },
-    { "date": "08-15", "fast": "fish" }
+    { "date": "02-08", "fast": "wine-oil" },
+    { "date": "02-10", "fast": "wine-oil" },
+    { "date": "02-11", "fast": "wine-oil" },
+    { "date": "02-17", "fast": "wine-oil" },
+    { "date": "06-29", "fast": "fish" },
+    { "date": "06-30", "fast": "wine-oil" },
+    { "date": "07-01", "fast": "wine-oil" },
+    { "date": "07-02", "fast": "wine-oil" },
+    { "date": "07-08", "fast": "wine-oil" },
+    { "date": "07-17", "fast": "wine-oil" },
+    { "date": "07-20", "fast": "wine-oil" },
+    { "date": "07-22", "fast": "wine-oil" },
+    { "date": "07-25", "fast": "wine-oil" },
+    { "date": "07-26", "fast": "wine-oil" },
+    { "date": "07-27", "fast": "wine-oil" },
+    { "date": "08-15", "fast": "fish" },
+    { "date": "08-31", "fast": "wine-oil" }
   ],
   "apostles": {
     "startOffset": 57,
     "end": "06-28",
-    "fast": { "mon": "strict", "tue": "wine-oil", "wed": "strict", "thu": "wine-oil", "fri": "strict", "sat": "fish", "sun": "fish" },
+    "fast": { "mon": "fish", "tue": "fish", "wed": "strict", "thu": "fish", "fri": "strict", "sat": "fish", "sun": "fish" },
     "days": {
       "2000": 3,
       "2001": 18,
@@ -391,7 +477,7 @@
     { "feast": "holy-friday", "great": false, "offset": -2, "fast": "strict" },
     { "feast": "clean-monday", "great": false, "offset": -48, "fast": "strict" },
     { "feast": "ascension", "great": true, "offset": 39, "fast": "none" },
-    { "feast": "pentecost", "great": true, "offset": 49, "fast": "fast-free" },
+    { "feast": "pentecost", "great": true, "offset": 49, "fast": "none" },
     { "feast": "nativity", "great": true, "date": "12-25" },
     { "feast": "theophany", "great": true, "date": "01-06" },
     { "feast": "presentation", "great": true, "date": "02-02" },

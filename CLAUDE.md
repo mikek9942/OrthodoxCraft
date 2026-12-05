@@ -64,7 +64,7 @@ The Paper server owns all rules and state. A client mod, if ever added, is optio
 
 - JUnit table tests for pure logic; MockBukkit for anything touching Bukkit.
 - Every bug fix comes with a test that fails without the fix.
-- Calendar changes: add rows to `OrthodoxCalendarTest`, verified against GOARCH, and regenerate the wiki data (see Wiki).
+- Calendar changes: add rows to `OrthodoxCalendarTest`, verified against GOARCH, and regenerate the wiki data (see Wiki). `GoarchFastingTest` checks every day in `src/test/resources/goarch/fasting.tsv`, scraped from the GOARCH chapel calendar; extend it with new years, never edit rows by hand.
 - Plugin-level MockBukkit tests whose outcome depends on the date pin it with `new MutableClock(...).useIn(plugin)`, never the real date. Capture log warnings with `CapturedLog`.
 - Constants the wiki shows are public and referenced directly by `GeneratedWikiDataTest`; config validation bounds go in its `ranges`.
 

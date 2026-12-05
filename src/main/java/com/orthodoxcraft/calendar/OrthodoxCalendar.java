@@ -3,9 +3,13 @@ package com.orthodoxcraft.calendar;
 import java.time.Clock;
 import java.time.DayOfWeek;
 import java.time.LocalDate;
+import java.time.MonthDay;
 import java.time.ZoneId;
 import java.time.temporal.ChronoUnit;
 import java.util.Locale;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -171,12 +175,17 @@ public final class OrthodoxCalendar {
         return null;
     }
 
-    /** The fasting rule for the day; the feast field is filled in by {@link #of}. GOARCH usage where sources differ. */
+    /**
+     * The fasting rule for the day; the feast field is filled in by {@link #of}. Matches the GOARCH chapel calendar
+     * day for day ({@code GoarchFastingTest}).
+     */
+    // src: goarch-calendar
     private Day fastOf(LocalDate date) {
         long o = paschalOffset(date);
         DayOfWeek dow = date.getDayOfWeek();
         boolean wedFri = dow == DayOfWeek.WEDNESDAY || dow == DayOfWeek.FRIDAY;
         boolean weekend = dow == DayOfWeek.SATURDAY || dow == DayOfWeek.SUNDAY;
+        Period wedFriPeriod = dow == DayOfWeek.WEDNESDAY ? Period.WEDNESDAY : Period.FRIDAY;
 
         // Movable cycle. src: goarch-calendar, goarch-when-you-fast, oca-fasting
         if (o >= 0 && o <= 6) return new Day(Fast.FAST_FREE, Period.BRIGHT_WEEK, null);
@@ -185,69 +194,89 @@ public final class OrthodoxCalendar {
         if (o == -3) return new Day(Fast.WINE_OIL, Period.HOLY_WEEK, null);
         if (o >= -6 && o <= -1) return new Day(Fast.STRICT, Period.HOLY_WEEK, null);
         if (o >= -48 && o <= -9) {
-            if (isFixed(date, 3, 25)) return new Day(Fast.FISH, Period.GREAT_LENT, null);
-            return new Day(weekend ? Fast.WINE_OIL : Fast.STRICT, Period.GREAT_LENT, null);
+            // Feasts and saints ease the day; weekends and the Thursday of the Great Canon take wine and oil.
+            Fast fast = eased(date, o);
+            if (fast == Fast.STRICT && (weekend || o == -17)) fast = Fast.WINE_OIL;
+            return new Day(fast, Period.GREAT_LENT, null);
         }
         if (o >= -55 && o <= -49) return new Day(Fast.DAIRY, Period.CHEESEFARE_WEEK, null);
-        if (o >= -70 && o <= -64) return new Day(Fast.FAST_FREE, Period.PUBLICAN_AND_PHARISEE, null);
-        if (o == 39) return new Day(Fast.NONE, null, null);
-        if (o >= 49 && o <= 55) return new Day(Fast.FAST_FREE, Period.AFTER_PENTECOST, null);
+        // The Sunday of the Publican and Pharisee is an ordinary day; the week after it is fast-free.
+        if (o >= -69 && o <= -64) return new Day(Fast.FAST_FREE, Period.PUBLICAN_AND_PHARISEE, null);
+        // Pentecostarion: wine and oil on Wednesday and Friday; fish at Mid-Pentecost and the Apodosis of Pascha.
+        if (o >= 7 && o <= 48) {
+            if (!wedFri) return new Day(Fast.NONE, null, null);
+            return new Day(o == 24 || o == 38 ? Fast.FISH : Fast.WINE_OIL, wedFriPeriod, null);
+        }
+        if (o >= 50 && o <= 55) return new Day(Fast.FAST_FREE, Period.AFTER_PENTECOST, null);
 
         // Fixed cycle
         if (inRange(date, 12, 25, 1, 4)) return new Day(Fast.FAST_FREE, Period.AFTER_NATIVITY, null);
-        if (isFixed(date, 1, 6)) return new Day(Fast.FAST_FREE, Period.THEOPHANY, null);
-        if (isFixed(date, 1, 5)) return new Day(Fast.STRICT, Period.THEOPHANY_EVE, null);
-        if (isFixed(date, 8, 29)) return new Day(Fast.STRICT, Period.BEHEADING, null);
-        if (isFixed(date, 9, 14)) return new Day(Fast.STRICT, Period.ELEVATION, null);
+        // Theophany lifts the Wednesday or Friday fast.
+        if (isFixed(date, 1, 6)) return new Day(wedFri ? Fast.FAST_FREE : Fast.NONE, Period.THEOPHANY, null);
+        // Strict fixed days take wine and oil at a weekend.
+        Fast strictDay = weekend ? Fast.WINE_OIL : Fast.STRICT;
+        if (isFixed(date, 1, 5)) return new Day(strictDay, Period.THEOPHANY_EVE, null);
+        if (isFixed(date, 8, 29)) return new Day(strictDay, Period.BEHEADING, null);
+        if (isFixed(date, 9, 14)) return new Day(strictDay, Period.ELEVATION, null);
 
-        // Apostles' Fast: Monday after All Saints (Pascha + 57) through June 28, Typikon pattern.
-        // src: oca-fasting, goarch-instructions
+        // Apostles' Fast: Monday after All Saints (Pascha + 57) through June 28; fish, Wednesday and Friday strict.
+        // src: goarch-calendar, goarch-instructions
         LocalDate apostlesStart = pascha(date.getYear()).plusDays(57);
         LocalDate apostlesEnd = LocalDate.of(date.getYear(), 6, 28);
         if (!date.isBefore(apostlesStart) && !date.isAfter(apostlesEnd)) {
-            return new Day(typikonDay(dow), Period.APOSTLES_FAST, null);
+            return new Day(wedFri ? eased(date, o) : Fast.FISH, Period.APOSTLES_FAST, null);
         }
 
         // src: oca-fasting, goarch-calendar
         if (inRange(date, 8, 1, 8, 14)) {
             if (isFixed(date, 8, 6)) return new Day(Fast.FISH, Period.DORMITION_FAST, null);
-            return new Day(weekend ? Fast.WINE_OIL : Fast.STRICT, Period.DORMITION_FAST, null);
+            return new Day(strictDay, Period.DORMITION_FAST, null);
         }
 
-        // Nativity Fast: fish except Wed/Fri through St Spyridon (Dec 12); then strict, wine and oil at weekends.
-        // src: goarch-church-calendar, goarch-nativity-fast
+        // Nativity Fast: fish, Wednesday and Friday strict, to Dec 11; wine and oil on St Spyridon (Dec 12); then
+        // strict, wine and oil at weekends. src: goarch-calendar
         if (inRange(date, 11, 15, 12, 24)) {
             if (isFixed(date, 11, 21)) return new Day(Fast.FISH, Period.NATIVITY_FAST, null);
+            if (isFixed(date, 12, 12)) return new Day(Fast.WINE_OIL, Period.NATIVITY_FAST, null);
             if (inRange(date, 12, 13, 12, 24)) {
-                return new Day(weekend ? Fast.WINE_OIL : Fast.STRICT, Period.NATIVITY_FAST, null);
+                return new Day(weekend ? Fast.WINE_OIL : eased(date, o), Period.NATIVITY_FAST, null);
             }
-            if (wedFri) return new Day(wedFriRule(date), Period.NATIVITY_FAST, null);
-            return new Day(Fast.FISH, Period.NATIVITY_FAST, null);
+            return new Day(wedFri ? eased(date, o) : Fast.FISH, Period.NATIVITY_FAST, null);
         }
 
         // src: goarch-fasting-pamphlet, goarch-calendar
-        if (wedFri)
-            return new Day(wedFriRule(date), dow == DayOfWeek.WEDNESDAY ? Period.WEDNESDAY : Period.FRIDAY, null);
+        if (wedFri) return new Day(eased(date, o), wedFriPeriod, null);
         return new Day(Fast.NONE, null, null);
     }
 
-    /** Typikon pattern for the Apostles' Fast: Mon/Wed/Fri strict, Tue/Thu wine and oil, Sat/Sun fish. */
-    private static Fast typikonDay(DayOfWeek dow) {
-        return switch (dow) {
-            case MONDAY, WEDNESDAY, FRIDAY -> Fast.STRICT;
-            case TUESDAY, THURSDAY -> Fast.WINE_OIL;
-            case SATURDAY, SUNDAY -> Fast.FISH;
-        };
+    /** A strict day, eased to fish on a feast or to wine and oil on a saint's day the GOARCH calendar marks so. */
+    // src: goarch-calendar
+    private static Fast eased(LocalDate date, long paschalOffset) {
+        MonthDay day = MonthDay.from(date);
+        // A saint whose day falls on the Saturday of Souls before Meatfare Sunday is kept the day before.
+        if (paschalOffset == -58) day = MonthDay.from(date.plusDays(1));
+        if (FISH_DAYS.contains(day)) return Fast.FISH;
+        if (WINE_OIL_DAYS.contains(day)) return Fast.WINE_OIL;
+        return Fast.STRICT;
     }
 
-    /** A Wednesday or Friday: fish on a great feast, wine and oil on a major saint, otherwise strict. */
-    private Fast wedFriRule(LocalDate date) {
-        if (isFixed(date, 2, 2) || isFixed(date, 8, 15) || isFixed(date, 9, 8)) return Fast.FISH;
-        // Saints the GOARCH calendar marks wine and oil on a Wednesday or Friday. src: goarch-calendar
-        if (isFixed(date, 11, 13) || isFixed(date, 11, 25) || isFixed(date, 12, 4) || isFixed(date, 12, 6)) {
-            return Fast.WINE_OIL;
-        }
-        return Fast.STRICT;
+    /** Feasts that bring fish to a strict day. src: goarch-calendar */
+    private static final Set<MonthDay> FISH_DAYS =
+            days("01-07", "02-02", "03-25", "06-24", "06-29", "08-15", "09-08", "11-14", "11-21");
+
+    /**
+     * Saints' days that bring wine and oil to a strict day: every date the GOARCH calendar marks Wine where the
+     * season alone would be strict, 2024-2030. src: goarch-calendar
+     */
+    private static final Set<MonthDay> WINE_OIL_DAYS = days(
+            "01-11", "01-14", "01-16", "01-17", "01-18", "01-20", "01-22", "01-25", "01-27", "01-30", "02-08", "02-10",
+            "02-11", "02-17", "02-24", "03-09", "03-26", "04-25", "06-08", "06-30", "07-01", "07-02", "07-08", "07-17",
+            "07-20", "07-22", "07-25", "07-26", "07-27", "08-31", "09-01", "09-06", "09-09", "09-13", "09-20", "09-23",
+            "09-26", "10-01", "10-06", "10-23", "10-26", "11-01", "11-08", "11-12", "11-13", "11-16", "11-25", "11-30",
+            "12-04", "12-05", "12-06", "12-09", "12-15", "12-17", "12-20");
+
+    private static Set<MonthDay> days(String... monthDays) {
+        return Stream.of(monthDays).map(md -> MonthDay.parse("--" + md)).collect(Collectors.toUnmodifiableSet());
     }
 
     private static boolean isFixed(LocalDate date, int month, int day) {
