@@ -36,6 +36,8 @@ export const shipped: ShippedFeature[] = [
   { feature: 'Priest NPC for confession', since: '0.5.0', link: 'commands#confess' },
   { feature: 'Bell and announcement on great feasts, higher feast cap', since: '0.5.0', link: 'calendar#feasts', label: 'Feasts' },
   { feature: 'PlaceholderAPI placeholders', since: '0.5.0', link: 'admin#placeholders', label: 'Admin' },
+  { feature: 'Fast levels match the GOARCH calendar day for day', since: '0.6.0', link: 'calendar' },
+  { feature: 'Configurable sounds', since: '0.6.0', link: 'admin#config', label: 'Admin' },
 ];
 
 export const nextFocus = 'Resource pack';
@@ -57,6 +59,5 @@ export const ideas: string[] = [
 export const limitations: string[] = [
   "Cake eaten from a placed cake block isn't detected as breaking the fast.",
   `Pascha is only calculated correctly for ${PASCHA_YEARS.from}–${PASCHA_YEARS.to}.`,
-  'Only four saints relax a Wednesday or Friday fast; the full list is still being checked against the GOARCH calendar.',
-  "Saints' days don't yet relax the Apostles' Fast.",
+  "Saints' days are checked against the GOARCH calendar for 2024–2030; one that never fell on a fast day in those years may not relax it yet.",
 ];
