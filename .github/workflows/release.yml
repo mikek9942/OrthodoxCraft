@@ -64,11 +64,3 @@ jobs:
           files: "*.jar"
           body_path: notes.md
           make_latest: ${{ needs.build.outputs.latest }}
-
-  deploy:
-    needs: [build, publish]
-    if: needs.build.outputs.latest == 'true'
-    uses: ./.github/workflows/deploy.yml
-    with:
-      tag: ${{ github.ref_name }}
-    secrets: inherit
