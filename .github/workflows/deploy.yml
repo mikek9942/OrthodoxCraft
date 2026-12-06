@@ -1,0 +1,71 @@
+name: Deploy
+
+# Uploads a release's jar to the game server over FTP as plugins/OrthodoxCraft.jar.
+# Runs after each Latest release (release.yml), or by hand from the Actions tab for any tag.
+# Setup: an environment named "apex" with variable FTP_HOST and secrets FTP_USER, FTP_PASSWORD.
+# Without them it skips. The server picks up the new jar on its next restart:
+# if plugins/OrthodoxCraft.jar exists it goes to plugins/update/, which Paper swaps in at startup;
+# the first deploy puts it straight in plugins/.
+on:
+  workflow_call:
+    inputs:
+      tag:
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag to deploy, e.g. v0.5.0"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  ftp:
+    runs-on: ubuntu-latest
+    environment: apex
+    env:
+      TAG: ${{ inputs.tag }}
+      FTP_HOST: ${{ vars.FTP_HOST }}
+      FTP_USER: ${{ secrets.FTP_USER }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Check setup
+        id: setup
+        run: |
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::notice::No FTP_HOST, FTP_USER or FTP_PASSWORD in the apex environment; skipping deploy."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Download the release jar
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "::error::Not a release tag: $TAG"; exit 1 ;; esac
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern "OrthodoxCraft-${TAG#v}.jar"
+          mv "OrthodoxCraft-${TAG#v}.jar" OrthodoxCraft.jar
+      - name: Upload
+        if: steps.setup.outputs.ready == 'true'
+        run: |
+          base="ftp://$FTP_HOST/plugins/"
+          listing=$(curl -sS --ssl --list-only --user "$FTP_USER:$FTP_PASSWORD" "$base")
+          others=$(printf '%s\n' "$listing" | tr -d '\r' | grep -E '^OrthodoxCraft.*\.jar$' | grep -vx 'OrthodoxCraft.jar' || true)
+          if [ -n "$others" ]; then
+            echo "::error::Delete these from plugins/ first, or Paper loads two copies: $others"
+            exit 1
+          fi
+          if printf '%s\n' "$listing" | tr -d '\r' | grep -qx 'OrthodoxCraft.jar'; then
+            target="${base}update/OrthodoxCraft.jar"
+          else
+            target="${base}OrthodoxCraft.jar"
+          fi
+          curl -sS --ssl --ftp-create-dirs --user "$FTP_USER:$FTP_PASSWORD" -T OrthodoxCraft.jar "$target"
+          echo "::notice::Uploaded $TAG to ${target#ftp://$FTP_HOST/}. Restart the server to load it."

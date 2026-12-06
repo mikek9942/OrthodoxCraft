@@ -92,6 +92,8 @@ SemVer from git tags. `main` must always build; work on `feat/<name>` or `fix/<n
 
 `release.yml` fails unless a changelog entry matches the tag, builds the notes from it, and marks only the highest tag Latest (backports like v0.4.1 work). Untagged builds are `X.Y.(Z+1)-dev`.
 
+A Latest release then runs `deploy.yml`, which uploads the jar to the game server over FTP (GitHub environment `apex`: variable `FTP_HOST`, secrets `FTP_USER`, `FTP_PASSWORD`; skips without them). It lands in `plugins/update/`, so it takes effect on the next restart. Redeploy any tag by hand from the Actions tab.
+
 ## Wiki
 
 React + Vite in `wiki/`, rendered at build time to static HTML + CSS (no client JS). Deploys to GitHub Pages on every push to `main` touching `wiki/` or `src/main/resources/`, and weekly (keeps computed Pascha dates current). PRs build and test only.
