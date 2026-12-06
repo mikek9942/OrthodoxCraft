@@ -56,7 +56,12 @@ jobs:
         if: steps.setup.outputs.ready == 'true'
         run: |
           base="ftp://$FTP_HOST/plugins/"
-          listing=$(curl -sS --ssl --list-only --user "$FTP_USER:$FTP_PASSWORD" "$base")
+          if ! listing=$(curl -sS --ssl --list-only --user "$FTP_USER:$FTP_PASSWORD" "$base"); then
+            # No plugins/ yet (the server hasn't run Paper): the upload below creates it.
+            echo "No plugins/ folder yet. Server root holds:"
+            curl -sS --ssl --list-only --user "$FTP_USER:$FTP_PASSWORD" "ftp://$FTP_HOST/" | tr -d '\r' | sed 's/^/  /'
+            listing=""
+          fi
           others=$(printf '%s\n' "$listing" | tr -d '\r' | grep -E '^OrthodoxCraft.*\.jar$' | grep -vx 'OrthodoxCraft.jar' || true)
           if [ -n "$others" ]; then
             echo "::error::Delete these from plugins/ first, or Paper loads two copies: $others"
