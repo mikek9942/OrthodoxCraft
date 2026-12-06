@@ -92,7 +92,14 @@ SemVer from git tags. `main` must always build; work on `feat/<name>` or `fix/<n
 
 `release.yml` fails unless a changelog entry matches the tag, builds the notes from it, and marks only the highest tag Latest (backports like v0.4.1 work). Untagged builds are `X.Y.(Z+1)-dev`.
 
-A Latest release then runs `deploy.yml`, which uploads the jar to the game server over FTP (GitHub environment `apex`: variable `FTP_HOST`, secrets `FTP_USER`, `FTP_PASSWORD`; skips without them). It lands in `plugins/update/`, so it takes effect on the next restart. Redeploy any tag by hand from the Actions tab.
+## Deploying (production)
+
+The Apex server is production. Committing, pushing and releasing on GitHub are free; deploying is not.
+
+- `deploy.yml` uploads a release jar to the server over FTP (GitHub environment `apex`: variable `FTP_HOST`, secrets `FTP_USER`, `FTP_PASSWORD`). It runs **only by hand** from the Actions tab; never call it from another workflow or trigger it on release, push or schedule.
+- **Claude never deploys or touches the server's FTP** (running the workflow, `gh workflow run deploy.yml`, curl/FTP to the host, retries) without the owner's explicit go-ahead for that specific deploy, in chat, naming the tag. Approval for one deploy doesn't carry to the next, and a failed deploy is reported, not retried.
+- Before asking for that go-ahead: the tag is released, its changes were tested on the local server (`run/`, `run/TESTING.md` checklist) or reviewed, and the changelog entry lists anything server owners must do.
+- The jar lands in `plugins/update/` (first deploy: `plugins/`), so it takes effect on the owner's next restart.
 
 ## Wiki
 
