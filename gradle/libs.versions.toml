@@ -2,7 +2,7 @@
 paper = "26.3.build.272-stable"
 # Tests use the Paper build MockBukkit was made against (see its gradle.properties); bump together.
 paper-test = "26.3.build.200-stable"
-mockbukkit = "4.130.0"
+mockbukkit = "4.134.0"
 junit = "6.1.3"
 spotless = "8.12.0"
 palantir = "2.103.0"
